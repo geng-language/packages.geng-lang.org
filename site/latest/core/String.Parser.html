@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String.Parser · core 7.4.2</title>
+<meta name="description" content="Functions for turning unstructured strings into structured data.">
+<meta name="generator" content="geng 0.6.6">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" type="text/markdown" href="String.Parser.md">
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html">Geng 0.6.6 standard library</a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><a href="index.html">core 7.4.2</a><span class="sep">/</span><span aria-current="page">String.Parser</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">core</a> <span class="version">7.4.2</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><h3>Bytes</h3><ul><li><a href="Bytes.html">Bytes</a></li><li><a href="Bytes.Builder.html">Bytes.Builder</a></li><li><a href="Bytes.Encode.html">Bytes.Encode</a></li><li><a href="Bytes.Decode.html">Bytes.Decode</a></li><li><a href="Bytes.Owned.html">Bytes.Owned</a></li></ul><h3>Collections</h3><ul><li><a href="Array.html">Array</a></li><li><a href="Array.Builder.html">Array.Builder</a></li><li><a href="Dict.html">Dict</a></li><li><a href="Set.html">Set</a></li></ul><h3>Debug</h3><ul><li><a href="Debug.html">Debug</a></li><li><a href="Inspect.html">Inspect</a></li></ul><h3>Effects</h3><ul><li><a href="Console.html">Console</a></li><li><a href="Process.html">Process</a></li><li><a href="Source.html">Source</a></li><li><a href="Task.html">Task</a></li><li><a href="Task.Context.html">Task.Context</a></li><li><a href="Extern.html">Extern</a></li><li><a href="Inbound.html">Inbound</a></li><li><a href="Outbound.html">Outbound</a></li><li><a href="Migrate.html">Migrate</a></li></ul><h3>Error Handling</h3><ul><li><a href="Maybe.html">Maybe</a></li><li><a href="Result.html">Result</a></li></ul><h3>Json</h3><ul><li><a href="Json.Decode.html">Json.Decode</a></li><li><a href="Json.Encode.html">Json.Encode</a></li></ul><h3>Primitives</h3><ul><li><a href="Basics.html">Basics</a></li><li><a href="String.html">String</a></li><li><a href="Char.html">Char</a></li><li><a href="Bitwise.html">Bitwise</a></li><li><a href="Math.html">Math</a></li><li><a href="Int64.html">Int64</a></li><li><a href="UInt32.html">UInt32</a></li><li><a href="UInt64.html">UInt64</a></li><li><a href="BigInt.html">BigInt</a></li><li><a href="BigDecimal.html">BigDecimal</a></li><li><a href="Float32.html">Float32</a></li><li><a href="Int8.html">Int8</a></li><li><a href="UInt8.html">UInt8</a></li><li><a href="Int16.html">Int16</a></li><li><a href="UInt16.html">UInt16</a></li></ul><h3>Random</h3><ul><li><a href="Random.html">Random</a></li></ul><h3>Strings</h3><ul><li class="current"><a href="String.Parser.html" aria-current="page">String.Parser</a><ul class="toc"><li class="section"><a href="#parsers">Parsers</a></li><li class="section"><a href="#costs">Costs</a><ul><li><a href="#Parser">Parser</a></li><li><a href="#run">run</a></li></ul></li><li class="section"><a href="#building-blocks">Building Blocks</a><ul><li><a href="#int">int</a></li><li><a href="#token">token</a></li><li><a href="#keyword">keyword</a></li><li><a href="#variable">variable</a></li><li><a href="#end">end</a></li></ul></li><li class="section"><a href="#pipelines">Pipelines</a><ul><li><a href="#succeed">succeed</a></li><li><a href="#keep">keep</a></li><li><a href="#skip">skip</a></li><li><a href="#lazy">lazy</a></li><li><a href="#andThen">andThen</a></li><li><a href="#problem">problem</a></li></ul></li><li class="section"><a href="#branches">Branches</a><ul><li><a href="#oneOf">oneOf</a></li><li><a href="#map">map</a></li><li><a href="#backtrackable">backtrackable</a></li><li><a href="#commit">commit</a></li></ul></li><li class="section"><a href="#loops">Loops</a><ul><li><a href="#sequence">sequence</a></li><li><a href="#Trailing">Trailing</a></li><li><a href="#loop">loop</a></li><li><a href="#Step">Step</a></li><li><a href="#many">many</a></li></ul></li><li class="section"><a href="#whitespace">Whitespace</a><ul><li><a href="#spaces">spaces</a></li><li><a href="#lineComment">lineComment</a></li><li><a href="#multiComment">multiComment</a></li><li><a href="#Nestable">Nestable</a></li></ul></li><li class="section"><a href="#chompers">Chompers</a><ul><li><a href="#getChompedString">getChompedString</a></li><li><a href="#chompIf">chompIf</a></li><li><a href="#chompChar">chompChar</a></li><li><a href="#chompWhile">chompWhile</a></li><li><a href="#chompUntil">chompUntil</a></li><li><a href="#chompUntilEndOr">chompUntilEndOr</a></li><li><a href="#mapChompedString">mapChompedString</a></li></ul></li><li class="section"><a href="#errors">Errors</a><ul><li><a href="#DeadEnd">DeadEnd</a></li><li><a href="#Problem">Problem</a></li><li><a href="#deadEndsToString">deadEndsToString</a></li></ul></li><li class="section"><a href="#positions">Positions</a><ul><li><a href="#getPosition">getPosition</a></li><li><a href="#getRow">getRow</a></li><li><a href="#getCol">getCol</a></li><li><a href="#getOffset">getOffset</a></li><li><a href="#getSource">getSource</a></li></ul></li></ul></li><li><a href="String.Parser.Advanced.html">String.Parser.Advanced</a></li></ul><h3>Time</h3><ul><li><a href="Time.html">Time</a></li></ul><h3>Unicode</h3><ul><li><a href="Unicode.html">Unicode</a></li><li><a href="Unicode.Grapheme.html">Unicode.Grapheme</a></li></ul></nav><main id="main"><div class="module-head"><h1>String.Parser</h1><p class="targets"><span class="chip all">every target</span></p></div><p>Functions for turning unstructured strings into structured data.</p><h3 id="parsers">Parsers <a class="anchor" href="#parsers" aria-label="Link to this section">#</a></h3><h3 id="costs">Costs <a class="anchor" href="#costs" aria-label="Link to this section">#</a></h3><p>A parser reads an <code>Array Char</code> that <a href="#run"><code>run</code></a> makes of the whole source
+once, in O(n). Reading a character is then an <a href="Array.html#get" class="code"><code>Array.get</code></a>, O(1) on every target
+(on the BEAM the array is a tuple), and an offset is a code-point index. A
+combinator costs O(1) beyond the parsers it runs, a chomper costs the
+characters it reads, and a parser that answers a string copies the characters
+it cut. The sentences below give each function's cost per run of the parser it
+builds, not counting the parsers and functions it is given.</p><section class="entry alias" id="Parser"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#Parser">Parser</a> <span class="tv">a</span> <span class="op">=</span>
+    <a class="tn" href="String.Parser.Advanced.html#Parser" title="String.Parser.Advanced.Parser">Parser</a> {} <a class="tn" href="#Problem" title="String.Parser.Problem">Problem</a> <span class="tv">a</span></code></pre><a class="anchor" href="#Parser" aria-label="Link to Parser">#</a></div><div class="doc"><p>A <a href="#Parser" class="code"><code>Parser</code></a> helps turn a <a href="String.html" class="code"><code>String</code></a> into nicely structured data. For example,
+we can <a href="#run">run</a> the <a href="#int">int</a> parser to turn <a href="String.html" class="code"><code>String</code></a> to <a href="Basics.html#Int" class="code"><code>Int</code></a>:</p><pre class="code geng"><code>run int <span class="st">&quot;123456&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">123456</span></code></pre><p>The cool thing is that you can combine <a href="#Parser" class="code"><code>Parser</code></a> values to handle much more
+complex scenarios.</p></div></section><section class="entry value" id="run"><div class="decl"><pre class="sig"><code><a class="name" href="#run">run</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Result.html#Result" title="Result.Result">Result</a> (<a class="tn" href="Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="#DeadEnd" title="String.Parser.DeadEnd">DeadEnd</a>) <span class="tv">a</span></code></pre><a class="anchor" href="#run" aria-label="Link to run">#</a></div><div class="doc"><p>Try a parser. Here are some examples using the <a href="#keyword">keyword</a>
+parser:</p><pre class="code geng"><code>run (keyword <span class="st">&quot;true&quot;</span>) <span class="st">&quot;true&quot;</span>  <span class="op">==</span> <span class="tn">Ok</span> {}
+run (keyword <span class="st">&quot;true&quot;</span>) <span class="st">&quot;True&quot;</span>  <span class="op">==</span> <span class="tn">Err</span> ...
+run (keyword <span class="st">&quot;true&quot;</span>) <span class="st">&quot;false&quot;</span> <span class="op">==</span> <span class="tn">Err</span> ...
+run (keyword <span class="st">&quot;true&quot;</span>) <span class="st">&quot;true!&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> {}</code></pre><p>Notice the last case! A <a href="#Parser" class="code"><code>Parser</code></a> will chomp as much as possible and not worry
+about the rest. Use the <a href="#end">end</a> parser to ensure you made it to the end
+of the string!</p><p>It costs O(n) in the length of the source, which it turns into an <code>Array Char</code>
+before parsing, plus what the parser costs, plus the dead ends it collects on a
+failure.</p></div></section><h3 id="building-blocks">Building Blocks <a class="anchor" href="#building-blocks" aria-label="Link to this section">#</a></h3><section class="entry value" id="int"><div class="decl"><pre class="sig"><code><a class="name" href="#int">int</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a></code></pre><a class="anchor" href="#int" aria-label="Link to int">#</a></div><div class="doc"><p>Parse integers.</p><pre class="code geng"><code>run int <span class="st">&quot;1&quot;</span>    <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">1</span>
+run int <span class="st">&quot;1234&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">1234</span>
+run int <span class="st">&quot;0123&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">0</span>
+run int <span class="st">&quot;123a&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">123</span>
+run int <span class="st">&quot;1.34&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">1</span>
+run int <span class="st">&quot;1e31&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">1</span>
+run int <span class="st">&quot;0x1A&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">0</span>
+
+run int <span class="st">&quot;-789&quot;</span> <span class="op">==</span> <span class="tn">Err</span> ...</code></pre><p>This parser does not look ahead, which is why &quot;0123&quot; and &quot;123a&quot; succeeds with
+the digits it did succeed to parse.</p><p>If you want to handle a leading <code>+</code> or <code>-</code> you should do it with a custom
+parser like this:</p><pre class="code geng"><code>myInt <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">Int</span>
+myInt <span class="op">=</span>
+  oneOf
+    [ succeed negate
+        <span class="op">|&gt;</span> skip (token <span class="st">&quot;-&quot;</span>)
+        <span class="op">|&gt;</span> keep int
+    , int
+    ]</code></pre><p>It costs O(k) in the k digits it reads, which it chomps, copies into a string
+and converts.</p></div></section><section class="entry value" id="token"><div class="decl"><pre class="sig"><code><a class="name" href="#token">token</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#token" aria-label="Link to token">#</a></div><div class="doc"><p>Parse exactly the given string, without any regard to what comes next.</p><p>A potential pitfall when parsing keywords is getting tricked by variables that
+start with a keyword, like <code>let</code> in <code>letters</code> or <code>import</code> in <code>important</code>. This
+is especially likely if you have a whitespace parser that can consume zero
+characters. So the <a href="#keyword">keyword</a> parser is defined with <a href="#token" class="code"><code>token</code></a> and a
+trick to peek ahead a bit:</p><pre class="code geng"><code>keyword <span class="op">:</span> <span class="tn">String</span> <span class="op">-&gt;</span> <span class="tn">Parser</span> {}
+keyword kwd <span class="op">=</span>
+  succeed identity
+    <span class="op">|&gt;</span> skip (backtrackable (token kwd))
+    <span class="op">|&gt;</span> keep (oneOf
+        [ map (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">True</span>) (backtrackable (chompIf isVarChar))
+        , succeed <span class="tn">False</span>
+        ])
+    <span class="op">|&gt;</span> andThen (checkEnding kwd)
+
+checkEnding <span class="op">:</span> <span class="tn">String</span> <span class="op">-&gt;</span> <span class="tn">Bool</span> <span class="op">-&gt;</span> <span class="tn">Parser</span> {}
+checkEnding kwd isBadEnding <span class="op">=</span>
+  <span class="kw">if</span> isBadEnding <span class="kw">then</span>
+    problem (<span class="st">&quot;expecting the `&quot;</span> <span class="op">++</span> kwd <span class="op">++</span> <span class="st">&quot;` keyword&quot;</span>)
+  <span class="kw">else</span>
+    commit {}
+
+isVarChar <span class="op">:</span> <span class="tn">Char</span> <span class="op">-&gt;</span> <span class="tn">Bool</span>
+isVarChar char <span class="op">=</span>
+  <span class="tn">Char</span>.isAlphaNum char <span class="op">||</span> char <span class="op">==</span> <span class="st">'_'</span></code></pre><p>This definition is specially designed so that (1) if you really see <code>let</code> you
+commit to that path and (2) if you see <code>letters</code> instead you can backtrack and
+try other options. If I had just put a <a href="#backtrackable" class="code"><code>backtrackable</code></a> around the whole thing
+you would not get (1) anymore.</p><p>It costs O(m) in the length m of the token, which it compares character by
+character with the source.</p></div></section><section class="entry value" id="keyword"><div class="decl"><pre class="sig"><code><a class="name" href="#keyword">keyword</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#keyword" aria-label="Link to keyword">#</a></div><div class="doc"><p>Parse keywords like <code>let</code>, <code>when</code>, and <code>type</code>.</p><pre class="code geng"><code>run (keyword <span class="st">&quot;let&quot;</span>) <span class="st">&quot;let&quot;</span>     <span class="op">==</span> <span class="tn">Ok</span> {}
+run (keyword <span class="st">&quot;let&quot;</span>) <span class="st">&quot;var&quot;</span>     <span class="op">==</span> <span class="tn">Err</span> ... (<span class="tn">ExpectingKeyword</span> <span class="st">&quot;let&quot;</span>) ...
+run (keyword <span class="st">&quot;let&quot;</span>) <span class="st">&quot;letters&quot;</span> <span class="op">==</span> <span class="tn">Err</span> ... (<span class="tn">ExpectingKeyword</span> <span class="st">&quot;let&quot;</span>) ...</code></pre><p><strong>Note:</strong> Notice the third case there! <a href="#keyword" class="code"><code>keyword</code></a> actually looks ahead one
+character to make sure it is not a letter, number, or underscore, in any
+script: <code>é</code> and <code>١</code> carry a word on as <code>e</code> and <code>1</code> do. The goal is
+to help with parsers like this:</p><pre class="code geng"><code>succeed identity
+  <span class="op">|&gt;</span> skip (keyword <span class="st">&quot;let&quot;</span>)
+  <span class="op">|&gt;</span> skip spaces
+  <span class="op">|&gt;</span> keep grenVar
+  <span class="op">|&gt;</span> skip spaces
+  <span class="op">|&gt;</span> skip (token <span class="st">&quot;=&quot;</span>)</code></pre><p>The trouble is that <a href="#spaces" class="code"><code>spaces</code></a> may chomp zero characters (to handle expressions
+like <code>[1,2]</code> and <code>[ 1 , 2 ]</code>) and in this case, it would mean <code>letters</code> could
+be parsed as <code>let ters</code> and then wonder where the equals sign is! Check out the
+<a href="#token">token</a> docs if you need to customize this!</p><p>It costs O(m) in the length m of the keyword, which it compares character by
+character with the source, plus one Unicode table lookup for the character
+after it.</p></div></section><section class="entry value" id="variable"><div class="decl"><pre class="sig"><code><a class="name" href="#variable">variable</a> :
+    { start : <a class="tn" href="Char.html#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a>, inner : <a class="tn" href="Char.html#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a> } <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <a class="tn" href="String.html#String" title="String.String">String</a></code></pre><a class="anchor" href="#variable" aria-label="Link to variable">#</a></div><div class="doc"><p>Create a parser for variables. If we wanted to parse type variables in Geng,
+we could try something like this:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Char</span>
+<span class="kw">import</span> <span class="tn">Parser</span> <span class="kw">exposing</span> (..)
+
+typeVar <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">String</span>
+typeVar <span class="op">=</span>
+  variable
+    { start <span class="op">=</span> <span class="tn">Char</span>.isLower
+    , inner <span class="op">=</span> <span class="op">\</span>c <span class="op">-&gt;</span> <span class="tn">Char</span>.isAlphaNum c <span class="op">||</span> c <span class="op">==</span> <span class="st">'_'</span>
+    }</code></pre><p>This is saying it <em>must</em> start with a lower-case character. After that,
+characters can be letters, numbers, or underscores. It is also saying that if
+you run into any of these reserved names, it is definitely not a variable.</p><p>It costs O(k) in the k characters of the name, one call of <code>start</code> or <code>inner</code>
+each, and copies the name into a new string.</p></div></section><section class="entry value" id="end"><div class="decl"><pre class="sig"><code><a class="name" href="#end">end</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#end" aria-label="Link to end">#</a></div><div class="doc"><p>Check if you have reached the end of the string you are parsing.</p><pre class="code geng"><code>justAnInt <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">Int</span>
+justAnInt <span class="op">=</span>
+  succeed identity
+    <span class="op">|&gt;</span> keep int
+    <span class="op">|&gt;</span> skip end
+
+<span class="co">-- run justAnInt &quot;90210&quot; == Ok 90210</span>
+<span class="co">-- run justAnInt &quot;1 + 2&quot; == Err ...</span>
+<span class="co">-- run int       &quot;1 + 2&quot; == Ok 1</span></code></pre><p>Parsers can succeed without parsing the whole string. Ending your parser
+with <a href="#end" class="code"><code>end</code></a> guarantees that you have successfully parsed the whole string.</p><p>It costs O(1).</p></div></section><h3 id="pipelines">Pipelines <a class="anchor" href="#pipelines" aria-label="Link to this section">#</a></h3><section class="entry value" id="succeed"><div class="decl"><pre class="sig"><code><a class="name" href="#succeed">succeed</a> : <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span></code></pre><a class="anchor" href="#succeed" aria-label="Link to succeed">#</a></div><div class="doc"><p>A parser that succeeds without chomping any characters.</p><pre class="code geng"><code>run (succeed <span class="nu">90210</span>  ) <span class="st">&quot;mississippi&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">90210</span>
+run (succeed <span class="nu">3.141</span>  ) <span class="st">&quot;mississippi&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="nu">3.141</span>
+run (succeed {}     ) <span class="st">&quot;mississippi&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> {}
+run (succeed <span class="tn">Nothing</span>) <span class="st">&quot;mississippi&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> <span class="tn">Nothing</span></code></pre><p>Seems weird on its own, but it is very useful in combination with other
+functions. The docs for <a href="#keep">keep</a> and <a href="#andThen">andThen</a> have some neat
+examples.</p><p>It costs O(1).</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type a twice</dd></dl></div></section><section class="entry value" id="keep"><div class="decl"><pre class="sig"><code><a class="name" href="#keep">keep</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">keep</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> (<span class="tv">keep</span> <span class="op">-&gt;</span> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">b</span></code></pre><a class="anchor" href="#keep" aria-label="Link to keep">#</a></div><div class="doc"><p><strong>Keep</strong> values in a parser pipeline. For example, we could say:</p><pre class="code geng"><code><span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Point</span> <span class="op">=</span> { x <span class="op">:</span> <span class="tn">Int</span>, y <span class="op">:</span> <span class="tn">Int</span> }
+
+point <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">Point</span>
+point <span class="op">=</span>
+  succeed (<span class="op">\</span>x y <span class="op">-&gt;</span> { x <span class="op">=</span> x, y <span class="op">=</span> y })
+    <span class="op">|&gt;</span> skip (token <span class="st">&quot;(&quot;</span>)
+    <span class="op">|&gt;</span> skip spaces
+    <span class="op">|&gt;</span> keep int
+    <span class="op">|&gt;</span> skip spaces
+    <span class="op">|&gt;</span> skip (token <span class="st">&quot;,&quot;</span>)
+    <span class="op">|&gt;</span> skip spaces
+    <span class="op">|&gt;</span> keep int
+    <span class="op">|&gt;</span> skip spaces
+    <span class="op">|&gt;</span> skip (token <span class="st">&quot;)&quot;</span>)</code></pre><p>All the parsers in this pipeline will chomp characters and produce values. So
+<code>token &quot;(&quot;</code> will chomp one paren and produce a <code>{}</code> value. Similarly, <code>float</code>
+will chomp some digits and produce a <a href="Basics.html#Float" class="code"><code>Float</code></a> value. The <a href="#skip" class="code"><code>skip</code></a> and <a href="#keep" class="code"><code>keep</code></a>
+functions just decide whether we give the values to the <code>Point</code> function.</p><p>So in this case, we skip the <code>{}</code> from <code>token &quot;(&quot;</code>, we skip the <code>{}</code> from
+<a href="#spaces" class="code"><code>spaces</code></a>, we keep the <a href="Basics.html#Float" class="code"><code>Float</code></a> from <code>float</code>, etc.</p><p>It costs O(1) beyond the two parsers it runs.</p></div></section><section class="entry value" id="skip"><div class="decl"><pre class="sig"><code><a class="name" href="#skip">skip</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">ignore</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">kept</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">kept</span></code></pre><a class="anchor" href="#skip" aria-label="Link to skip">#</a></div><div class="doc"><p><strong>Skip</strong> values in a parser pipeline. For example, maybe we want to parse
+some JavaScript variables:</p><pre class="code geng"><code>var <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">String</span>
+var <span class="op">=</span>
+  succeed {}
+    <span class="op">|&gt;</span> skip (chompIf isStartChar)
+    <span class="op">|&gt;</span> skip (chompWhile isInnerChar)
+    <span class="op">|&gt;</span> getChompedString
+
+isStartChar <span class="op">:</span> <span class="tn">Char</span> <span class="op">-&gt;</span> <span class="tn">Bool</span>
+isStartChar char <span class="op">=</span>
+  <span class="tn">Char</span>.isAlpha char <span class="op">||</span> char <span class="op">==</span> <span class="st">'_'</span> <span class="op">||</span> char <span class="op">==</span> <span class="st">'$'</span>
+
+isInnerChar <span class="op">:</span> <span class="tn">Char</span> <span class="op">-&gt;</span> <span class="tn">Bool</span>
+isInnerChar char <span class="op">=</span>
+  isStartChar char <span class="op">||</span> <span class="tn">Char</span>.isDigit char</code></pre><p><code>chompIf isStartChar</code> can chomp one character and produce a <code>{}</code> value.
+<code>chompWhile isInnerChar</code> can chomp zero or more characters and produce a <code>{}</code>
+value. The <a href="#skip" class="code"><code>skip</code></a> function is saying to still chomp all the characters, but
+skip the two <code>{}</code> values that get produced. No one cares about them.</p><p>It costs O(1) beyond the two parsers it runs.</p></div></section><section class="entry value" id="lazy"><div class="decl"><pre class="sig"><code><a class="name" href="#lazy">lazy</a> : ({} <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span></code></pre><a class="anchor" href="#lazy" aria-label="Link to lazy">#</a></div><div class="doc"><p>Helper to define recursive parsers. Say we want a parser for simple
+boolean expressions:</p><pre class="code geng"><code>true
+false
+(true <span class="op">||</span> false)
+(true <span class="op">||</span> (true <span class="op">||</span> false))</code></pre><p>Notice that a boolean expression might contain <em>other</em> boolean expressions.
+That means we will want to define our parser in terms of itself:</p><pre class="code geng"><code><span class="kw">type</span> <span class="tn">Boolean</span>
+  <span class="op">=</span> <span class="tn">MyTrue</span>
+  <span class="op">|</span> <span class="tn">MyFalse</span>
+  <span class="op">|</span> <span class="tn">MyOr</span> <span class="tn">Boolean</span> <span class="tn">Boolean</span>
+
+boolean <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">Boolean</span>
+boolean <span class="op">=</span>
+  oneOf
+    [ succeed <span class="tn">MyTrue</span>
+        <span class="op">|&gt;</span> skip (keyword <span class="st">&quot;true&quot;</span>)
+    , succeed <span class="tn">MyFalse</span>
+        <span class="op">|&gt;</span> skip (keyword <span class="st">&quot;false&quot;</span>)
+    , succeed <span class="tn">MyOr</span>
+        <span class="op">|&gt;</span> skip (token <span class="st">&quot;(&quot;</span>)
+        <span class="op">|&gt;</span> skip spaces
+        <span class="op">|&gt;</span> keep (lazy (<span class="op">\</span>_ <span class="op">-&gt;</span> boolean))
+        <span class="op">|&gt;</span> skip spaces
+        <span class="op">|&gt;</span> skip (token <span class="st">&quot;||&quot;</span>)
+        <span class="op">|&gt;</span> skip spaces
+        <span class="op">|&gt;</span> keep (lazy (<span class="op">\</span>_ <span class="op">-&gt;</span> boolean))
+        <span class="op">|&gt;</span> skip spaces
+        <span class="op">|&gt;</span> skip (token <span class="st">&quot;)&quot;</span>)
+    ]</code></pre><p><strong>Notice that <code>boolean</code> uses <code>boolean</code> in its definition!</strong> In Geng, you can
+only define a value in terms of itself if it is behind a function call. So
+<a href="#lazy" class="code"><code>lazy</code></a> helps us define these self-referential parsers. (<a href="#andThen" class="code"><code>andThen</code></a> can be used
+for this as well!)</p><p>It costs O(1) beyond the parser, and calls the function to build that parser
+each time it runs.</p></div></section><section class="entry value" id="andThen"><div class="decl"><pre class="sig"><code><a class="name" href="#andThen">andThen</a> : (<span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">b</span></code></pre><a class="anchor" href="#andThen" aria-label="Link to andThen">#</a></div><div class="doc"><p>Parse one thing <a href="#andThen" class="code"><code>andThen</code></a> parse another thing. This is useful when you want
+to check on what you just parsed. For example, maybe you want U.S. zip codes
+and <a href="#int" class="code"><code>int</code></a> is not suitable because it does not allow leading zeros. You could
+say:</p><pre class="code geng"><code>zipCode <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">String</span>
+zipCode <span class="op">=</span>
+  getChompedString (chompWhile <span class="tn">Char</span>.isDigit)
+    <span class="op">|&gt;</span> andThen checkZipCode
+
+checkZipCode <span class="op">:</span> <span class="tn">String</span> <span class="op">-&gt;</span> <span class="tn">Parser</span> <span class="tn">String</span>
+checkZipCode code <span class="op">=</span>
+  <span class="kw">if</span> <span class="tn">String</span>.length code <span class="op">==</span> <span class="nu">5</span> <span class="kw">then</span>
+    succeed code
+  <span class="kw">else</span>
+    problem <span class="st">&quot;a U.S. zip code has exactly 5 digits&quot;</span></code></pre><p>First we chomp digits <a href="#andThen" class="code"><code>andThen</code></a> we check if it is a valid U.S. zip code. We
+<a href="#succeed" class="code"><code>succeed</code></a> if it has exactly five digits and report a <a href="#problem" class="code"><code>problem</code></a> if not.</p><p><strong>Note:</strong> If you are using <a href="#andThen" class="code"><code>andThen</code></a> recursively and blowing the stack, check
+out the <a href="#loop">loop</a> function to limit stack usage.</p><p>It costs O(1) beyond the parser and the function, which builds the next parser
+each time it runs.</p></div></section><section class="entry value" id="problem"><div class="decl"><pre class="sig"><code><a class="name" href="#problem">problem</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span></code></pre><a class="anchor" href="#problem" aria-label="Link to problem">#</a></div><div class="doc"><p>Indicate that a parser has reached a dead end. &quot;Everything was going fine
+until I ran into this problem.&quot; Check out the <a href="#andThen">andThen</a> docs to see
+an example usage.</p><p>It costs O(1).</p></div></section><h3 id="branches">Branches <a class="anchor" href="#branches" aria-label="Link to this section">#</a></h3><section class="entry value" id="oneOf"><div class="decl"><pre class="sig"><code><a class="name" href="#oneOf">oneOf</a> : <a class="tn" href="Array.html#Array" title="Array.Array">Array</a> (<a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span></code></pre><a class="anchor" href="#oneOf" aria-label="Link to oneOf">#</a></div><div class="doc"><p>If you are parsing JSON, the values can be strings, floats, booleans,
+arrays, objects, or null. You need a way to pick <a href="#oneOf" class="code"><code>oneOf</code></a> them! Here is a
+sample of what that code might look like:</p><pre class="code geng"><code><span class="kw">type</span> <span class="tn">Json</span>
+  <span class="op">=</span> <span class="tn">Number</span> <span class="tn">Float</span>
+  <span class="op">|</span> <span class="tn">Boolean</span> <span class="tn">Bool</span>
+  <span class="op">|</span> <span class="tn">Null</span>
+
+json <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">Json</span>
+json <span class="op">=</span>
+  oneOf
+    [ map <span class="tn">Number</span> float
+    , map (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Boolean</span> <span class="tn">True</span>) (keyword <span class="st">&quot;true&quot;</span>)
+    , map (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Boolean</span> <span class="tn">False</span>) (keyword <span class="st">&quot;false&quot;</span>)
+    , map (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Null</span>) keyword <span class="st">&quot;null&quot;</span>
+    ]</code></pre><p>This parser will keep trying parsers until <a href="#oneOf" class="code"><code>oneOf</code></a> them starts chomping
+characters. Once a path is chosen, it does not come back and try the others.</p><p>It costs the alternatives it tries, in order, until one succeeds or one fails
+after chomping; on the BEAM each step to the next alternative copies the rest
+of an array shorter than 64.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type a twice</dd></dl></div></section><section class="entry value" id="map"><div class="decl"><pre class="sig"><code><a class="name" href="#map">map</a> : (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">b</span></code></pre><a class="anchor" href="#map" aria-label="Link to map">#</a></div><div class="doc"><p>Transform the result of a parser. Maybe you have a value that is
+an integer or <code>null</code>:</p><pre class="code geng"><code>nullOrInt <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Maybe</span> <span class="tn">Int</span>)
+nullOrInt <span class="op">=</span>
+  oneOf
+    [ map <span class="tn">Just</span> int
+    , map (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Nothing</span>) (keyword <span class="st">&quot;null&quot;</span>)
+    ]
+
+<span class="co">-- run nullOrInt &quot;0&quot;    == Ok (Just 0)</span>
+<span class="co">-- run nullOrInt &quot;13&quot;   == Ok (Just 13)</span>
+<span class="co">-- run nullOrInt &quot;null&quot; == Ok Nothing</span>
+<span class="co">-- run nullOrInt &quot;zero&quot; == Err ...</span></code></pre><p>It costs O(1) beyond the parser and one call of the function.</p></div></section><section class="entry value" id="backtrackable"><div class="decl"><pre class="sig"><code><a class="name" href="#backtrackable">backtrackable</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span></code></pre><a class="anchor" href="#backtrackable" aria-label="Link to backtrackable">#</a></div><div class="doc"><p>It is quite tricky to use <a href="#backtrackable" class="code"><code>backtrackable</code></a> well! It can be very useful, but
+also can degrade performance and error message quality.</p><p>It costs O(1) beyond the parser.</p></div></section><section class="entry value" id="commit"><div class="decl"><pre class="sig"><code><a class="name" href="#commit">commit</a> : <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span></code></pre><a class="anchor" href="#commit" aria-label="Link to commit">#</a></div><div class="doc"><p><a href="#commit" class="code"><code>commit</code></a> is almost always paired with <a href="#backtrackable" class="code"><code>backtrackable</code></a> in some way, and it
+is tricky to use well.</p><p>It costs O(1).</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type a twice</dd></dl></div></section><h3 id="loops">Loops <a class="anchor" href="#loops" aria-label="Link to this section">#</a></h3><section class="entry value" id="sequence"><div class="decl"><pre class="sig"><code><a class="name" href="#sequence">sequence</a> :
+    { start : <a class="tn" href="String.html#String" title="String.String">String</a>
+    , separator : <a class="tn" href="String.html#String" title="String.String">String</a>
+    , end : <a class="tn" href="String.html#String" title="String.String">String</a>
+    , spaces : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}
+    , item : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span>
+    , trailing : <a class="tn" href="#Trailing" title="String.Parser.Trailing">Trailing</a>
+    }
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> (<a class="tn" href="Array.html#Array" title="Array.Array">Array</a> <span class="tv">a</span>)</code></pre><a class="anchor" href="#sequence" aria-label="Link to sequence">#</a></div><div class="doc"><p>Handle things like lists and records, but you can customize the details
+however you need. Say you want to parse C-style code blocks:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Parser</span> <span class="kw">exposing</span> (<span class="tn">Parser</span>, <span class="tn">Trailing</span>(..))
+
+block <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">List</span> <span class="tn">Stmt</span>)
+block <span class="op">=</span>
+  <span class="tn">Parser</span>.sequence
+    { start <span class="op">=</span> <span class="st">&quot;{&quot;</span>
+    , separator <span class="op">=</span> <span class="st">&quot;;&quot;</span>
+    , end <span class="op">=</span> <span class="st">&quot;}&quot;</span>
+    , spaces <span class="op">=</span> spaces
+    , item <span class="op">=</span> statement
+    , trailing <span class="op">=</span> <span class="tn">Mandatory</span> <span class="co">-- demand a trailing semi-colon</span>
+    }
+
+<span class="co">-- statement : Parser Stmt</span></code></pre><p><strong>Note:</strong> If you need something more custom, do not be afraid to check
+out the implementation and customize it for your case. It is better to
+get nice error messages with a lower-level implementation than to try
+to hack high-level parsers to do things they are not made for.</p><p>It costs O(1) per item and separator beyond the parsers it runs, pushing each
+item onto the newest array, which writes in place, so a sequence of k items is
+linear in k (on the BEAM a push is O(log₃₂ k)).</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type a twice</dd></dl></div></section><section class="entry type" id="Trailing"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#Trailing">Trailing</a>
+    <span class="op">=</span> <span class="ctor">Forbidden</span>
+    <span class="op">|</span> <span class="ctor">Optional</span>
+    <span class="op">|</span> <span class="ctor">Mandatory</span></code></pre><a class="anchor" href="#Trailing" aria-label="Link to Trailing">#</a></div><div class="doc"><p>What’s the deal with trailing commas? Are they <code>Forbidden</code>?
+Are they <code>Optional</code>? Are they <code>Mandatory</code>? Welcome to <a href="https://poorlydrawnlines.com/comic/shapes-club/">shapes
+club</a>!</p><div class="instances"><h4>Instances</h4><p><span class="label">implicit</span> <code><a href="Basics.html#Eq" title="Basics.Eq">Eq</a> <a class="tn" href="#Trailing" title="String.Parser.Trailing">Trailing</a></code>, <code><a href="Basics.html#Ord" title="Basics.Ord">Ord</a> <a class="tn" href="#Trailing" title="String.Parser.Trailing">Trailing</a></code>, <code><a href="Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <a class="tn" href="#Trailing" title="String.Parser.Trailing">Trailing</a></code></p></div></div></section><section class="entry value" id="loop"><div class="decl"><pre class="sig"><code><a class="name" href="#loop">loop</a> : <span class="tv">state</span> <span class="op">-&gt;</span> (<span class="tv">state</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> (<a class="tn" href="#Step" title="String.Parser.Step">Step</a> <span class="tv">state</span> <span class="tv">a</span>)) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span></code></pre><a class="anchor" href="#loop" aria-label="Link to loop">#</a></div><div class="doc"><p>A parser that can loop indefinitely. This can be helpful when parsing
+repeated structures, like a bunch of statements:</p><pre class="code geng"><code>statements <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Array</span> <span class="tn">Stmt</span>)
+statements <span class="op">=</span>
+  loop [] statementsHelp
+
+statementsHelp <span class="op">:</span> <span class="tn">Array</span> <span class="tn">Stmt</span> <span class="op">-&gt;</span> <span class="tn">Parser</span> (<span class="tn">Step</span> (<span class="tn">Array</span> <span class="tn">Stmt</span>) (<span class="tn">Array</span> <span class="tn">Stmt</span>))
+statementsHelp stmts <span class="op">=</span>
+  oneOf
+    [ succeed (<span class="op">\</span>stmt <span class="op">-&gt;</span> <span class="tn">Loop</span> (<span class="tn">Array</span>.pushLast stmt stmts))
+        <span class="op">|&gt;</span> keep statement
+        <span class="op">|&gt;</span> skip spaces
+        <span class="op">|&gt;</span> skip (token <span class="st">&quot;;&quot;</span>)
+        <span class="op">|&gt;</span> skip spaces
+    , succeed {}
+        <span class="op">|&gt;</span> map (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Done</span> stmts)
+    ]</code></pre><p><strong>IMPORTANT NOTE:</strong> Parsers like <code>succeed {}</code> and <code>chompWhile Char.isAlpha</code> can
+succeed without consuming any characters. So in some cases you may want to use
+<a href="#getOffset">getOffset</a> to ensure that each step actually consumed characters.
+Otherwise you could end up in an infinite loop!</p><p><strong>Growing an array in a loop.</strong> Above, the push is in the function <a href="#keep" class="code"><code>keep</code></a>
+applies, so it runs once a statement has been parsed, and only for the
+alternative that matched. A push written straight into <a href="#succeed" class="code"><code>succeed</code></a>, as in
+<code>succeed (Loop (Array.pushLast stmt stmts))</code>, runs when <a href="#oneOf" class="code"><code>oneOf</code></a> builds its
+alternatives, before any of them is tried: two alternatives written that way
+push onto <code>stmts</code> twice each step, and the array is copied each step, so the
+loop is quadratic. Keep each push behind the parser that decides it, as above:
+an <a href="Array.Builder.html" class="code"><code>Array.Builder</code></a> pushed onto twice in one step copies just as an array
+does. A plain run of items needs no loop: <a href="#many">many</a> collects them, and
+<a href="#sequence">sequence</a> collects them between a start, separators and an end.</p><p><strong>Note:</strong> Anything you can write with <a href="#loop" class="code"><code>loop</code></a>, you can also write as a parser
+that chomps some characters <a href="#andThen" class="code"><code>andThen</code></a> calls itself with new arguments. The
+problem with calling <a href="#andThen" class="code"><code>andThen</code></a> recursively is that it grows the stack, so you
+cannot do it indefinitely. So <a href="#loop" class="code"><code>loop</code></a> is important because enables tail-call
+elimination, allowing you to parse however many repeats you want.</p><p>It costs O(1) a step beyond the parser the function builds for that step, so a
+loop costs the sum of its steps.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>state</code></dd><dd>keeps <code>callback</code> after it returns</dd><dd>may call <code>callback</code> more than once</dd><dd>may keep a value of type state twice</dd></dl></div></section><section class="entry type" id="Step"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#Step">Step</a> <span class="tv">state</span> <span class="tv">a</span>
+    <span class="op">=</span> <span class="ctor">Loop</span> <span class="tv">state</span>
+    <span class="op">|</span> <span class="ctor">Done</span> <span class="tv">a</span></code></pre><a class="anchor" href="#Step" aria-label="Link to Step">#</a></div><div class="doc"><p>Decide what steps to take next in your <a href="#loop">loop</a>.</p><p>If you are <code>Done</code>, you give the result of the whole <a href="#loop" class="code"><code>loop</code></a>. If you decide to
+<code>Loop</code> around again, you give a new state to work from. Maybe you need to add
+an item to a list? Or maybe you need to track some information about what you
+just saw?</p><div class="instances"><h4>Instances</h4><p><span class="label">implicit</span> <code>(Eq a, Eq state) =&gt; <a href="Basics.html#Eq" title="Basics.Eq">Eq</a> (<a class="tn" href="#Step" title="String.Parser.Step">Step</a> <span class="tv">state</span> <span class="tv">a</span>)</code>, <code>(Ord a, Ord state) =&gt; <a href="Basics.html#Ord" title="Basics.Ord">Ord</a> (<a class="tn" href="#Step" title="String.Parser.Step">Step</a> <span class="tv">state</span> <span class="tv">a</span>)</code>, <code>(Inspect a, Inspect state) =&gt; <a href="Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> (<a class="tn" href="#Step" title="String.Parser.Step">Step</a> <span class="tv">state</span> <span class="tv">a</span>)</code></p></div></div></section><section class="entry value" id="many"><div class="decl"><pre class="sig"><code><a class="name" href="#many">many</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> (<a class="tn" href="Array.html#Array" title="Array.Array">Array</a> <span class="tv">a</span>)</code></pre><a class="anchor" href="#many" aria-label="Link to many">#</a></div><div class="doc"><p>Zero or more of a parser, in order: each time <code>item</code> succeeds and chomps
+something, what it answers is kept and it is tried again.</p><pre class="code geng"><code>words <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Array</span> <span class="tn">String</span>)
+words <span class="op">=</span>
+  many
+    (getChompedString (chompIf <span class="tn">Char</span>.isAlpha <span class="op">|&gt;</span> skip (chompWhile <span class="tn">Char</span>.isAlpha))
+      <span class="op">|&gt;</span> skip spaces
+    )
+
+run words <span class="st">&quot;one two  three&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> [ <span class="st">&quot;one&quot;</span>, <span class="st">&quot;two&quot;</span>, <span class="st">&quot;three&quot;</span> ]
+
+run (many (token <span class="st">&quot;ab&quot;</span>)) <span class="st">&quot;ababc&quot;</span> <span class="op">==</span> <span class="tn">Ok</span> [ {}, {} ]</code></pre><p>It stops, answering what it has kept, at the first <code>item</code> that fails without
+chomping, as <a href="#oneOf">oneOf</a> would move on, or that succeeds without chomping,
+whose answer is not kept, so that <code>many (succeed 1)</code> answers <code>[]</code> instead of
+looping forever. An <code>item</code> that fails after chomping fails the whole <a href="#many" class="code"><code>many</code></a>.</p><p>The items are collected in an <a href="Array.Builder.html" class="code"><code>Array.Builder</code></a>, so a <a href="#many" class="code"><code>many</code></a> of n items takes
+time linear in n.</p><p>It costs O(1) per item beyond the item parser, and collects the items in an
+<a href="Array.Builder.html" class="code"><code>Array.Builder</code></a>, so n items take time linear in n.</p></div></section><h3 id="whitespace">Whitespace <a class="anchor" href="#whitespace" aria-label="Link to this section">#</a></h3><section class="entry value" id="spaces"><div class="decl"><pre class="sig"><code><a class="name" href="#spaces">spaces</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#spaces" aria-label="Link to spaces">#</a></div><div class="doc"><p>Parse zero or more <code>' '</code>, <code>'\n'</code>, and <code>'\r'</code> characters.</p><p>The implementation is pretty simple:</p><pre class="code geng"><code>spaces <span class="op">:</span> <span class="tn">Parser</span> {}
+spaces <span class="op">=</span>
+  chompWhile (<span class="op">\</span>c <span class="op">-&gt;</span> c <span class="op">==</span> <span class="st">' '</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\n'</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\r'</span>)</code></pre><p>So if you need something different (like tabs) just define an alternative with
+the necessary tweaks! Check out <a href="#lineComment">lineComment</a> and
+<a href="#multiComment">multiComment</a> for more complex situations.</p><p>It costs O(k) in the k characters it chomps.</p></div></section><section class="entry value" id="lineComment"><div class="decl"><pre class="sig"><code><a class="name" href="#lineComment">lineComment</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#lineComment" aria-label="Link to lineComment">#</a></div><div class="doc"><p>Parse single-line comments:</p><pre class="code geng"><code>gren <span class="op">:</span> <span class="tn">Parser</span> {}
+gren <span class="op">=</span>
+  lineComment <span class="st">&quot;--&quot;</span>
+
+js <span class="op">:</span> <span class="tn">Parser</span> {}
+js <span class="op">=</span>
+  lineComment <span class="st">&quot;//&quot;</span>
+
+python <span class="op">:</span> <span class="tn">Parser</span> {}
+python <span class="op">=</span>
+  lineComment <span class="st">&quot;#&quot;</span></code></pre><p>This parser is defined like this:</p><pre class="code geng"><code>lineComment <span class="op">:</span> <span class="tn">String</span> <span class="op">-&gt;</span> <span class="tn">Parser</span> {}
+lineComment str <span class="op">=</span>
+  token str
+    <span class="op">|&gt;</span> skip (chompUntilEndOr <span class="st">&quot;\n&quot;</span>)</code></pre><p>So it will consume the remainder of the line. If the file ends before you see
+a newline, that is fine too.</p><p>It costs O(k) in the k characters of the comment, the token and then the rest
+of the line.</p></div></section><section class="entry value" id="multiComment"><div class="decl"><pre class="sig"><code><a class="name" href="#multiComment">multiComment</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Nestable" title="String.Parser.Nestable">Nestable</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#multiComment" aria-label="Link to multiComment">#</a></div><div class="doc"><p>Parse multi-line comments. So if you wanted to parse JS whitespace,
+you could say:</p><pre class="code geng"><code>js <span class="op">:</span> <span class="tn">Parser</span> {}
+js <span class="op">=</span>
+  loop <span class="nu">0</span> <span class="op">&lt;|</span> ifProgress <span class="op">&lt;|</span>
+    oneOf
+      [ lineComment <span class="st">&quot;//&quot;</span>
+      , multiComment <span class="st">&quot;/*&quot;</span> <span class="st">&quot;*/&quot;</span> <span class="tn">NotNestable</span>
+      , chompWhile (<span class="op">\</span>c <span class="op">-&gt;</span> c <span class="op">==</span> <span class="st">' '</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\n'</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\r'</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\t'</span>)
+      ]
+
+ifProgress <span class="op">:</span> <span class="tn">Parser</span> a <span class="op">-&gt;</span> <span class="tn">Int</span> <span class="op">-&gt;</span> <span class="tn">Parser</span> (<span class="tn">Step</span> <span class="tn">Int</span> {})
+ifProgress parser offset <span class="op">=</span>
+  succeed identity
+    <span class="op">|&gt;</span> skip parser
+    <span class="op">|&gt;</span> keep getOffset
+    <span class="op">|&gt;</span> map (<span class="op">\</span>newOffset <span class="op">-&gt;</span> <span class="kw">if</span> offset <span class="op">==</span> newOffset <span class="kw">then</span> <span class="tn">Done</span> {} <span class="kw">else</span> <span class="tn">Loop</span> newOffset)</code></pre><p><strong>Note:</strong> The fact that <a href="#chompWhile" class="code"><code>chompWhile</code></a> comes last in the definition of <code>js</code> is very
+important! It can succeed without consuming any characters, so if it were the
+first option, it would always succeed and bypass the others! This possibility of
+success without consumption is also why wee need the <code>ifProgress</code> helper. It
+detects if there is no more whitespace to consume.</p><p>It costs O(k·m) at worst, k being the comment's length and m the closing
+token's, because it tries the closing token at each character and stops at the
+first difference; a <a href="#Nestable" class="code"><code>Nestable</code></a> comment also goes one call deeper for each
+character it meets that starts the opening or the closing token.</p></div></section><section class="entry type" id="Nestable"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#Nestable">Nestable</a>
+    <span class="op">=</span> <span class="ctor">NotNestable</span>
+    <span class="op">|</span> <span class="ctor">Nestable</span></code></pre><a class="anchor" href="#Nestable" aria-label="Link to Nestable">#</a></div><div class="doc"><p>Not all languages handle multi-line comments the same. Multi-line comments
+in C-style syntax are <code>NotNestable</code>, meaning they can be implemented like this:</p><pre class="code geng"><code>js <span class="op">:</span> <span class="tn">Parser</span> {}
+js <span class="op">=</span>
+  token <span class="st">&quot;/*&quot;</span>
+    <span class="op">|&gt;</span> skip (chompUntil <span class="st">&quot;*/&quot;</span>)</code></pre><p>In fact, <code>multiComment &quot;/*&quot; &quot;*/&quot; NotNestable</code> <em>is</em> implemented like that! It is
+very simple, but it does not allow you to nest comments like this:</p><pre class="code"><code>/*
+line1
+/* line2 */
+line3
+*/</code></pre><p>It would stop on the first <code>*/</code>, eventually throwing a syntax error on the
+second <code>*/</code>. This can be pretty annoying in long files.</p><p>Some languages allow you to nest multi-line comments, but your parser needs
+to be a bit fancier to handle this. After you start a comment, you have to
+detect if there is another one inside it! And then you have to make sure all
+the <code>/*</code> and <code>*/</code> match up properly! Saying <code>multiComment &quot;/*&quot; &quot;*/&quot; Nestable</code>
+does all that for you.</p><div class="instances"><h4>Instances</h4><p><span class="label">implicit</span> <code><a href="Basics.html#Eq" title="Basics.Eq">Eq</a> <a class="tn" href="#Nestable" title="String.Parser.Nestable">Nestable</a></code>, <code><a href="Basics.html#Ord" title="Basics.Ord">Ord</a> <a class="tn" href="#Nestable" title="String.Parser.Nestable">Nestable</a></code>, <code><a href="Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <a class="tn" href="#Nestable" title="String.Parser.Nestable">Nestable</a></code></p></div></div></section><h3 id="chompers">Chompers <a class="anchor" href="#chompers" aria-label="Link to this section">#</a></h3><section class="entry value" id="getChompedString"><div class="decl"><pre class="sig"><code><a class="name" href="#getChompedString">getChompedString</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <a class="tn" href="String.html#String" title="String.String">String</a></code></pre><a class="anchor" href="#getChompedString" aria-label="Link to getChompedString">#</a></div><div class="doc"><p>Sometimes parsers like <a href="#int" class="code"><code>int</code></a> or <a href="#variable" class="code"><code>variable</code></a> cannot do exactly what you
+need. The &quot;chomping&quot; family of functions is meant for that case! Maybe you
+need to parse <a href="https://www.w3schools.com/php/php_variables.asp">valid PHP variables</a> like <code>$x</code> and <code>$txt</code>:</p><pre class="code geng"><code>php <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">String</span>
+php <span class="op">=</span>
+  succeed {}
+    <span class="op">|&gt;</span> skip (chompChar <span class="st">'$'</span>)
+    <span class="op">|&gt;</span> skip (chompIf (<span class="op">\</span>c <span class="op">-&gt;</span> <span class="tn">Char</span>.isAlpha c <span class="op">||</span> c <span class="op">==</span> <span class="st">'_'</span>))
+    <span class="op">|&gt;</span> skip (chompWhile (<span class="op">\</span>c <span class="op">-&gt;</span> <span class="tn">Char</span>.isAlphaNum c <span class="op">||</span> c <span class="op">==</span> <span class="st">'_'</span>))
+    <span class="op">|&gt;</span> getChompedString</code></pre><p>The idea is that you create a bunch of chompers that validate the underlying
+characters. Then <a href="#getChompedString" class="code"><code>getChompedString</code></a> extracts the underlying <a href="String.html" class="code"><code>String</code></a> efficiently.</p><p><strong>Note:</strong> Maybe it is helpful to see how you can use <a href="#getOffset">getOffset</a>
+and <a href="#getSource">getSource</a> to implement this function:</p><pre class="code geng"><code>getChompedString <span class="op">:</span> <span class="tn">Parser</span> a <span class="op">-&gt;</span> <span class="tn">Parser</span> <span class="tn">String</span>
+getChompedString parser <span class="op">=</span>
+  succeed <span class="tn">String</span>.slice
+    <span class="op">|&gt;</span> keep getOffset
+    <span class="op">|&gt;</span> skip parser
+    <span class="op">|&gt;</span> keep getOffset
+    <span class="op">|&gt;</span> keep getSource</code></pre><p>It costs O(k) beyond its parser, k being the number of characters that parser
+chomped, which it copies into a new string.</p></div></section><section class="entry value" id="chompIf"><div class="decl"><pre class="sig"><code><a class="name" href="#chompIf">chompIf</a> : (<a class="tn" href="Char.html#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#chompIf" aria-label="Link to chompIf">#</a></div><div class="doc"><p>Chomp one character if it passes the test.</p><pre class="code geng"><code>chompUpper <span class="op">:</span> <span class="tn">Parser</span> {}
+chompUpper <span class="op">=</span>
+  chompIf <span class="tn">Char</span>.isUpper</code></pre><p>So this can chomp a character like <code>T</code> and produces a <code>{}</code> value.</p><p>It costs O(1) and one call of the test.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>isGood</code> after it returns</dd><dd>may call <code>isGood</code> more than once</dd></dl></div></section><section class="entry value" id="chompChar"><div class="decl"><pre class="sig"><code><a class="name" href="#chompChar">chompChar</a> : <a class="tn" href="Char.html#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#chompChar" aria-label="Link to chompChar">#</a></div><div class="doc"><p>Chomp one specific character.</p><pre class="code geng"><code>chompChar <span class="st">'c'</span></code></pre><p>This is the same as</p><pre class="code geng"><code>chompIf (<span class="op">\</span>c <span class="op">-&gt;</span> c <span class="op">==</span> <span class="st">'c'</span>)</code></pre><p>It costs O(1).</p></div></section><section class="entry value" id="chompWhile"><div class="decl"><pre class="sig"><code><a class="name" href="#chompWhile">chompWhile</a> : (<a class="tn" href="Char.html#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#chompWhile" aria-label="Link to chompWhile">#</a></div><div class="doc"><p>Chomp zero or more characters if they pass the test. This is commonly
+useful for chomping whitespace or variable names:</p><pre class="code geng"><code>whitespace <span class="op">:</span> <span class="tn">Parser</span> {}
+whitespace <span class="op">=</span>
+  chompWhile (<span class="op">\</span>c <span class="op">-&gt;</span> c <span class="op">==</span> <span class="st">' '</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\t'</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\n'</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\r'</span>)
+
+grenVar <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">String</span>
+grenVar <span class="op">=</span>
+  succeed {}
+    <span class="op">|&gt;</span> skip (chompIf <span class="tn">Char</span>.isLower)
+    <span class="op">|&gt;</span> skip (chompWhile (<span class="op">\</span>c <span class="op">-&gt;</span> <span class="tn">Char</span>.isAlphaNum c <span class="op">||</span> c <span class="op">==</span> <span class="st">'_'</span>))
+    <span class="op">|&gt;</span> getChompedString</code></pre><p><strong>Note:</strong> a <a href="#chompWhile" class="code"><code>chompWhile</code></a> parser always succeeds! This can lead to tricky
+situations, especially if you define your whitespace with it. In that case,
+you could accidentally interpret <code>letx</code> as the keyword <code>let</code> followed by
+&quot;spaces&quot; followed by the variable <code>x</code>. This is why the <a href="#keyword" class="code"><code>keyword</code></a> and <code>number</code>
+parsers peek ahead, making sure they are not followed by anything unexpected.</p><p>It costs O(k) in the k characters it chomps, one call of the test each and one
+more for the character that stops it.</p></div></section><section class="entry value" id="chompUntil"><div class="decl"><pre class="sig"><code><a class="name" href="#chompUntil">chompUntil</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#chompUntil" aria-label="Link to chompUntil">#</a></div><div class="doc"><p>Chomp until you see a certain string. You could define C-style multi-line
+comments like this:</p><pre class="code geng"><code>comment <span class="op">:</span> <span class="tn">Parser</span> {}
+comment <span class="op">=</span>
+  token <span class="st">&quot;/*&quot;</span>
+    <span class="op">|&gt;</span> skip (chompUntil <span class="st">&quot;*/&quot;</span>)</code></pre><p>I recommend using <a href="#multiComment">multiComment</a> for this particular scenario
+though. It can be trickier than it looks!</p><p>It costs O(k·m) at worst, k being the number of characters it passes and m the
+length of the string it looks for, because it tries that string at each
+character and stops at the first difference.</p></div></section><section class="entry value" id="chompUntilEndOr"><div class="decl"><pre class="sig"><code><a class="name" href="#chompUntilEndOr">chompUntilEndOr</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#chompUntilEndOr" aria-label="Link to chompUntilEndOr">#</a></div><div class="doc"><p>Chomp until you see a certain string or until you run out of characters to
+chomp! You could define single-line comments like this:</p><pre class="code geng"><code>gren <span class="op">:</span> <span class="tn">Parser</span> {}
+gren <span class="op">=</span>
+  token <span class="st">&quot;--&quot;</span>
+    <span class="op">|&gt;</span> skip (chompUntilEndOr <span class="st">&quot;\n&quot;</span>)</code></pre><p>A file may end with a single-line comment, so the file can end before you see
+a newline. Tricky!</p><p>I recommend just using <a href="#lineComment">lineComment</a> for this particular
+scenario.</p><p>It costs O(k·m) at worst, k being the number of characters it passes and m the
+length of the string it looks for, because it tries that string at each
+character and stops at the first difference.</p></div></section><section class="entry value" id="mapChompedString"><div class="decl"><pre class="sig"><code><a class="name" href="#mapChompedString">mapChompedString</a> : (<a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <span class="tv">b</span></code></pre><a class="anchor" href="#mapChompedString" aria-label="Link to mapChompedString">#</a></div><div class="doc"><p>This works just like <a href="#getChompedString">getChompedString</a> but gives
+a bit more flexibility. For example, maybe you want to parse Geng doc comments
+and get (1) the full comment and (2) all of the names listed in the docs.</p><p>You could implement <a href="#mapChompedString" class="code"><code>mapChompedString</code></a> like this:</p><pre class="code geng"><code>mapChompedString <span class="op">:</span> (<span class="tn">String</span> <span class="op">-&gt;</span> a <span class="op">-&gt;</span> b) <span class="op">-&gt;</span> <span class="tn">Parser</span> a <span class="op">-&gt;</span> <span class="tn">Parser</span> <span class="tn">String</span>
+mapChompedString func parser <span class="op">=</span>
+  succeed (<span class="op">\</span>start value end src <span class="op">-&gt;</span> func (<span class="tn">String</span>.slice start end src) value)
+    <span class="op">|&gt;</span> keep getOffset
+    <span class="op">|&gt;</span> keep parser
+    <span class="op">|&gt;</span> keep getOffset
+    <span class="op">|&gt;</span> keep getSource</code></pre><p>It costs O(k) beyond its parser and one call of the function, k being the
+number of characters that parser chomped, which it copies into a new string.</p></div></section><h3 id="errors">Errors <a class="anchor" href="#errors" aria-label="Link to this section">#</a></h3><section class="entry alias" id="DeadEnd"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#DeadEnd">DeadEnd</a> <span class="op">=</span>
+    { row : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a>, col : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a>, problem : <a class="tn" href="#Problem" title="String.Parser.Problem">Problem</a> }</code></pre><a class="anchor" href="#DeadEnd" aria-label="Link to DeadEnd">#</a></div><div class="doc"><p>A parser can run into situations where there is no way to make progress.
+When that happens, I record the <code>row</code> and <code>col</code> where you got stuck and the
+particular <a href="#problem" class="code"><code>problem</code></a> you ran into. That is a <a href="#DeadEnd" class="code"><code>DeadEnd</code></a>!</p><p><strong>Note:</strong> I count rows and columns like a text editor. The beginning is <code>row=1</code>
+and <code>col=1</code>. As I chomp characters, the <code>col</code> increments. When I reach a <code>\n</code>
+character, I increment the <code>row</code> and set <code>col=1</code>.</p></div></section><section class="entry type" id="Problem"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#Problem">Problem</a>
+    <span class="op">=</span> <span class="ctor">Expecting</span> <a class="tn" href="String.html#String" title="String.String">String</a>
+    <span class="op">|</span> <span class="ctor">ExpectingInt</span>
+    <span class="op">|</span> <span class="ctor">ExpectingVariable</span>
+    <span class="op">|</span> <span class="ctor">ExpectingKeyword</span> <a class="tn" href="String.html#String" title="String.String">String</a>
+    <span class="op">|</span> <span class="ctor">ExpectingEnd</span>
+    <span class="op">|</span> <span class="ctor">UnexpectedChar</span>
+    <span class="op">|</span> <span class="ctor">Problem</span> <a class="tn" href="String.html#String" title="String.String">String</a>
+    <span class="op">|</span> <span class="ctor">BadRepeat</span></code></pre><a class="anchor" href="#Problem" aria-label="Link to Problem">#</a></div><div class="doc"><p>When you run into a <a href="#DeadEnd" class="code"><code>DeadEnd</code></a>, I record some information about why you
+got stuck. This data is useful for producing helpful error messages.</p><p><strong>Note:</strong> If you feel limited by this type (i.e. having to represent custom
+problems as strings) I highly recommend switching to <code>Parser.Advanced</code>. It
+lets you define your own <a href="#Problem" class="code"><code>Problem</code></a> type. It can also track &quot;payload&quot; which
+can improve error messages a ton! This is how the Geng compiler produces
+relatively nice parse errors!</p><div class="instances"><h4>Instances</h4><p><span class="label">implicit</span> <code><a href="Basics.html#Eq" title="Basics.Eq">Eq</a> <a class="tn" href="#Problem" title="String.Parser.Problem">Problem</a></code>, <code><a href="Basics.html#Ord" title="Basics.Ord">Ord</a> <a class="tn" href="#Problem" title="String.Parser.Problem">Problem</a></code>, <code><a href="Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <a class="tn" href="#Problem" title="String.Parser.Problem">Problem</a></code></p></div></div></section><section class="entry value" id="deadEndsToString"><div class="decl"><pre class="sig"><code><a class="name" href="#deadEndsToString">deadEndsToString</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="#DeadEnd" title="String.Parser.DeadEnd">DeadEnd</a> <span class="op">-&gt;</span> <a class="tn" href="String.html#String" title="String.String">String</a></code></pre><a class="anchor" href="#deadEndsToString" aria-label="Link to deadEndsToString">#</a></div><div class="doc"><p>Turn all the <a href="#DeadEnd" class="code"><code>DeadEnd</code></a> data into a string that is easier for people to
+read.</p><p>It costs O(n + d²) in the length n of the source and the number d of dead ends:
+it splits the source into lines and groups the dead ends by position, scanning
+the rest of them for each group.</p></div></section><h3 id="positions">Positions <a class="anchor" href="#positions" aria-label="Link to this section">#</a></h3><section class="entry value" id="getPosition"><div class="decl"><pre class="sig"><code><a class="name" href="#getPosition">getPosition</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> { row : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a>, col : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a> }</code></pre><a class="anchor" href="#getPosition" aria-label="Link to getPosition">#</a></div><div class="doc"><p>Code editors treat code like a grid, with rows and columns. The start is
+<code>row=1</code> and <code>col=1</code>. As you chomp characters, the <code>col</code> increments. When you
+run into a <code>\n</code> character, the <code>row</code> increments and <code>col</code> goes back to <code>1</code>.</p><p>In the Geng compiler, the start and end position of every expression is tracked
+like this:</p><pre class="code geng"><code><span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Located</span> a <span class="op">=</span>
+  { start <span class="op">:</span> { row<span class="op">:</span> <span class="tn">Int</span>, col<span class="op">:</span> <span class="tn">Int</span> }
+  , value <span class="op">:</span> a
+  , end <span class="op">:</span> { row<span class="op">:</span> <span class="tn">Int</span>, col<span class="op">:</span> <span class="tn">Int</span> }
+  }
+
+located <span class="op">:</span> <span class="tn">Parser</span> a <span class="op">-&gt;</span> <span class="tn">Parser</span> (<span class="tn">Located</span> a)
+located parser <span class="op">=</span>
+  succeed (<span class="op">\</span>start value end <span class="op">-&gt;</span> { start <span class="op">=</span> start, value <span class="op">=</span> value, end <span class="op">=</span> end })
+    <span class="op">|&gt;</span> keep getPosition
+    <span class="op">|&gt;</span> keep parser
+    <span class="op">|&gt;</span> keep getPosition</code></pre><p>So if there is a problem during type inference, I use this saved position
+information to underline the exact problem!</p><p><strong>Note:</strong> Tabs count as one character, so if you are parsing something like
+Python, I recommend sorting that out <em>after</em> parsing. So if I wanted the <code>^^^^</code>
+underline like in Geng, I would find the <code>row</code> in the source code and do
+something like this:</p><pre class="code geng"><code>makeUnderline <span class="op">:</span> <span class="tn">String</span> <span class="op">-&gt;</span> <span class="tn">Int</span> <span class="op">-&gt;</span> <span class="tn">Int</span> <span class="op">-&gt;</span> <span class="tn">String</span>
+makeUnderline row minCol maxCol <span class="op">=</span>
+  <span class="tn">String</span>.toList row
+    <span class="op">|&gt;</span> <span class="tn">List</span>.indexedMap (toUnderlineChar minCol maxCol)
+    <span class="op">|&gt;</span> <span class="tn">String</span>.fromList
+
+toUnderlineChar <span class="op">:</span> <span class="tn">Int</span> <span class="op">-&gt;</span> <span class="tn">Int</span> <span class="op">-&gt;</span> <span class="tn">Int</span> <span class="op">-&gt;</span> <span class="tn">Char</span> <span class="op">-&gt;</span> <span class="tn">Char</span>
+toUnderlineChar minCol maxCol col char <span class="op">=</span>
+  <span class="kw">if</span> minCol <span class="op">&lt;=</span> col <span class="op">&amp;&amp;</span> col <span class="op">&lt;=</span> maxCol <span class="kw">then</span>
+    <span class="st">'^'</span>
+  <span class="kw">else</span> <span class="kw">if</span> char <span class="op">==</span> <span class="st">'\t'</span> <span class="kw">then</span>
+    <span class="st">'\t'</span>
+  <span class="kw">else</span>
+    <span class="st">' '</span></code></pre><p>So it would preserve any tabs from the source line. There are tons of other
+ways to do this though. The point is just that you handle the tabs after
+parsing but before anyone looks at the numbers in a context where tabs may
+equal 2, 4, or 8.</p><p>It costs O(1).</p></div></section><section class="entry value" id="getRow"><div class="decl"><pre class="sig"><code><a class="name" href="#getRow">getRow</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a></code></pre><a class="anchor" href="#getRow" aria-label="Link to getRow">#</a></div><div class="doc"><p>This is a more efficient version of <code>map (\pos -&gt; pos.row) getPosition</code>. Maybe
+you just want to track the line number for some reason? This lets you do that.</p><p>See <a href="#getPosition">getPosition</a> for an explanation of rows and columns.</p><p>It costs O(1).</p></div></section><section class="entry value" id="getCol"><div class="decl"><pre class="sig"><code><a class="name" href="#getCol">getCol</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a></code></pre><a class="anchor" href="#getCol" aria-label="Link to getCol">#</a></div><div class="doc"><p>This is a more efficient version of <code>map (\pos -&gt; pos.col) getPosition</code>.
+This can be useful when you need to track or check the current column position
+during parsing.</p><p>See <a href="#getPosition">getPosition</a> for an explanation of rows and columns.</p><p>It costs O(1).</p></div></section><section class="entry value" id="getOffset"><div class="decl"><pre class="sig"><code><a class="name" href="#getOffset">getOffset</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a></code></pre><a class="anchor" href="#getOffset" aria-label="Link to getOffset">#</a></div><div class="doc"><p>Editors think of code as a grid, but behind the scenes it is just a flat
+array of characters. <a href="#getOffset" class="code"><code>getOffset</code></a> tells you your index in that flat array, in
+codepoints, on every target. So if you chomp <code>&quot;\n\n\n\n&quot;</code> you are on row 5,
+column 1, and offset 4, and after <code>&quot;🙈🙉🙊&quot;</code> the offset is 3.</p><p>It costs O(1).</p></div></section><section class="entry value" id="getSource"><div class="decl"><pre class="sig"><code><a class="name" href="#getSource">getSource</a> : <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> <a class="tn" href="String.html#String" title="String.String">String</a></code></pre><a class="anchor" href="#getSource" aria-label="Link to getSource">#</a></div><div class="doc"><p>Get the full string that is being parsed. You could use this to define
+<a href="#getChompedString" class="code"><code>getChompedString</code></a> or <a href="#mapChompedString" class="code"><code>mapChompedString</code></a> if you wanted:</p><pre class="code geng"><code>getChompedString <span class="op">:</span> <span class="tn">Parser</span> a <span class="op">-&gt;</span> <span class="tn">Parser</span> <span class="tn">String</span>
+getChompedString parser <span class="op">=</span>
+  succeed <span class="tn">String</span>.slice
+    <span class="op">|&gt;</span> keep getOffset
+    <span class="op">|&gt;</span> skip parser
+    <span class="op">|&gt;</span> keep getOffset
+    <span class="op">|&gt;</span> keep getSource</code></pre><p>It costs O(1); passing what it answers to <a href="String.html#slice" class="code"><code>String.slice</code></a> costs the length of
+the whole source at every call, where <a href="#getChompedString"><code>getChompedString</code></a>
+costs only what it cuts.</p></div></section></main></div><footer>Geng 0.6.6 standard library · <a href="String.Parser.md">this page as markdown</a> · <a href="../llms.txt">llms.txt</a> · made by geng 0.6.6</footer></body></html>

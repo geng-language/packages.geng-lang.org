@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toml.Edit · toml 1.1.0</title>
+<meta name="description" content="Changing a TOML file and leaving the rest of it alone.">
+<meta name="generator" content="geng 0.6.6">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" type="text/markdown" href="Toml.Edit.md">
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html">Geng 0.6.6 standard library</a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><a href="index.html">toml 1.1.0</a><span class="sep">/</span><span aria-current="page">Toml.Edit</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">toml</a> <span class="version">1.1.0</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><ul><li><a href="Toml.html">Toml</a></li><li><a href="Toml.Ast.html">Toml.Ast</a></li><li><a href="Toml.Decode.html">Toml.Decode</a></li><li class="current"><a href="Toml.Edit.html" aria-current="page">Toml.Edit</a><ul class="toc"><li class="section"><a href="#the-functions-in-short">The functions, in short</a></li><li class="section"><a href="#which-comments-belong-to-a-key">Which comments belong to a key</a></li><li class="section"><a href="#what-a-path-means-here">What a path means here</a></li><li class="section"><a href="#what-this-module-does-not-check">What this module does not check</a></li><li class="section"><a href="#a-real-example">A real example</a></li><li class="section"><a href="#the-file-that-is-not-there-yet">The file that is not there yet</a><ul><li><a href="#get">get</a></li><li><a href="#member">member</a></li><li><a href="#set">set</a></li><li><a href="#respell">respell</a></li><li><a href="#introduce">introduce</a></li><li><a href="#remove">remove</a></li><li><a href="#removeTable">removeTable</a></li></ul></li><li class="section"><a href="#one-element-of-an-array">One element of an array</a><ul><li><a href="#appendTo">appendTo</a></li><li><a href="#insertAt">insertAt</a></li><li><a href="#setAt">setAt</a></li><li><a href="#removeAt">removeAt</a></li><li><a href="#respellAt">respellAt</a></li><li><a href="#moveAt">moveAt</a></li></ul></li><li class="section"><a href="#renaming">Renaming</a><ul><li><a href="#rename">rename</a></li><li><a href="#renameTable">renameTable</a></li></ul></li><li class="section"><a href="#comments">Comments</a><ul><li><a href="#Comments">Comments</a></li><li><a href="#comments">comments</a></li><li><a href="#setComments">setComments</a></li><li><a href="#tableComments">tableComments</a></li><li><a href="#setTableComments">setTableComments</a></li></ul></li><li class="section"><a href="#looking-around">Looking around</a><ul><li><a href="#paths">paths</a></li></ul></li><li class="section"><a href="#the-type-a-value-has">The type a value has</a><ul><li><a href="#Value">Value</a></li></ul></li><li class="section"><a href="#values-to-put-in">Values to put in</a><ul><li><a href="#string">string</a></li><li><a href="#multilineString">multilineString</a></li><li><a href="#literalString">literalString</a></li><li><a href="#multilineLiteralString">multilineLiteralString</a></li><li><a href="#int">int</a></li><li><a href="#bigInt">bigInt</a></li><li><a href="#float">float</a></li><li><a href="#bigDecimal">bigDecimal</a></li><li><a href="#bool">bool</a></li><li><a href="#offsetDateTime">offsetDateTime</a></li><li><a href="#localDateTime">localDateTime</a></li><li><a href="#localDate">localDate</a></li><li><a href="#localTime">localTime</a></li><li><a href="#array">array</a></li><li><a href="#inlineTable">inlineTable</a></li></ul></li></ul></li><li><a href="Toml.Encode.html">Toml.Encode</a></li><li><a href="Toml.Literal.html">Toml.Literal</a></li><li><a href="Toml.Table.html">Toml.Table</a></li></ul></nav><main id="main"><div class="module-head"><h1>Toml.Edit</h1><p class="targets"><span class="chip all">every target</span></p></div><p>Changing a TOML file and leaving the rest of it alone.</p><pre class="code geng"><code><span class="tn">Toml</span>.parseBytes source
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map (<span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;server&quot;</span>, <span class="st">&quot;port&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">9090</span>))
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map <span class="tn">Toml</span>.toString</code></pre><p>Every byte the edit did not touch comes back as it was: the blank lines, the
+alignment, the comments, and the <code>0x1F</code> you wrote instead of <code>31</code>. That is what
+this module is for, and it is why the AST underneath it stores whitespace as
+text -- see <a href="Toml.Ast.html"><code>Toml.Ast</code></a>.</p><p><strong>And an edit that changes nothing touches nothing.</strong> Setting a value that is
+already what the file says leaves the line exactly as it is written -- see
+<a href="#set"><code>set</code></a>, where the reason it has to work that way is spelled out. It is
+what makes &quot;write my whole configuration back&quot; a safe thing for a program to
+do on every save.</p><h3 id="the-functions-in-short">The functions, in short <a class="anchor" href="#the-functions-in-short" aria-label="Link to this section">#</a></h3><p>Most of them come in pairs: the same thing for a key and for a table, or for a
+whole value and for one element of an array.</p><div class="table"><table><thead><tr><th>Function</th><th>What it is for</th></tr></thead><tbody><tr><td><a href="#get"><code>get</code></a></td><td>The value at a path, if a key there holds one</td></tr><tr><td><a href="#member"><code>member</code></a></td><td>Whether a key is in the file at all</td></tr><tr><td><a href="#paths"><code>paths</code></a></td><td>Every key, in the order the file writes them</td></tr><tr><td><a href="#set"><code>set</code></a></td><td>Put a value at a path, adding the key if it is missing</td></tr><tr><td><a href="#respell"><code>respell</code></a></td><td>Rewrite a value the file already means, to change its spelling</td></tr><tr><td><a href="#introduce"><code>introduce</code></a></td><td><a href="#set" class="code"><code>set</code></a>, and comments too when this call invented the key</td></tr><tr><td><a href="#remove"><code>remove</code></a></td><td>Take a key out, with the comments that belong to it</td></tr><tr><td><a href="#removeTable"><code>removeTable</code></a></td><td>Take a <code>[header]</code> out, with everything under it</td></tr><tr><td><a href="#appendTo"><code>appendTo</code></a></td><td>One more element on the end of an array</td></tr><tr><td><a href="#insertAt"><code>insertAt</code></a></td><td>One more element at a position</td></tr><tr><td><a href="#setAt"><code>setAt</code></a></td><td>Replace one element</td></tr><tr><td><a href="#respellAt"><code>respellAt</code></a></td><td>Rewrite one element, to change its spelling</td></tr><tr><td><a href="#removeAt"><code>removeAt</code></a></td><td>Take one element out, with the note against it</td></tr><tr><td><a href="#moveAt"><code>moveAt</code></a></td><td>Move one element, its note with it</td></tr><tr><td><a href="#rename"><code>rename</code></a></td><td>Rename a key, keeping its value and its comments</td></tr><tr><td><a href="#renameTable"><code>renameTable</code></a></td><td>Rename a table, and the headers nested under it</td></tr><tr><td><a href="#comments"><code>comments</code></a></td><td>The comments that belong to a key</td></tr><tr><td><a href="#setComments"><code>setComments</code></a></td><td>Write those back</td></tr><tr><td><a href="#tableComments"><code>tableComments</code></a></td><td>The comments that belong to a <code>[header]</code> line</td></tr><tr><td><a href="#setTableComments"><code>setTableComments</code></a></td><td>Write those back</td></tr></tbody></table></div><p>The rest of the module is the values to put in -- <a href="#string"><code>string</code></a>,
+<a href="#int"><code>int</code></a> and the others at the bottom -- which build the text for a value
+as well as the value itself.</p><h3 id="which-comments-belong-to-a-key">Which comments belong to a key <a class="anchor" href="#which-comments-belong-to-a-key" aria-label="Link to this section">#</a></h3><p>Deleting a key should delete the comment that explains it and leave alone the
+one that explains the file. Nothing in TOML says which is which, so this is a
+convention, and here it is:</p><ul><li><strong>Leading.</strong> Own-line comments directly above a key, with no blank line
+between, belong to it. They go when it goes.</li><li><strong>Trailing.</strong> A comment on the same line, after the value, belongs to it.</li><li><strong>Floating.</strong> Anything after a blank line belongs to nobody and survives.</li><li><strong>Header.</strong> Comments before the first key belong to the document.</li></ul><p>The blank line is the escape hatch, and it is worth knowing about. A comment
+block that introduces a whole section rather than the one key under it should
+have a blank line beneath it, or deleting that key will take the section heading
+with it.</p><p>A <code>[header]</code> line owns comments the same way a key does: the block directly
+above it and the comment beside it are the header's. <a href="#removeTable"><code>removeTable</code></a>
+takes them with the table, <a href="#tableComments"><code>tableComments</code></a> reads them and
+<a href="#setTableComments"><code>setTableComments</code></a> writes them.</p><h3 id="what-a-path-means-here">What a path means here <a class="anchor" href="#what-a-path-means-here" aria-label="Link to this section">#</a></h3><p>A path is the key as the <em>table tree</em> sees it: <code>[ &quot;server&quot;, &quot;port&quot; ]</code> finds
+<code>port</code> under <code>[server]</code>, and finds it equally whether the file wrote it as a
+header and a key, as <code>server.port = 9090</code>, or as a header and a dotted key.</p><p>It does not reach inside an inline table or an array. <code>a = {b = 1}</code> has the path
+<code>[ &quot;a&quot; ]</code> and nothing under it; to change <code>b</code>, replace the whole inline table.
+That boundary is where the round trip stops being obvious -- an inline table has
+no lines to insert into -- so it is drawn here rather than guessed at.</p><p>A path into an array of tables names its <strong>last</strong> item. That is what TOML
+itself means by the path: a <code>[peer.tls]</code> header or a <code>peer.x = 1</code> key after
+the second <code>[[peer]]</code> belongs to the second one. So <code>[ &quot;peer&quot;, &quot;x&quot; ]</code> reads,
+changes or removes the <code>x</code> of the last <code>[[peer]]</code>, and a key that is not there
+yet is added to the last one too. The earlier items are reached by walking the
+AST, which is what it is there for.</p><h3 id="what-this-module-does-not-check">What this module does not check <a class="anchor" href="#what-this-module-does-not-check" aria-label="Link to this section">#</a></h3><p>Only syntax. Whether the file still <em>means</em> something afterwards is decided by
+<a href="Toml.Table.html#fromDocument"><code>Toml.Table.fromDocument</code></a>, as it is for a file
+someone typed, and an edit can produce one it rejects. The ways that happen are
+the ways a path can point at something a key cannot be added beside:</p><ul><li><code>set [ &quot;a&quot;, &quot;b&quot; ]</code> when <code>a</code> is an inline table. The path does not reach in,
+so a <code>[a]</code> header is added for <code>b</code>, and <code>a</code> is now defined twice.</li><li><code>set [ &quot;a&quot;, &quot;b&quot;, &quot;c&quot; ]</code> when <code>a.b = 1</code> wrote <code>b</code> as a dotted key. A <code>[a.b]</code>
+header is added, and a header may not land on a table a dotted key built.</li><li><code>set [ &quot;a&quot; ]</code> when <code>[a]</code> is a header. The key and the table collide.</li></ul><p>None of those are refused here, because the rule that refuses them is a rule
+about what the document means and lives in the layer that decides that. After
+editing, read the result back through
+<a href="Toml.Decode.html#fromDocument"><code>Toml.Decode.fromDocument</code></a> or
+<a href="Toml.Table.html#fromDocument"><code>Toml.Table.fromDocument</code></a> before writing it out, if
+the paths were not yours to begin with.</p><h3 id="a-real-example">A real example <a class="anchor" href="#a-real-example" aria-label="Link to this section">#</a></h3><p>The file from <a href="https://toml.io">https://toml.io</a>. Everything below starts from it, and only the
+lines that change are shown -- every other byte of the file comes back as it was,
+which is the point:</p><pre class="code geng"><code>[owner]
+name <span class="op">=</span> <span class="st">&quot;Tom Preston-Werner&quot;</span>
+dob <span class="op">=</span> <span class="nu">1979</span><span class="op">-</span><span class="nu">05</span><span class="op">-</span><span class="nu">27T07</span><span class="op">:</span><span class="nu">32</span><span class="op">:</span><span class="nu">00</span><span class="op">-</span><span class="nu">08</span><span class="op">:</span><span class="nu">00</span>
+
+[database]
+enabled <span class="op">=</span> true
+ports <span class="op">=</span> [ <span class="nu">8000</span>, <span class="nu">8001</span>, <span class="nu">8002</span> ]
+data <span class="op">=</span> [ [<span class="st">&quot;delta&quot;</span>, <span class="st">&quot;phi&quot;</span>], [<span class="nu">3.14</span>] ]
+temp_targets <span class="op">=</span> { cpu <span class="op">=</span> <span class="nu">79.5</span>, case <span class="op">=</span> <span class="nu">72.0</span> }
+
+[servers]
+
+[servers.alpha]
+ip <span class="op">=</span> <span class="st">&quot;10.0.0.1&quot;</span>
+role <span class="op">=</span> <span class="st">&quot;frontend&quot;</span>
+
+[servers.beta]
+ip <span class="op">=</span> <span class="st">&quot;10.0.0.2&quot;</span>
+role <span class="op">=</span> <span class="st">&quot;backend&quot;</span></code></pre><p><strong>Change one value.</strong> The key, the equals sign and everything around them are
+untouched:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;servers&quot;</span>, <span class="st">&quot;alpha&quot;</span>, <span class="st">&quot;ip&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;10.0.0.9&quot;</span>)
+
+<span class="co">--&gt;  [servers.alpha]</span>
+<span class="co">--&gt;  ip = &quot;10.0.0.9&quot;</span>
+<span class="co">--&gt;  role = &quot;frontend&quot;</span></code></pre><p><strong>Change an array.</strong> A value written fresh is spelled by this module rather than
+by the file, so the author's spaces inside the brackets are not preserved --
+there is nothing left of the old array to preserve them from:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;database&quot;</span>, <span class="st">&quot;ports&quot;</span> ]
+    (<span class="tn">Toml</span>.<span class="tn">Edit</span>.array [ <span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">9000</span>, <span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">9001</span> ])
+
+<span class="co">--&gt;  ports = [9000, 9001]</span></code></pre><p><strong>Add a table.</strong> Neither <code>[servers.gamma]</code> nor the keys under it exist, so the
+header comes with the first key and the second lands beside it:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;servers&quot;</span>, <span class="st">&quot;gamma&quot;</span>, <span class="st">&quot;ip&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;10.0.0.3&quot;</span>)
+    <span class="op">&gt;&gt;</span> <span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;servers&quot;</span>, <span class="st">&quot;gamma&quot;</span>, <span class="st">&quot;role&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;cache&quot;</span>)
+
+<span class="co">--&gt;  [servers.beta]</span>
+<span class="co">--&gt;  ip = &quot;10.0.0.2&quot;</span>
+<span class="co">--&gt;  role = &quot;backend&quot;</span>
+<span class="co">--&gt;</span>
+<span class="co">--&gt;  [servers.gamma]</span>
+<span class="co">--&gt;  ip = &quot;10.0.0.3&quot;</span>
+<span class="co">--&gt;  role = &quot;cache&quot;</span></code></pre><p><strong>Write comments.</strong> <code>blankBefore</code> is how a block gets an empty line above it,
+which is the only way to ask for one -- a document is a list of expressions and
+has no lines to insert between:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.setComments [ <span class="st">&quot;database&quot;</span>, <span class="st">&quot;enabled&quot;</span> ]
+    { blankBefore <span class="op">=</span> <span class="tn">False</span>
+    , leading <span class="op">=</span> [ <span class="st">&quot; Turn this off to go quiet.&quot;</span> ]
+    , trailing <span class="op">=</span> <span class="tn">Just</span> <span class="st">&quot; on by default&quot;</span>
+    }
+
+<span class="co">--&gt;  [database]</span>
+<span class="co">--&gt;  # Turn this off to go quiet.</span>
+<span class="co">--&gt;  enabled = true # on by default</span></code></pre><p><strong>Explain a section.</strong> A header owns the block above it the way a key does, and
+<a href="#setTableComments"><code>setTableComments</code></a> writes it:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.setTableComments [ <span class="st">&quot;servers&quot;</span>, <span class="st">&quot;alpha&quot;</span> ]
+    { blankBefore <span class="op">=</span> <span class="tn">True</span>, leading <span class="op">=</span> [ <span class="st">&quot; The primary.&quot;</span> ], trailing <span class="op">=</span> <span class="tn">Nothing</span> }
+
+<span class="co">--&gt;  # The primary.</span>
+<span class="co">--&gt;  [servers.alpha]</span>
+<span class="co">--&gt;  ip = &quot;10.0.0.1&quot;</span></code></pre><p><strong>Write a value and explain it, but only the first time.</strong>
+<a href="#introduce"><code>introduce</code></a> is <a href="#set"><code>set</code></a> plus the comments a key gets when
+this is the call that invented it, and nothing at all to a key already in the
+file:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.introduce [ <span class="st">&quot;database&quot;</span>, <span class="st">&quot;timeout&quot;</span> ]
+    { blankBefore <span class="op">=</span> <span class="tn">True</span>, leading <span class="op">=</span> [ <span class="st">&quot; Seconds.&quot;</span> ], trailing <span class="op">=</span> <span class="tn">Nothing</span> }
+    (<span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">30</span>)
+
+<span class="co">--&gt;  ports = [ 8000, 8001, 8002 ]</span>
+<span class="co">--&gt;  ...</span>
+<span class="co">--&gt;</span>
+<span class="co">--&gt;  # Seconds.</span>
+<span class="co">--&gt;  timeout = 30</span></code></pre><p><strong>Rename.</strong> A key by <a href="#rename"><code>rename</code></a> and a table by
+<a href="#renameTable"><code>renameTable</code></a>, which takes the headers nested under it too:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.rename [ <span class="st">&quot;servers&quot;</span>, <span class="st">&quot;alpha&quot;</span>, <span class="st">&quot;role&quot;</span> ] <span class="st">&quot;job&quot;</span>
+    <span class="op">&gt;&gt;</span> <span class="tn">Toml</span>.<span class="tn">Edit</span>.renameTable [ <span class="st">&quot;database&quot;</span> ] <span class="st">&quot;db&quot;</span>
+
+<span class="co">--&gt;  [db]</span>
+<span class="co">--&gt;  enabled = true</span>
+<span class="co">--&gt;  ...</span>
+<span class="co">--&gt;  [servers.alpha]</span>
+<span class="co">--&gt;  ip = &quot;10.0.0.1&quot;</span>
+<span class="co">--&gt;  job = &quot;frontend&quot;</span></code></pre><p><strong>Remove a table</strong>, and its blank line goes with it:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.removeTable [ <span class="st">&quot;servers&quot;</span>, <span class="st">&quot;beta&quot;</span> ]
+
+<span class="co">--&gt;  [servers.alpha]</span>
+<span class="co">--&gt;  ip = &quot;10.0.0.1&quot;</span>
+<span class="co">--&gt;  role = &quot;frontend&quot;</span>
+<span class="co">--&gt;  &lt;end of file&gt;</span></code></pre><p>Put together, an edit is a pipeline from <a href="Toml.html#parseBytes" class="code"><code>Toml.parseBytes</code></a> to <a href="Toml.html#toString" class="code"><code>Toml.toString</code></a>:</p><pre class="code geng"><code><span class="tn">Toml</span>.parseBytes source
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map
+        (<span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;database&quot;</span>, <span class="st">&quot;ports&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.array [ <span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">9000</span> ])
+            <span class="op">&gt;&gt;</span> <span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;servers&quot;</span>, <span class="st">&quot;gamma&quot;</span>, <span class="st">&quot;ip&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;10.0.0.3&quot;</span>)
+            <span class="op">&gt;&gt;</span> <span class="tn">Toml</span>.<span class="tn">Edit</span>.renameTable [ <span class="st">&quot;database&quot;</span> ] <span class="st">&quot;db&quot;</span>
+        )
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map <span class="tn">Toml</span>.toString</code></pre><p>To read the edited file back without writing it out and parsing it again, hand
+the document to <a href="Toml.Decode.html#fromDocument"><code>Toml.Decode.fromDocument</code></a>.</p><h3 id="the-file-that-is-not-there-yet">The file that is not there yet <a class="anchor" href="#the-file-that-is-not-there-yet" aria-label="Link to this section">#</a></h3><p>A program that keeps a config file has to handle its first run, and the tidy
+way to do that is not to handle it: <a href="Toml.html#empty"><code>Toml.empty</code></a> is a document
+with nothing in it, every key is missing from it, and <a href="#set"><code>set</code></a> adds a key
+that is missing. So</p><pre class="code geng"><code>(<span class="kw">when</span> found <span class="kw">is</span>
+    <span class="tn">Nothing</span> <span class="op">-&gt;</span>
+        <span class="tn">Ok</span> <span class="tn">Toml</span>.empty
+
+    <span class="tn">Just</span> bytes <span class="op">-&gt;</span>
+        <span class="tn">Toml</span>.parseBytes bytes
+)
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map (<span class="tn">Toml</span>.<span class="tn">Edit</span>.introduce [ <span class="st">&quot;theme&quot;</span> ] note (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;dark&quot;</span>))</code></pre><p>creates the file and updates it with the same code, and there is no second
+description of the file's shape to drift out of step with the first. The
+<code>when</code> is not decoration: <a href="Toml.html#empty" class="code"><code>Toml.empty</code></a> stands in for a file that is <em>not there</em>,
+and a file that is there and fails to parse has to stay an <code>Err</code>, or the next
+save writes an empty document over it -- see <a href="Toml.html#empty"><code>Toml.empty</code></a>.</p><p><a href="Toml.Encode.html"><code>Toml.Encode</code></a> is the other way to build a file from nothing, and
+it is the better one when the shape of the file comes from the shape of the
+data -- nested tables, arrays of tables, a section per item. This module is the
+better one when the file has a fixed set of keys and the same code has to cope
+with the file already existing.</p><section class="entry value" id="get"><div class="decl"><pre class="sig"><code><a class="name" href="#get">get</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#get" aria-label="Link to get">#</a></div><div class="doc"><p>The value at a path, if a key there holds one.</p></div></section><section class="entry value" id="member"><div class="decl"><pre class="sig"><code><a class="name" href="#member">member</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Bool" title="Basics.Bool">Bool</a></code></pre><a class="anchor" href="#member" aria-label="Link to member">#</a></div><div class="doc"><p>Whether a key is in the document at all.</p><p><a href="#get"><code>get</code></a> answers this too, but answering it with <a href="#get" class="code"><code>get</code></a> means holding a
+<a href="Toml.Ast.html#Value" class="code"><code>Toml.Ast.Value</code></a> in order to throw it away, and the question a program writing
+a config file asks is usually this one: <strong>is this key already here, or am I the
+one putting it there?</strong> That is what decides whether it needs an explanation
+written above it -- see <a href="#introduce"><code>introduce</code></a>.</p></div></section><section class="entry value" id="set"><div class="decl"><pre class="sig"><code><a class="name" href="#set">set</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#set" aria-label="Link to set">#</a></div><div class="doc"><p>Put a value at a path.</p><p>If a key is already there, only its value changes: the key keeps its spelling,
+the equals sign keeps the whitespace around it, and the comment on the line stays
+where it was. Nothing else in the file moves.</p><p>If there is no such key, one is added. It goes at the end of the table it belongs
+to, after the last key already in it, indented to match. If the table does not
+exist either, a <code>[header]</code> for it is appended to the end of the file with the key
+beneath and a blank line above, and a file that ended with a newline still does.</p><p>A top-level key added to a file that has no top-level keys yet goes <em>before</em> the
+first <code>[header]</code>, with a blank line between, since anything written after a
+header belongs to that header's table. It goes above the comment block directly
+over that header too, because that block is the header's by the convention
+above; a comment with a blank line under it stays where it is.</p><p><strong>A value that is already what you are setting it to is left exactly as it is
+written.</strong> This is not thrift, it is the difference between an editor and an
+encoder, and it is the one thing about this module worth reading twice.</p><p>Setting a value replaces the whitespace inside it, because the whitespace was
+part of the old value and the new one has none of its own. So a list somebody
+arranged by hand:</p><pre class="code geng"><code>ports <span class="op">=</span> [
+  <span class="nu">8000</span>,  <span class="op">#</span> http
+  <span class="nu">8001</span>   <span class="op">#</span> https
+]</code></pre><p>written back with <code>set [ &quot;ports&quot; ] (array [ int 8000, int 8001 ])</code> would come
+out as <code>ports = [8000, 8001]</code>. That is right for a list that <em>changed</em> -- there
+is no old formatting to keep for a new value -- and it is destructive for one
+that did not.</p><p>Which is the case that actually happens. A program that writes its whole
+configuration out on every save touches every key, so the key the user
+hand-arranged gets flattened by a save about some <em>other</em> key. Comparing first
+is what stops that, and doing it here rather than leaving it to every caller is
+the only way it gets done: the caller would have to hold the old document, take
+it apart, and know that <code>1.50</code> and <code>1.5</code> are the same number and <code>0x1F</code> and
+<code>31</code> are the same integer.</p><p>The comparison is by value and not by text. A string is its characters after
+escapes, an integer or float is its number whatever base or spelling it was
+written in, a date-time is the instant and the offset, an array is its elements
+in order, and an inline table is its entries in order. So <a href="#set" class="code"><code>set</code></a> over <code>0x1F</code> with
+<code>int 31</code> changes nothing and the file keeps saying <code>0x1F</code>. To change how a
+value is written rather than what it means, use <a href="#respell"><code>respell</code></a>.</p><p>An edit that gives the file a meaning it cannot have -- a key under an inline
+table, say -- is not refused here. See <a href="#what-this-module-does-not-check">what this module does not
+check</a>.</p><p>An empty path names no key, so <code>set []</code> answers the document unchanged; the
+top-level key <code>&quot;&quot;</code> is the path <code>[ &quot;&quot; ]</code>.</p></div></section><section class="entry value" id="respell"><div class="decl"><pre class="sig"><code><a class="name" href="#respell">respell</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#respell" aria-label="Link to respell">#</a></div><div class="doc"><p>Write a value even when the file already means it, so that how the value
+is <em>written</em> changes.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.respell [ <span class="st">&quot;server&quot;</span>, <span class="st">&quot;port&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">31</span>)
+
+<span class="co">--&gt;  port = 31          # was: port = 0x1F</span></code></pre><p><a href="#set"><code>set</code></a> leaves a value alone when it already means what it is being set
+to. That rule is what makes it safe to write a whole configuration back on
+every save, but it also means <a href="#set" class="code"><code>set</code></a> can never change how a value is spelled.
+<a href="#respell" class="code"><code>respell</code></a> is <a href="#set" class="code"><code>set</code></a> without that rule.</p><p>The key keeps everything except its value: its comments, the whitespace around
+the equals sign, and its place in the file. Before this function existed the
+only way to change a spelling was <a href="#remove"><code>remove</code></a> followed by <a href="#set" class="code"><code>set</code></a>, which
+loses the key's comments along with the line.</p><p>Use it on the one key whose spelling you mean to change, not in the code that
+saves everything. The usual case is a program that used to write a value with
+<a href="#string"><code>string</code></a> and now writes it with
+<a href="#multilineString"><code>multilineString</code></a>: <a href="#set" class="code"><code>set</code></a> sees no change and leaves older
+files spelled the old way, and <a href="#respell" class="code"><code>respell</code></a> updates them. Calling it on every key
+on every save would undo the user's own choices, turning their <code>'C:\Users'</code>
+back into a basic string each time.</p><p>On a key that is not in the document this is the same as <a href="#set" class="code"><code>set</code></a>, and like
+<a href="#set" class="code"><code>set</code></a> it leaves the document unchanged on an empty path.</p></div></section><section class="entry value" id="introduce"><div class="decl"><pre class="sig"><code><a class="name" href="#introduce">introduce</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Comments" title="Toml.Edit.Comments">Comments</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#introduce" aria-label="Link to introduce">#</a></div><div class="doc"><p>Set a value, and explain the key if this is the call that put it there.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.introduce [ <span class="st">&quot;theme&quot;</span> ]
+    { blankBefore <span class="op">=</span> <span class="tn">True</span>
+    , leading <span class="op">=</span> [ <span class="st">&quot; Which colour scheme to open in.&quot;</span> ]
+    , trailing <span class="op">=</span> <span class="tn">Nothing</span>
+    }
+    (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;dark&quot;</span>)</code></pre><p><a href="#set"><code>set</code></a> and <a href="#setComments"><code>setComments</code></a> together, except that the
+comments are written <strong>only when the key was not already in the document</strong>.</p><p>That condition is the whole reason this exists, and it is a rule about the
+person on the other end of the file rather than about TOML. A program that
+keeps a config file wants every key it invents to arrive with a sentence saying
+what the key is for, because a config file whose fields are undocumented is one
+nobody opens. It does not want to write that sentence again on every save: the
+user who deleted it meant to delete it, and the user who rewrote it in their own
+language has not made a mistake for the next save to correct.</p><p>On a document with the key already in it this is exactly <a href="#set" class="code"><code>set</code></a>, comments and
+all left alone. On <a href="Toml.html#empty"><code>Toml.empty</code></a> it writes the key and the
+explanation together, which is how a file that has never existed comes out
+documented.</p></div></section><section class="entry value" id="remove"><div class="decl"><pre class="sig"><code><a class="name" href="#remove">remove</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#remove" aria-label="Link to remove">#</a></div><div class="doc"><p>Take a key out, and the comments that belong to it with it.</p><p>The line goes, its leading comment block goes, and its trailing comment goes with
+the line it was on. A floating comment -- one with a blank line above it -- stays,
+which is the whole point of the blank line.</p><p>The blank line above the block goes too, but only when the block leaves a blank
+line or the end of the file below it. This is what makes <a href="#remove" class="code"><code>remove</code></a> the inverse of
+<a href="#introduce"><code>introduce</code></a>: <code>blankBefore</code> is a field of the key's own
+<a href="#Comments"><code>Comments</code></a>, so a program that writes a key when a setting is on and
+removes it when the setting goes off would otherwise leave one empty line behind
+per cycle. A block with a blank on one side only keeps it, because that blank is
+what separates what is above the key from what is below it, and both are staying.</p><p>Nothing else changes. Removing the last key of a table leaves the <code>[header]</code>
+behind, because an empty table is still a table and saying otherwise would be
+this module deciding something the file did not.</p></div></section><section class="entry value" id="removeTable"><div class="decl"><pre class="sig"><code><a class="name" href="#removeTable">removeTable</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#removeTable" aria-label="Link to removeTable">#</a></div><div class="doc"><p>Take a whole table out: its <code>[header]</code>, everything under it, and the comments
+that belong to the header.</p><p>Sub-tables go too, since <code>[a.b]</code> is under <code>[a]</code>. An array of tables named by the
+path goes entirely, every item of it. So do keys whose dotted name puts them in
+the table, <code>build.user = &quot;me&quot;</code> under <code>[hosts]</code> or <code>hosts.build.user = &quot;me&quot;</code> at
+the top, as <a href="#renameTable"><code>renameTable</code></a> renames them.</p><p>The comment block directly above the next header is that header's, and stays,
+though it sits below the removed table's last line. A comment after a blank line
+inside the removed table goes with it.</p></div></section><h3 id="one-element-of-an-array">One element of an array <a class="anchor" href="#one-element-of-an-array" aria-label="Link to this section">#</a></h3><section class="entry value" id="appendTo"><div class="decl"><pre class="sig"><code><a class="name" href="#appendTo">appendTo</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#appendTo" aria-label="Link to appendTo">#</a></div><div class="doc"><p>Add one element to the end of the array a key holds. The elements already
+in it are left exactly as they are written.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.appendTo [ <span class="st">&quot;zones&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;Europe/Oslo&quot;</span>)
+
+<span class="co">--&gt;  zones = [</span>
+<span class="co">--&gt;    &quot;Asia/Seoul&quot;,      # them</span>
+<span class="co">--&gt;    &quot;America/Chicago&quot;, # me</span>
+<span class="co">--&gt;    &quot;Europe/Oslo&quot;,</span>
+<span class="co">--&gt;  ]</span></code></pre><p><a href="#set"><code>set</code></a> can write a whole array, and that is fine for a list where every
+element is new. But a new array has no formatting, so <a href="#set" class="code"><code>set</code></a> throws away the
+line breaks, indentation and comments of a list somebody arranged by hand.
+<a href="#appendTo" class="code"><code>appendTo</code></a>, <a href="#setAt"><code>setAt</code></a> and <a href="#removeAt"><code>removeAt</code></a> change one element
+and leave the rest of the text alone.</p><p>The new element is laid out like the one before it: on its own line with the
+same indent if the array is written that way, or after a space if the array is
+on one line. It gets a trailing comma if the last element had one, and no comma
+if it did not.</p><p>If the key is not there yet, it is written as a one-element array, so &quot;add this
+to my list&quot; works on a file that does not have the list yet. If the key holds
+something other than an array, the document is returned unchanged.</p><p>An array inside an inline table counts as not there, because a path stops at
+the brace. <code>appendTo [ &quot;a&quot;, &quot;b&quot; ]</code> over <code>a = { b = [1] }</code> does not reach <code>b</code>;
+it writes an <code>[a]</code> header with a new <code>b</code> under it, and
+<a href="Toml.Table.html#fromDocument"><code>Toml.Table.fromDocument</code></a> then rejects the file for
+defining <code>a</code> twice. <a href="#set" class="code"><code>set</code></a> has the same limit, and the fix is the same: replace
+the whole inline table with <a href="#inlineTable"><code>inlineTable</code></a>.</p></div></section><section class="entry value" id="insertAt"><div class="decl"><pre class="sig"><code><a class="name" href="#insertAt">insertAt</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#insertAt" aria-label="Link to insertAt">#</a></div><div class="doc"><p>Add one element to the array a key holds, at a position. The elements
+already in it are left exactly as they are written.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.insertAt [ <span class="st">&quot;zones&quot;</span> ] <span class="nu">1</span> (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;Europe/Oslo&quot;</span>)
+
+<span class="co">--&gt;  zones = [</span>
+<span class="co">--&gt;    &quot;Asia/Seoul&quot;,      # them</span>
+<span class="co">--&gt;    &quot;Europe/Oslo&quot;,</span>
+<span class="co">--&gt;    &quot;America/Chicago&quot;, # me</span>
+<span class="co">--&gt;  ]</span></code></pre><p>The new element takes the line of the one it displaces: the same indent, and a
+comma, since something follows it now. The element it pushed down gets the same
+separator with nothing written on it, because the note that was on that line was
+written against the value above and stays where it is.</p><p><strong>The new element has no note of its own</strong>, which is the only honest default: a
+note is written against a value, and this value is new. Nothing here writes one
+either -- a note against an element is the file's, and the one function that
+moves one is <a href="#moveAt"><code>moveAt</code></a>, which takes an element's own along with it.</p><p>An index equal to the length of the array appends, which is the one case where
+this and <a href="#appendTo"><code>appendTo</code></a> do the same thing -- including writing a
+one-element array for a key that is not there yet. Any other index that is not
+in the array leaves the document unchanged, as does a key that holds something
+other than an array.</p></div></section><section class="entry value" id="setAt"><div class="decl"><pre class="sig"><code><a class="name" href="#setAt">setAt</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#setAt" aria-label="Link to setAt">#</a></div><div class="doc"><p>Replace one element of the array a key holds, by position. Nothing else
+changes: not the elements around it, not the whitespace, not the comments.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.setAt [ <span class="st">&quot;zones&quot;</span> ] <span class="nu">1</span> (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;America/Denver&quot;</span>)
+
+<span class="co">--&gt;  zones = [</span>
+<span class="co">--&gt;    &quot;Asia/Seoul&quot;,     # them</span>
+<span class="co">--&gt;    &quot;America/Denver&quot;, # me</span>
+<span class="co">--&gt;  ]</span></code></pre><p>The document comes back unchanged if the index is out of range, the key is
+missing, or the key is not an array.</p><p>Like <a href="#set"><code>set</code></a>, this leaves an element alone when it already means the new
+value. Rewriting it would replace the whitespace inside it, and a program that
+writes its whole configuration back on every save would then flatten an array
+it was not changing. To rewrite the element anyway, use
+<a href="#respellAt"><code>respellAt</code></a>.</p></div></section><section class="entry value" id="removeAt"><div class="decl"><pre class="sig"><code><a class="name" href="#removeAt">removeAt</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#removeAt" aria-label="Link to removeAt">#</a></div><div class="doc"><p>Remove one element from the array a key holds, by position, along with the
+comment that belongs to it.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.removeAt [ <span class="st">&quot;zones&quot;</span> ] <span class="nu">0</span>
+
+<span class="co">--&gt;  zones = [</span>
+<span class="co">--&gt;    &quot;America/Chicago&quot;, # me</span>
+<span class="co">--&gt;  ]</span></code></pre><p>Which comment belongs to which element is a convention, as it is for keys:
+<strong>the comment after an element's comma, up to the end of that line, belongs to
+that element.</strong> It is the note a person writes against the value, so it goes
+when the value goes. Everything after that line ending is the next element's
+indent and stays put.</p><p>Removing the last element takes a little more care, because the trailing comma
+and the position of the <code>]</code> are both written against it. The element before it
+inherits both.</p><p>The document comes back unchanged if the index is out of range, the key is
+missing, or the key is not an array. A negative index is out of range; it does
+not count from the end.</p></div></section><section class="entry value" id="respellAt"><div class="decl"><pre class="sig"><code><a class="name" href="#respellAt">respellAt</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#respellAt" aria-label="Link to respellAt">#</a></div><div class="doc"><p>Replace one element of an array even when it already means the new value,
+so that how the element is <em>written</em> changes.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.respellAt [ <span class="st">&quot;zones&quot;</span> ] <span class="nu">1</span>
+    (<span class="tn">Maybe</span>.withDefault (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;America/Chicago&quot;</span>)
+        (<span class="tn">Toml</span>.<span class="tn">Edit</span>.literalString <span class="st">&quot;America/Chicago&quot;</span>)
+    )
+
+<span class="co">--&gt;  zones = [</span>
+<span class="co">--&gt;    &quot;Asia/Seoul&quot;,      # them</span>
+<span class="co">--&gt;    'America/Chicago', # me</span>
+<span class="co">--&gt;  ]</span></code></pre><p>This is to <a href="#setAt"><code>setAt</code></a> what <a href="#respell"><code>respell</code></a> is to <a href="#set"><code>set</code></a>.
+<a href="#setAt" class="code"><code>setAt</code></a> skips an element that already means the new value, which is the right
+default but makes it unable to change a spelling. The element keeps its line,
+its indent and the comment written against it; only the value is rewritten.</p><p>Unlike <a href="#respell" class="code"><code>respell</code></a>, this never creates anything. An index out of range, a missing
+key, or a key that is not an array all leave the document unchanged.</p></div></section><section class="entry value" id="moveAt"><div class="decl"><pre class="sig"><code><a class="name" href="#moveAt">moveAt</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#moveAt" aria-label="Link to moveAt">#</a></div><div class="doc"><p>Move one element of the array a key holds from one position to another, and
+take the note written against it along.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.moveAt [ <span class="st">&quot;zones&quot;</span> ] <span class="nu">1</span> <span class="nu">0</span>
+
+<span class="co">--&gt;  zones = [</span>
+<span class="co">--&gt;    &quot;America/Chicago&quot;, # me</span>
+<span class="co">--&gt;    &quot;Asia/Seoul&quot;,      # them</span>
+<span class="co">--&gt;  ]</span></code></pre><p><code>to</code> is the index the element ends up at, so a <strong>Move Up</strong> button is
+<code>moveAt path index (index - 1)</code> and a <strong>Move Down</strong> is <code>moveAt path index (index + 1)</code>.</p><p>This is a function of its own rather than a <a href="#removeAt"><code>removeAt</code></a> followed by
+an <a href="#insertAt"><code>insertAt</code></a> because that pair cannot carry the note: <a href="#removeAt" class="code"><code>removeAt</code></a>
+takes it away with the element, which is right, and <a href="#insertAt" class="code"><code>insertAt</code></a> writes an element
+that has none. Walking the new order down the list with <a href="#setAt"><code>setAt</code></a>
+instead keeps every note, but keeps it against the <em>position</em>, so a move leaves
+<code># me</code> written against somebody else's city, silently, which is worse than
+losing it. A note belongs to the value it was written for, and here it goes
+where that value goes.</p><p>Only the value and its note move. The indent and the trailing comma are the
+destination's, because those describe a place in the list rather than the thing
+in it, and the last position's are the ones that keep the closing bracket where
+the file put it.</p><p>The document comes back unchanged if either index is out of range, if the key is
+missing, or if the key is not an array. Moving an element to where it already is
+changes nothing at all. There is one more: an element with a note cannot move
+onto a line that another element also ends, since there is nowhere on it to
+write the note. Below, <code># one</code> has nowhere to go on the line <code>2</code> and <code>3</code> share,
+so <code>moveAt [ &quot;a&quot; ] 0 1</code> leaves the file alone.</p><pre class="code geng"><code>a <span class="op">=</span> [
+  <span class="nu">1</span>, <span class="op">#</span> one
+  <span class="nu">2</span>, <span class="nu">3</span>,
+]</code></pre></div></section><h3 id="renaming">Renaming <a class="anchor" href="#renaming" aria-label="Link to this section">#</a></h3><section class="entry value" id="rename"><div class="decl"><pre class="sig"><code><a class="name" href="#rename">rename</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#rename" aria-label="Link to rename">#</a></div><div class="doc"><p>Give a key a new name and change nothing else.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.rename [ <span class="st">&quot;server&quot;</span>, <span class="st">&quot;port&quot;</span> ] <span class="st">&quot;listen&quot;</span>
+
+<span class="co">--&gt;  [server]</span>
+<span class="co">--&gt;  listen = 8443       # was: port = 8443</span></code></pre><p>The value stays as it was written, the whitespace around the equals sign stays,
+and the comments stay with the line. The new name is spelled bare where the
+grammar allows it and quoted where it does not.</p><p>Only the last part of the path is the name: this renames the key <code>port</code>, not the
+table <code>server</code>. For a table see <a href="#renameTable"><code>renameTable</code></a>.</p><p>Whether the new name is already taken is not asked here. It is not a question
+about syntax, so the answer comes from
+<a href="Toml.Table.html#fromDocument"><code>Toml.Table.fromDocument</code></a>, like every other question
+of its kind -- see the two layers in <a href="Toml.Table.html"><code>Toml.Table</code></a>.</p></div></section><section class="entry value" id="renameTable"><div class="decl"><pre class="sig"><code><a class="name" href="#renameTable">renameTable</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#renameTable" aria-label="Link to renameTable">#</a></div><div class="doc"><p>Give a table a new name: its own <code>[header]</code>, every header nested under it,
+and every dotted key that spells the name out itself.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.renameTable [ <span class="st">&quot;server&quot;</span> ] <span class="st">&quot;listener&quot;</span>
+
+<span class="co">--&gt;  [listener]</span>
+<span class="co">--&gt;  [listener.tls]</span></code></pre><p>Only the last part of the path is the name, as with <a href="#rename"><code>rename</code></a>, so a
+table's ancestors never move and nothing has to be lifted into a different
+section for the result to mean what it says.</p><p>A dotted key changes only where the renamed part is a table it passes <em>through</em>:
+<code>renameTable [ &quot;a&quot; ] &quot;x&quot;</code> turns <code>a.b = 1</code> into <code>x.b = 1</code> and leaves <code>b</code> alone,
+because <code>b</code> names the value rather than a table. By the same rule this does
+nothing to a path that names a key: <code>[ &quot;server&quot;, &quot;port&quot; ]</code> is not a table, and
+<a href="#rename"><code>rename</code></a> is the one that renames it.</p></div></section><h3 id="comments">Comments <a class="anchor" href="#comments" aria-label="Link to this section">#</a></h3><section class="entry alias" id="Comments"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#Comments">Comments</a> <span class="op">=</span>
+    { blankBefore : <a class="tn" href="../core/Basics.html#Bool" title="Basics.Bool">Bool</a>, leading : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a>, trailing : <a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> }</code></pre><a class="anchor" href="#Comments" aria-label="Link to Comments">#</a></div><div class="doc"><p>The comments that belong to one key.</p><pre class="code geng"><code>{ blankBefore <span class="op">=</span> <span class="tn">True</span>
+, leading <span class="op">=</span> [ <span class="st">&quot; How long to wait.&quot;</span> ]
+, trailing <span class="op">=</span> <span class="tn">Just</span> <span class="st">&quot; seconds&quot;</span>
+}
+
+<span class="co">--&gt;  &lt;a blank line&gt;</span>
+<span class="co">--&gt;  # How long to wait.</span>
+<span class="co">--&gt;  timeout = 30 # seconds</span></code></pre><p><code>leading</code> and <code>trailing</code> are the text <em>after</em> the <code>#</code>, the leading space
+included, because <code># note</code> and <code>#note</code> are different files and neither is this
+module's to choose.</p><p>A comment is one line, so text with line endings in it is written as one
+comment line for each of its lines, and a <code>trailing</code> comment, which has only the
+rest of its line, gets them joined by spaces. The characters a comment cannot
+hold, the control characters but tab, and DEL, are left out, as nothing can
+escape them there.</p><p><code>blankBefore</code> is whether an empty line sits above the block. It is here rather
+than left to whoever is writing the file because there is no other way to ask
+for one -- a document has no lines to insert, only expressions -- and because a
+comment block hard against the line above it reads as a continuation of that
+line. It is always <code>False</code> at the very top of a document, where a file does not
+begin with a blank line, and for the first key directly under its <code>[header]</code>,
+which belongs against the header rather than held off it.</p></div></section><section class="entry value" id="comments"><div class="decl"><pre class="sig"><code><a class="name" href="#comments">comments</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="#Comments" title="Toml.Edit.Comments">Comments</a></code></pre><a class="anchor" href="#comments" aria-label="Link to comments">#</a></div><div class="doc"><p>The comments that belong to a key, by the convention above.</p><pre class="code geng"><code>{ blankBefore <span class="op">=</span> <span class="tn">True</span>
+, leading <span class="op">=</span> [ <span class="st">&quot; how long to wait&quot;</span> ]
+, trailing <span class="op">=</span> <span class="tn">Just</span> <span class="st">&quot; seconds&quot;</span>
+}</code></pre><p>This and <a href="#setComments"><code>setComments</code></a> are inverses: what one reads, the other
+writes back unchanged. A key that is not in the document has no comments and
+reads as <code>{ blankBefore = False, leading = [], trailing = Nothing }</code>.</p></div></section><section class="entry value" id="setComments"><div class="decl"><pre class="sig"><code><a class="name" href="#setComments">setComments</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Comments" title="Toml.Edit.Comments">Comments</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#setComments" aria-label="Link to setComments">#</a></div><div class="doc"><p>Set the comments that belong to a key, by the same convention
+<a href="#comments"><code>comments</code></a> reads them by.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.setComments [ <span class="st">&quot;timeout&quot;</span> ]
+    { blankBefore <span class="op">=</span> <span class="tn">True</span>
+    , leading <span class="op">=</span> [ <span class="st">&quot; How long to wait.&quot;</span> ]
+    , trailing <span class="op">=</span> <span class="tn">Just</span> <span class="st">&quot; seconds&quot;</span>
+    }
+
+<span class="co">--&gt;  &lt;a blank line&gt;</span>
+<span class="co">--&gt;  # How long to wait.</span>
+<span class="co">--&gt;  timeout = 30 # seconds</span></code></pre><p><a href="#comments" class="code"><code>comments</code></a> and this are inverses, so what one reads the other writes back
+unchanged -- including the blank line, which is why <a href="#Comments"><code>Comments</code></a> has
+a field for it.</p><p><code>leading = []</code> takes the block above the key away and <code>trailing = Nothing</code> takes
+the comment off the line. Anything separated from the key by a blank line is not
+the key's and is left alone, which is the same blank line that protects it from
+<a href="#remove"><code>remove</code></a>. A key that is not there is left alone too.</p><p><code>blankBefore = True</code> puts a blank line above the block if there is not one
+already, and <code>False</code> takes one away if there is. Asking for one does nothing at
+the top of the document, where there is no line above to be blank, and does
+nothing directly under a <code>[header]</code>, where the key is the first of its table and
+a blank would hold it off the header it belongs to -- the same rule
+<a href="Toml.Encode.html"><code>Toml.Encode</code></a> writes by. Taking one away is the
+one thing here that reaches past the key's own lines, so it is worth knowing
+what it does: the blank line is what separates a floating comment from an owned
+one, and removing it makes the block above join this key's -- which is to say
+it will go when this key goes.</p></div></section><section class="entry value" id="tableComments"><div class="decl"><pre class="sig"><code><a class="name" href="#tableComments">tableComments</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="#Comments" title="Toml.Edit.Comments">Comments</a></code></pre><a class="anchor" href="#tableComments" aria-label="Link to tableComments">#</a></div><div class="doc"><p>The comments that belong to a table's <code>[header]</code> line: the block directly
+above it and the comment beside it, by the same convention as a key's, and the
+same ones <a href="#removeTable"><code>removeTable</code></a> takes with the table.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.tableComments [ <span class="st">&quot;servers&quot;</span>, <span class="st">&quot;alpha&quot;</span> ]
+
+<span class="co">--&gt;  { blankBefore = True, leading = [ &quot; The primary.&quot; ], trailing = Nothing }</span></code></pre><p>For an array of tables the path means the <strong>first</strong> <code>[[header]]</code>, which is the
+other way round from every other path in this module. A path into an array of
+tables names its last item when it names a <em>value</em>, because that is the item
+TOML means by it. A comment over a header explains the key -- the whole array --
+and the first header is where <a href="Toml.Encode.html#commented"><code>Toml.Encode</code></a> writes it.
+The other items are reached through the AST.</p><p>A table with no header line of its own -- one that only <code>[a.b]</code> implied, or one
+a dotted key built -- has no line for a comment to be on, and reads as
+<code>{ blankBefore = False, leading = [], trailing = Nothing }</code>. So does a table that
+is not there.</p></div></section><section class="entry value" id="setTableComments"><div class="decl"><pre class="sig"><code><a class="name" href="#setTableComments">setTableComments</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Comments" title="Toml.Edit.Comments">Comments</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a></code></pre><a class="anchor" href="#setTableComments" aria-label="Link to setTableComments">#</a></div><div class="doc"><p>Set the comments that belong to a table's <code>[header]</code> line, by the same
+convention <a href="#tableComments"><code>tableComments</code></a> reads them by.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.setTableComments [ <span class="st">&quot;servers&quot;</span>, <span class="st">&quot;alpha&quot;</span> ]
+    { blankBefore <span class="op">=</span> <span class="tn">True</span>, leading <span class="op">=</span> [ <span class="st">&quot; The primary.&quot;</span> ], trailing <span class="op">=</span> <span class="tn">Nothing</span> }
+
+<span class="co">--&gt;  &lt;a blank line&gt;</span>
+<span class="co">--&gt;  # The primary.</span>
+<span class="co">--&gt;  [servers.alpha]</span></code></pre><p>The two are inverses, as <a href="#comments"><code>comments</code></a> and
+<a href="#setComments"><code>setComments</code></a> are, and for an array of tables the path means
+the first <code>[[header]]</code> for the reason given there.</p><p>This is how a program explains a section it created. <a href="#introduce"><code>introduce</code></a>
+explains a key, and the header it brought with that key has nothing over it
+until this is called; calling it only when <a href="#member"><code>member</code></a> said the first
+key was not there yet keeps the explanation to the run that invented the
+section, which is the same rule <a href="#introduce" class="code"><code>introduce</code></a> keeps for a key.</p><p>One difference from <a href="#setComments" class="code"><code>setComments</code></a>: <code>blankBefore = True</code> directly under another
+header <em>is</em> honoured. The first key of a table belongs against its header, but a
+nested header directly under its parent is two sections meeting, and the blank
+between them is the one <a href="Toml.Encode.html"><code>Toml.Encode</code></a> keeps. At the top of the
+file it is still a no-op.</p><p>A table with no header line, or none at all, is left alone.</p></div></section><h3 id="looking-around">Looking around <a class="anchor" href="#looking-around" aria-label="Link to this section">#</a></h3><section class="entry value" id="paths"><div class="decl"><pre class="sig"><code><a class="name" href="#paths">paths</a> : <a class="tn" href="Toml.Ast.html#Document" title="Toml.Ast.Document">Document</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> (<a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a>)</code></pre><a class="anchor" href="#paths" aria-label="Link to paths">#</a></div><div class="doc"><p>Every key in the document, in the order the file writes them.</p><p>Table headers are not keys and are not here; the path of a key written under
+<code>[server]</code> begins with <code>server</code> all the same.</p></div></section><h3 id="the-type-a-value-has">The type a value has <a class="anchor" href="#the-type-a-value-has" aria-label="Link to this section">#</a></h3><section class="entry alias" id="Value"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#Value">Value</a> <span class="op">=</span>
+    <a class="tn" href="Toml.Ast.html#Value" title="Toml.Ast.Value">Value</a></code></pre><a class="anchor" href="#Value" aria-label="Link to Value">#</a></div><div class="doc"><p>A value on its way into a document, built by one of the functions at the
+bottom of this module.</p><p>The same type as <a href="Toml.Ast.html#Value"><code>Toml.Ast.Value</code></a>, named here so that an edit
+needs one import rather than two. The constructors are in <a href="Toml.Ast.html" class="code"><code>Toml.Ast</code></a>, for
+reading a value apart; nothing here needs them, because a value is built by
+<a href="#string"><code>string</code></a>, <a href="#int"><code>int</code></a> and the rest.</p></div></section><h3 id="values-to-put-in">Values to put in <a class="anchor" href="#values-to-put-in" aria-label="Link to this section">#</a></h3><p>Each of these builds the value <em>and</em> the text for it, since a value that was not
+read from a file has no text of its own yet. They are
+<a href="Toml.Literal.html"><code>Toml.Literal</code></a>'s, offered here so that an edit needs one import
+rather than two, and shared with <a href="Toml.Encode.html"><code>Toml.Encode</code></a> so that the two
+cannot disagree about how to spell a float.</p><section class="entry value" id="string"><div class="decl"><pre class="sig"><code><a class="name" href="#string">string</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#string" aria-label="Link to string">#</a></div><div class="doc"><p>A string, written in the basic form: <code>&quot;...&quot;</code> on one line, with <code>\n</code> for a
+newline.</p></div></section><section class="entry value" id="multilineString"><div class="decl"><pre class="sig"><code><a class="name" href="#multilineString">multilineString</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#multilineString" aria-label="Link to multilineString">#</a></div><div class="doc"><p>A string, written in the multi-line form: <code>&quot;&quot;&quot;...&quot;&quot;&quot;</code>, with the newlines in
+it written as real line breaks rather than as <code>\n</code>.</p><p>This is the form to use for text a person will read: a note, a query, a block
+of help text. Every string can be written this way, so this never fails.</p><p><strong>A value the file already means is not rewritten</strong>, even if it is spelled
+differently. See <a href="#set"><code>set</code></a>. A key that already holds this text as a basic
+string keeps the basic string; the form is chosen when the key is first
+written. Use <a href="#respell"><code>respell</code></a> to change it.</p></div></section><section class="entry value" id="literalString"><div class="decl"><pre class="sig"><code><a class="name" href="#literalString">literalString</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#literalString" aria-label="Link to literalString">#</a></div><div class="doc"><p>A string, written in the literal form: <code>'...'</code>, with no escapes at all.</p><p>Returns <code>Nothing</code> if the string contains an apostrophe, a newline, or a control
+character other than tab, because a literal string has no way to write those.
+It does not fall back to another form: the form a key is written in should not
+depend on what the value happens to contain.</p></div></section><section class="entry value" id="multilineLiteralString"><div class="decl"><pre class="sig"><code><a class="name" href="#multilineLiteralString">multilineLiteralString</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#multilineLiteralString" aria-label="Link to multilineLiteralString">#</a></div><div class="doc"><p>A string, written in the multi-line literal form: <code>'''...'''</code>, with no
+escapes and with the newlines written as real line breaks.</p><p>Returns <code>Nothing</code> if the string cannot be written that way: three apostrophes
+in a row, an apostrophe at the very end, a lone carriage return, or a control
+character other than tab and newline.</p></div></section><section class="entry value" id="int"><div class="decl"><pre class="sig"><code><a class="name" href="#int">int</a> : <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#int" aria-label="Link to int">#</a></div><div class="doc"><p>An integer that fits in a Geng <a href="../core/Basics.html#Int" class="code"><code>Int</code></a>.</p></div></section><section class="entry value" id="bigInt"><div class="decl"><pre class="sig"><code><a class="name" href="#bigInt">bigInt</a> : <a class="tn" href="../core/Basics.html#BigInt" title="Basics.BigInt">BigInt</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#bigInt" aria-label="Link to bigInt">#</a></div><div class="doc"><p>An integer of any size.</p></div></section><section class="entry value" id="float"><div class="decl"><pre class="sig"><code><a class="name" href="#float">float</a> : <a class="tn" href="../core/Basics.html#Float" title="Basics.Float">Float</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#float" aria-label="Link to float">#</a></div><div class="doc"><p>A float. <code>inf</code> and <code>nan</code> are written as those words; everything else gets a
+decimal point even when it does not need one, since <code>1</code> without one is an
+integer in TOML.</p></div></section><section class="entry value" id="bigDecimal"><div class="decl"><pre class="sig"><code><a class="name" href="#bigDecimal">bigDecimal</a> : <a class="tn" href="../core/BigDecimal.html#BigDecimal" title="BigDecimal.BigDecimal">BigDecimal</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#bigDecimal" aria-label="Link to bigDecimal">#</a></div><div class="doc"><p>An exact decimal.</p></div></section><section class="entry value" id="bool"><div class="decl"><pre class="sig"><code><a class="name" href="#bool">bool</a> : <a class="tn" href="../core/Basics.html#Bool" title="Basics.Bool">Bool</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#bool" aria-label="Link to bool">#</a></div><div class="doc"><p>A boolean.</p></div></section><section class="entry value" id="offsetDateTime"><div class="decl"><pre class="sig"><code><a class="name" href="#offsetDateTime">offsetDateTime</a> : <a class="tn" href="../civil-time/Civil.DateTime.html#DateTime" title="Civil.DateTime.DateTime">DateTime</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#offsetDateTime" aria-label="Link to offsetDateTime">#</a></div><div class="doc"><p>A date and time with an offset.</p></div></section><section class="entry value" id="localDateTime"><div class="decl"><pre class="sig"><code><a class="name" href="#localDateTime">localDateTime</a> : <a class="tn" href="../civil-time/Civil.DateTime.html#DateTime" title="Civil.DateTime.DateTime">DateTime</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#localDateTime" aria-label="Link to localDateTime">#</a></div><div class="doc"><p>A date and time with no offset.</p></div></section><section class="entry value" id="localDate"><div class="decl"><pre class="sig"><code><a class="name" href="#localDate">localDate</a> : <a class="tn" href="../civil-time/Civil.Date.html#Date" title="Civil.Date.Date">Date</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#localDate" aria-label="Link to localDate">#</a></div><div class="doc"><p>A date.</p></div></section><section class="entry value" id="localTime"><div class="decl"><pre class="sig"><code><a class="name" href="#localTime">localTime</a> : <a class="tn" href="../civil-time/Civil.Time.html#Time" title="Civil.Time.Time">Time</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#localTime" aria-label="Link to localTime">#</a></div><div class="doc"><p>A time of day.</p></div></section><section class="entry value" id="array"><div class="decl"><pre class="sig"><code><a class="name" href="#array">array</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a> <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#array" aria-label="Link to array">#</a></div><div class="doc"><p>An array, on one line: <code>[1, 2, 3]</code>.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;ports&quot;</span> ]
+    (<span class="tn">Toml</span>.<span class="tn">Edit</span>.array [ <span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">80</span>, <span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">443</span> ])</code></pre><p>An array already in the file keeps every character of itself for as long as
+nothing is set over it, newlines and comments inside the brackets included.
+This is the spelling for one that is being written fresh.</p></div></section><section class="entry value" id="inlineTable"><div class="decl"><pre class="sig"><code><a class="name" href="#inlineTable">inlineTable</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> { key : <a class="tn" href="../core/String.html#String" title="String.String">String</a>, value : <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a> } <span class="op">-&gt;</span> <a class="tn" href="#Value" title="Toml.Edit.Value">Value</a></code></pre><a class="anchor" href="#inlineTable" aria-label="Link to inlineTable">#</a></div><div class="doc"><p>An inline table, on one line: <code>{ a = 1, b = 2 }</code>.</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;limits&quot;</span> ]
+    (<span class="tn">Toml</span>.<span class="tn">Edit</span>.inlineTable
+        [ { key <span class="op">=</span> <span class="st">&quot;soft&quot;</span>, value <span class="op">=</span> <span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">1024</span> }
+        , { key <span class="op">=</span> <span class="st">&quot;hard&quot;</span>, value <span class="op">=</span> <span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">4096</span> }
+        ]
+    )</code></pre><p>This is also how to change something <em>inside</em> an inline table, since a path does
+not reach in -- see <a href="#what-a-path-means-here">what a path means</a>. Build the table
+you want and set the whole of it.</p><p>There is no builder here for a <code>[header]</code> table, because a header is a line
+rather than a value and <a href="#set" class="code"><code>set</code></a> puts values on lines. A key under a header that
+does not exist yet already brings one with it.</p></div></section></main></div><footer>Geng 0.6.6 standard library · <a href="Toml.Edit.md">this page as markdown</a> · <a href="../llms.txt">llms.txt</a> · made by geng 0.6.6</footer></body></html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Url.Parser.Query · url 6.0.0</title>
+<meta name="description" content="Parsing a URL's query, its `?name=value` pairs, for `Url.Parser`.">
+<meta name="generator" content="geng 0.6.6">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" type="text/markdown" href="Url.Parser.Query.md">
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html">Geng 0.6.6 standard library</a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><a href="index.html">url 6.0.0</a><span class="sep">/</span><span aria-current="page">Url.Parser.Query</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">url</a> <span class="version">6.0.0</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><ul><li><a href="Url.html">Url</a></li><li><a href="Url.Builder.html">Url.Builder</a></li><li><a href="Url.Parser.html">Url.Parser</a></li><li class="current"><a href="Url.Parser.Query.html" aria-current="page">Url.Parser.Query</a><ul class="toc"><li class="section"><a href="#parse-query-parameters">Parse Query Parameters</a><ul><li><a href="#Parser">Parser</a></li><li><a href="#string">string</a></li><li><a href="#int">int</a></li><li><a href="#enum">enum</a></li><li><a href="#custom">custom</a></li></ul></li><li class="section"><a href="#mapping">Mapping</a><ul><li><a href="#map">map</a></li><li><a href="#map2">map2</a></li><li><a href="#map3">map3</a></li><li><a href="#map4">map4</a></li><li><a href="#map5">map5</a></li><li><a href="#map6">map6</a></li><li><a href="#map7">map7</a></li><li><a href="#map8">map8</a></li></ul></li></ul></li></ul></nav><main id="main"><div class="module-head"><h1>Url.Parser.Query</h1><p class="targets"><span class="chip all">every target</span></p></div><p>Parsing a URL's query, its <code>?name=value</code> pairs, for <a href="Url.Parser.html" class="code"><code>Url.Parser</code></a>.</p><p>In <a href="https://tools.ietf.org/html/rfc3986">the URI spec</a>, Tim Berners-Lee
+says a URL looks like this:</p><pre class="code"><code>  https://example.com:8042/over/there?name=ferret#nose
+  \___/   \______________/\_________/ \_________/ \__/
+    |            |            |            |        |
+  scheme     authority       path        query   fragment</code></pre><p>This module is for parsing the <code>query</code> part.</p><p>In this library, a valid query looks like <code>?search=hats&amp;page=2</code> where each
+query parameter has the format <code>key=value</code> and is separated from the next
+parameter by the <code>&amp;</code> character.</p><h2 id="parse-query-parameters">Parse Query Parameters <a class="anchor" href="#parse-query-parameters" aria-label="Link to this section">#</a></h2><section class="entry alias" id="Parser"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#Parser">Parser</a> <span class="tv">a</span> <span class="op">=</span>
+    <span class="tn" title="Url.Parser.Internal.QueryParser">QueryParser</span> <span class="tv">a</span></code></pre><a class="anchor" href="#Parser" aria-label="Link to Parser">#</a></div><div class="doc"><p>Parse a query like <code>?search=hat&amp;page=2</code> into nice Geng data.</p></div></section><section class="entry value" id="string"><div class="decl"><pre class="sig"><code><a class="name" href="#string">string</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> (<a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a>)</code></pre><a class="anchor" href="#string" aria-label="Link to string">#</a></div><div class="doc"><p>Handle <a href="../core/String.html" class="code"><code>String</code></a> parameters.</p><pre class="code geng"><code>search <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Maybe</span> <span class="tn">String</span>)
+search <span class="op">=</span>
+  string <span class="st">&quot;search&quot;</span>
+
+<span class="co">-- ?search=cats             == Just &quot;cats&quot;</span>
+<span class="co">-- ?search=42               == Just &quot;42&quot;</span>
+<span class="co">-- ?branch=left             == Nothing</span>
+<span class="co">-- ?search=cats&amp;search=dogs == Nothing</span></code></pre><p>Check out <a href="#custom"><code>custom</code></a> if you need to handle multiple <code>search</code>
+parameters for some reason.</p></div></section><section class="entry value" id="int"><div class="decl"><pre class="sig"><code><a class="name" href="#int">int</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> (<a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a>)</code></pre><a class="anchor" href="#int" aria-label="Link to int">#</a></div><div class="doc"><p>Handle <a href="../core/Basics.html#Int" class="code"><code>Int</code></a> parameters. Maybe you want to show paginated search results:</p><pre class="code geng"><code>page <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Maybe</span> <span class="tn">Int</span>)
+page <span class="op">=</span>
+  int <span class="st">&quot;page&quot;</span>
+
+<span class="co">-- ?page=2        == Just 2</span>
+<span class="co">-- ?page=17       == Just 17</span>
+<span class="co">-- ?page=two      == Nothing</span>
+<span class="co">-- ?sort=date     == Nothing</span>
+<span class="co">-- ?page=2&amp;page=3 == Nothing</span></code></pre><p>Check out <a href="#custom"><code>custom</code></a> if you need to handle multiple <code>page</code> parameters
+or something like that.</p></div></section><section class="entry value" id="enum"><div class="decl"><pre class="sig"><code><a class="name" href="#enum">enum</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Dict.html#Dict" title="Dict.Dict">Dict</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> (<a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <span class="tv">a</span>)</code></pre><a class="anchor" href="#enum" aria-label="Link to enum">#</a></div><div class="doc"><p>Handle enumerated parameters. Maybe you want a true-or-false parameter:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Dict</span>
+
+debug <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Maybe</span> <span class="tn">Bool</span>)
+debug <span class="op">=</span>
+  enum <span class="st">&quot;debug&quot;</span> (<span class="tn">Dict</span>.fromArray [ (<span class="st">&quot;true&quot;</span>, <span class="tn">True</span>), (<span class="st">&quot;false&quot;</span>, <span class="tn">False</span>) ])
+
+<span class="co">-- ?debug=true            == Just True</span>
+<span class="co">-- ?debug=false           == Just False</span>
+<span class="co">-- ?debug=1               == Nothing</span>
+<span class="co">-- ?debug=0               == Nothing</span>
+<span class="co">-- ?true=true             == Nothing</span>
+<span class="co">-- ?debug=true&amp;debug=true == Nothing</span></code></pre><p>You could add <code>0</code> and <code>1</code> to the dictionary if you want to handle those as
+well. You can also use <a href="#map"><code>map</code></a> to say <code>map (Maybe.withDefault False) debug</code>
+to get a parser of type <code>Parser Bool</code> that swallows any errors and defaults to
+<code>False</code>.</p><p><strong>Note:</strong> Parameters like <code>?debug</code> with no <code>=</code> are not supported by this library.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>dict</code></dd><dd>may keep a value of type a twice</dd></dl></div></section><section class="entry value" id="custom"><div class="decl"><pre class="sig"><code><a class="name" href="#custom">custom</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> (<a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <span class="tv">a</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">a</span></code></pre><a class="anchor" href="#custom" aria-label="Link to custom">#</a></div><div class="doc"><p>Create a custom query parser. The <a href="#string"><code>string</code></a>, <a href="#int"><code>int</code></a>, and
+<a href="#enum"><code>enum</code></a> parsers are defined using this function. It can help you handle
+anything though!</p><p>Say you are unlucky enough to need to handle <code>?post=2&amp;post=7</code> to show a couple
+posts on screen at once. You could say:</p><pre class="code geng"><code>posts <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Array</span> <span class="tn">Int</span>)
+posts <span class="op">=</span>
+  custom <span class="st">&quot;post&quot;</span> (<span class="tn">Array</span>.filterMap <span class="tn">String</span>.toInt)
+
+<span class="co">-- ?post=2        == [2]</span>
+<span class="co">-- ?post=2&amp;post=7 == [2, 7]</span>
+<span class="co">-- ?post=2&amp;post=x == [2]</span>
+<span class="co">-- ?hats=2        == []</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><h2 id="mapping">Mapping <a class="anchor" href="#mapping" aria-label="Link to this section">#</a></h2><section class="entry value" id="map"><div class="decl"><pre class="sig"><code><a class="name" href="#map">map</a> : (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">b</span></code></pre><a class="anchor" href="#map" aria-label="Link to map">#</a></div><div class="doc"><p>Transform a parser in some way. Maybe you want your <code>page</code> query parser to
+default to <code>1</code> if there is any problem?</p><pre class="code geng"><code>page <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">Int</span>
+page <span class="op">=</span>
+  map (<span class="tn">Maybe</span>.withDefault <span class="nu">1</span>) (int <span class="st">&quot;page&quot;</span>)</code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="map2"><div class="decl"><pre class="sig"><code><a class="name" href="#map2">map2</a> : (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">result</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">b</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">result</span></code></pre><a class="anchor" href="#map2" aria-label="Link to map2">#</a></div><div class="doc"><p>Combine two parsers. A query like <code>?search=hats&amp;page=2</code> could be parsed
+with something like this:</p><pre class="code geng"><code><span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Query</span> <span class="op">=</span>
+  { search <span class="op">:</span> <span class="tn">Maybe</span> <span class="tn">String</span>
+  , page <span class="op">:</span> <span class="tn">Maybe</span> <span class="tn">Int</span>
+  }
+
+query <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">Query</span>
+query <span class="op">=</span>
+  map2 <span class="tn">Query</span> (string <span class="st">&quot;search&quot;</span>) (int <span class="st">&quot;page&quot;</span>)</code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="map3"><div class="decl"><pre class="sig"><code><a class="name" href="#map3">map3</a> :
+    (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span> <span class="op">-&gt;</span> <span class="tv">result</span>)
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">a</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">b</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">c</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">result</span></code></pre><a class="anchor" href="#map3" aria-label="Link to map3">#</a></div><div class="doc"><p>Combine three parsers. A query like <code>?search=hats&amp;page=2&amp;sort=ascending</code>
+could be parsed with something like this:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Dict</span>
+
+<span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Query</span> <span class="op">=</span>
+  { search <span class="op">:</span> <span class="tn">Maybe</span> <span class="tn">String</span>
+  , page <span class="op">:</span> <span class="tn">Maybe</span> <span class="tn">Int</span>
+  , sort <span class="op">:</span> <span class="tn">Maybe</span> <span class="tn">Order</span>
+  }
+
+<span class="kw">type</span> <span class="tn">Order</span> <span class="op">=</span> <span class="tn">Ascending</span> <span class="op">|</span> <span class="tn">Descending</span>
+
+query <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">Query</span>
+query <span class="op">=</span>
+  map3 <span class="tn">Query</span> (string <span class="st">&quot;search&quot;</span>) (int <span class="st">&quot;page&quot;</span>) (enum <span class="st">&quot;sort&quot;</span> order)
+
+order <span class="op">:</span> <span class="tn">Dict</span>.<span class="tn">Dict</span> <span class="tn">String</span> <span class="tn">Order</span>
+order <span class="op">=</span>
+  <span class="tn">Dict</span>.fromArray
+    [ ( <span class="st">&quot;ascending&quot;</span>, <span class="tn">Ascending</span> )
+    , ( <span class="st">&quot;descending&quot;</span>, <span class="tn">Descending</span> )
+    ]</code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="map4"><div class="decl"><pre class="sig"><code><a class="name" href="#map4">map4</a> :
+    (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span> <span class="op">-&gt;</span> <span class="tv">d</span> <span class="op">-&gt;</span> <span class="tv">result</span>)
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">a</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">b</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">c</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">d</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">result</span></code></pre><a class="anchor" href="#map4" aria-label="Link to map4">#</a></div><div class="doc"><p class="muted">No comment.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="map5"><div class="decl"><pre class="sig"><code><a class="name" href="#map5">map5</a> :
+    (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span> <span class="op">-&gt;</span> <span class="tv">d</span> <span class="op">-&gt;</span> <span class="tv">e</span> <span class="op">-&gt;</span> <span class="tv">result</span>)
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">a</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">b</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">c</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">d</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">e</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">result</span></code></pre><a class="anchor" href="#map5" aria-label="Link to map5">#</a></div><div class="doc"><p class="muted">No comment.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="map6"><div class="decl"><pre class="sig"><code><a class="name" href="#map6">map6</a> :
+    (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span> <span class="op">-&gt;</span> <span class="tv">d</span> <span class="op">-&gt;</span> <span class="tv">e</span> <span class="op">-&gt;</span> <span class="tv">f</span> <span class="op">-&gt;</span> <span class="tv">result</span>)
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">a</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">b</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">c</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">d</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">e</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">f</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">result</span></code></pre><a class="anchor" href="#map6" aria-label="Link to map6">#</a></div><div class="doc"><p class="muted">No comment.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="map7"><div class="decl"><pre class="sig"><code><a class="name" href="#map7">map7</a> :
+    (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span> <span class="op">-&gt;</span> <span class="tv">d</span> <span class="op">-&gt;</span> <span class="tv">e</span> <span class="op">-&gt;</span> <span class="tv">f</span> <span class="op">-&gt;</span> <span class="tv">g</span> <span class="op">-&gt;</span> <span class="tv">result</span>)
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">a</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">b</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">c</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">d</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">e</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">f</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">g</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">result</span></code></pre><a class="anchor" href="#map7" aria-label="Link to map7">#</a></div><div class="doc"><p class="muted">No comment.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="map8"><div class="decl"><pre class="sig"><code><a class="name" href="#map8">map8</a> :
+    (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span> <span class="op">-&gt;</span> <span class="tv">d</span> <span class="op">-&gt;</span> <span class="tv">e</span> <span class="op">-&gt;</span> <span class="tv">f</span> <span class="op">-&gt;</span> <span class="tv">g</span> <span class="op">-&gt;</span> <span class="tv">h</span> <span class="op">-&gt;</span> <span class="tv">result</span>)
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">a</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">b</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">c</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">d</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">e</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">f</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">g</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">h</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">result</span></code></pre><a class="anchor" href="#map8" aria-label="Link to map8">#</a></div><div class="doc"><p>If you need higher than eight, you can define a function like this:</p><pre class="code geng"><code>apply <span class="op">:</span> <span class="tn">Parser</span> a <span class="op">-&gt;</span> <span class="tn">Parser</span> (a <span class="op">-&gt;</span> b) <span class="op">-&gt;</span> <span class="tn">Parser</span> b
+apply argParser funcParser <span class="op">=</span>
+  map2 (<span class="op">&lt;|</span>) funcParser argParser</code></pre><p>And then you can chain it to do as many of these as you would like:</p><pre class="code geng"><code>map func (string <span class="st">&quot;search&quot;</span>)
+  <span class="op">|&gt;</span> apply (int <span class="st">&quot;page&quot;</span>)
+  <span class="op">|&gt;</span> apply (int <span class="st">&quot;per-page&quot;</span>)</code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section></main></div><footer>Geng 0.6.6 standard library · <a href="Url.Parser.Query.md">this page as markdown</a> · <a href="../llms.txt">llms.txt</a> · made by geng 0.6.6</footer></body></html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expect · test 5.0.0</title>
+<meta name="description" content="A library to create `Expectation`s, which describe a claim to be tested.">
+<meta name="generator" content="geng 0.6.6">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" type="text/markdown" href="Expect.md">
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html">Geng 0.6.6 standard library</a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><a href="index.html">test 5.0.0</a><span class="sep">/</span><span aria-current="page">Expect</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">test</a> <span class="version">5.0.0</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><ul><li><a href="Test.html">Test</a></li><li><a href="Test.Run.html">Test.Run</a></li><li><a href="Test.Runner.html">Test.Runner</a></li><li><a href="Test.Runner.Failure.html">Test.Runner.Failure</a></li><li><a href="Test.Distribution.html">Test.Distribution</a></li><li><a href="Test.Scaling.html">Test.Scaling</a></li><li class="current"><a href="Expect.html" aria-current="page">Expect</a><ul class="toc"><li class="section"><a href="#quick-reference">Quick Reference</a></li><li class="section"><a href="#basic-expectations">Basic Expectations</a><ul><li><a href="#Expectation">Expectation</a></li><li><a href="#equal">equal</a></li><li><a href="#notEqual">notEqual</a></li><li><a href="#all">all</a></li></ul></li><li class="section"><a href="#numeric-comparisons">Numeric Comparisons</a><ul><li><a href="#lessThan">lessThan</a></li><li><a href="#atMost">atMost</a></li><li><a href="#greaterThan">greaterThan</a></li><li><a href="#atLeast">atLeast</a></li></ul></li><li class="section"><a href="#floating-point-comparisons">Floating Point Comparisons</a><ul><li><a href="#FloatingPointTolerance">FloatingPointTolerance</a></li><li><a href="#within">within</a></li><li><a href="#notWithin">notWithin</a></li></ul></li><li class="section"><a href="#collections">Collections</a><ul><li><a href="#ok">ok</a></li><li><a href="#err">err</a></li><li><a href="#equalArrays">equalArrays</a></li><li><a href="#equalDicts">equalDicts</a></li><li><a href="#equalSets">equalSets</a></li></ul></li><li class="section"><a href="#customizing">Customizing</a><ul><li><a href="#pass">pass</a></li><li><a href="#fail">fail</a></li><li><a href="#onFail">onFail</a></li></ul></li><li class="section"><a href="#guide-to-floating-point-comparison">Guide to Floating Point Comparison</a></li><li class="section"><a href="#absolute-tolerance">Absolute Tolerance</a></li><li class="section"><a href="#relative-tolerance">Relative Tolerance</a></li><li class="section"><a href="#trouble-with-numbers-near-zero">Trouble with Numbers Near Zero</a></li></ul></li><li><a href="Fuzz.html">Fuzz</a></li></ul></nav><main id="main"><div class="module-head"><h1>Expect</h1><p class="targets"><span class="chip all">every target</span></p></div><p>A library to create <a href="#Expectation" class="code"><code>Expectation</code></a>s, which describe a claim to be tested.</p><h3 id="quick-reference">Quick Reference <a class="anchor" href="#quick-reference" aria-label="Link to this section">#</a></h3><ul><li><a href="#equal"><code>equal</code></a> <code>(arg2 == arg1)</code></li><li><a href="#notEqual"><code>notEqual</code></a> <code>(arg2 /= arg1)</code></li><li><a href="#lessThan"><code>lessThan</code></a> <code>(arg2 &lt; arg1)</code></li><li><a href="#atMost"><code>atMost</code></a> <code>(arg2 &lt;= arg1)</code></li><li><a href="#greaterThan"><code>greaterThan</code></a> <code>(arg2 &gt; arg1)</code></li><li><a href="#atLeast"><code>atLeast</code></a> <code>(arg2 &gt;= arg1)</code></li><li><a href="#floating-point-comparisons">Floating Point Comparisons</a></li></ul><h3 id="basic-expectations">Basic Expectations <a class="anchor" href="#basic-expectations" aria-label="Link to this section">#</a></h3><section class="entry alias" id="Expectation"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#Expectation">Expectation</a> <span class="op">=</span>
+    <span class="tn" title="Test.Expectation.Expectation">Expectation</span></code></pre><a class="anchor" href="#Expectation" aria-label="Link to Expectation">#</a></div><div class="doc"><p>The result of a single test run: either a <a href="#pass"><code>pass</code></a> or a
+<a href="#fail"><code>fail</code></a>.</p></div></section><section class="entry value" id="equal"><div class="decl"><pre class="sig"><code><a class="name" href="#equal">equal</a> : (<a class="tn" href="../core/Basics.html#Eq" title="Basics.Eq">Eq</a> <span class="tv">a</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span>) <span class="op">=&gt;</span> <span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#equal" aria-label="Link to equal">#</a></div><div class="doc"><p>Passes if the arguments are equal.</p><pre class="code geng"><code><span class="tn">Expect</span>.equal <span class="nu">0</span> (<span class="tn">Array</span>.length [])
+
+<span class="co">-- Passes because (0 == 0) is True</span></code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which:</p><pre class="code geng"><code><span class="co">-- Fails because the expected value didn't split the space in &quot;Betty Botter&quot;</span>
+<span class="tn">String</span>.split <span class="st">&quot; &quot;</span> <span class="st">&quot;Betty Botter bought some butter&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.equal [ <span class="st">&quot;Betty Botter&quot;</span>, <span class="st">&quot;bought&quot;</span>, <span class="st">&quot;some&quot;</span>, <span class="st">&quot;butter&quot;</span> ]
+
+<span class="co">{-
+
+[ &quot;Betty&quot;, &quot;Botter&quot;, &quot;bought&quot;, &quot;some&quot;, &quot;butter&quot; ]
+╷
+│ Expect.equal
+╵
+[ &quot;Betty Botter&quot;, &quot;bought&quot;, &quot;some&quot;, &quot;butter&quot; ]
+
+-}</span></code></pre><p>Do not equate <a href="../core/Basics.html#Float" class="code"><code>Float</code></a> values; use <a href="#within"><code>within</code></a> instead.</p></div></section><section class="entry value" id="notEqual"><div class="decl"><pre class="sig"><code><a class="name" href="#notEqual">notEqual</a> : (<a class="tn" href="../core/Basics.html#Eq" title="Basics.Eq">Eq</a> <span class="tv">a</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span>) <span class="op">=&gt;</span> <span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#notEqual" aria-label="Link to notEqual">#</a></div><div class="doc"><p>Passes if the arguments are not equal.</p><pre class="code geng"><code><span class="co">-- Passes because (11 /= 100) is True</span>
+<span class="nu">90</span> <span class="op">+</span> <span class="nu">10</span>
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.notEqual <span class="nu">11</span>
+
+
+<span class="co">-- Fails because (100 /= 100) is False</span>
+<span class="nu">90</span> <span class="op">+</span> <span class="nu">10</span>
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.notEqual <span class="nu">100</span>
+
+<span class="co">{-
+
+100
+╷
+│ Expect.notEqual
+╵
+100
+
+-}</span></code></pre></div></section><section class="entry value" id="all"><div class="decl"><pre class="sig"><code><a class="name" href="#all">all</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> (<span class="tv">subject</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a>) <span class="op">-&gt;</span> <span class="tv">subject</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#all" aria-label="Link to all">#</a></div><div class="doc"><p>Passes if each of the given functions passes when applied to the subject.</p><p>Passing an empty list is assumed to be a mistake, so <code>Expect.all []</code>
+will always return a failed expectation no matter what else it is passed.</p><pre class="code geng"><code><span class="tn">Expect</span>.all
+    [ <span class="tn">Expect</span>.greaterThan <span class="op">-</span><span class="nu">2</span>
+    , <span class="tn">Expect</span>.lessThan <span class="nu">5</span>
+    ]
+    (<span class="tn">Array</span>.length [])
+<span class="co">-- Passes because (0 &gt; -2) is True and (0 &lt; 5) is also True</span></code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which:</p><pre class="code geng"><code><span class="co">-- Fails because (0 &lt; -10) is False</span>
+<span class="tn">Array</span>.length []
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.all
+        [ <span class="tn">Expect</span>.greaterThan <span class="op">-</span><span class="nu">2</span>
+        , <span class="tn">Expect</span>.lessThan <span class="op">-</span><span class="nu">10</span>
+        , <span class="tn">Expect</span>.equal <span class="nu">0</span>
+        ]
+<span class="co">{-
+0
+╷
+│ Expect.lessThan
+╵
+-10
+-}</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>query</code></dd><dd>may keep a value of type subject twice</dd></dl></div></section><h3 id="numeric-comparisons">Numeric Comparisons <a class="anchor" href="#numeric-comparisons" aria-label="Link to this section">#</a></h3><section class="entry value" id="lessThan"><div class="decl"><pre class="sig"><code><a class="name" href="#lessThan">lessThan</a> :
+    (<a class="tn" href="../core/Basics.html#Ord" title="Basics.Ord">Ord</a> <span class="tv">comparable</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">comparable</span>) <span class="op">=&gt;</span> <span class="tv">comparable</span> <span class="op">-&gt;</span> <span class="tv">comparable</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#lessThan" aria-label="Link to lessThan">#</a></div><div class="doc"><p>Passes if the second argument is less than the first.</p><pre class="code geng"><code><span class="tn">Expect</span>.lessThan <span class="nu">1</span> (<span class="tn">Array</span>.length [])
+
+<span class="co">-- Passes because (0 &lt; 1) is True</span></code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which:</p><pre class="code geng"><code><span class="co">-- Fails because (0 &lt; -1) is False</span>
+<span class="tn">Array</span>.length []
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.lessThan <span class="op">-</span><span class="nu">1</span>
+
+
+<span class="co">{-
+
+0
+╷
+│ Expect.lessThan
+╵
+-1
+
+-}</span></code></pre><p>Do not equate <a href="../core/Basics.html#Float" class="code"><code>Float</code></a> values; use <a href="#notWithin"><code>notWithin</code></a> instead.</p></div></section><section class="entry value" id="atMost"><div class="decl"><pre class="sig"><code><a class="name" href="#atMost">atMost</a> :
+    (<a class="tn" href="../core/Basics.html#Ord" title="Basics.Ord">Ord</a> <span class="tv">comparable</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">comparable</span>) <span class="op">=&gt;</span> <span class="tv">comparable</span> <span class="op">-&gt;</span> <span class="tv">comparable</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#atMost" aria-label="Link to atMost">#</a></div><div class="doc"><p>Passes if the second argument is less than or equal to the first.</p><pre class="code geng"><code><span class="tn">Expect</span>.atMost <span class="nu">1</span> (<span class="tn">Array</span>.length [])
+
+<span class="co">-- Passes because (0 &lt;= 1) is True</span></code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which:</p><pre class="code geng"><code><span class="co">-- Fails because (0 &lt;= -3) is False</span>
+<span class="tn">Array</span>.length []
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.atMost <span class="op">-</span><span class="nu">3</span>
+
+<span class="co">{-
+
+0
+╷
+│ Expect.atMost
+╵
+-3
+
+-}</span></code></pre></div></section><section class="entry value" id="greaterThan"><div class="decl"><pre class="sig"><code><a class="name" href="#greaterThan">greaterThan</a> :
+    (<a class="tn" href="../core/Basics.html#Ord" title="Basics.Ord">Ord</a> <span class="tv">comparable</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">comparable</span>) <span class="op">=&gt;</span> <span class="tv">comparable</span> <span class="op">-&gt;</span> <span class="tv">comparable</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#greaterThan" aria-label="Link to greaterThan">#</a></div><div class="doc"><p>Passes if the second argument is greater than the first.</p><pre class="code geng"><code><span class="tn">Expect</span>.greaterThan <span class="op">-</span><span class="nu">2</span> <span class="tn">Array</span>.length []
+
+<span class="co">-- Passes because (0 &gt; -2) is True</span></code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which:</p><pre class="code geng"><code><span class="co">-- Fails because (0 &gt; 1) is False</span>
+<span class="tn">Array</span>.length []
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.greaterThan <span class="nu">1</span>
+
+<span class="co">{-
+
+0
+╷
+│ Expect.greaterThan
+╵
+1
+
+-}</span></code></pre></div></section><section class="entry value" id="atLeast"><div class="decl"><pre class="sig"><code><a class="name" href="#atLeast">atLeast</a> :
+    (<a class="tn" href="../core/Basics.html#Ord" title="Basics.Ord">Ord</a> <span class="tv">comparable</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">comparable</span>) <span class="op">=&gt;</span> <span class="tv">comparable</span> <span class="op">-&gt;</span> <span class="tv">comparable</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#atLeast" aria-label="Link to atLeast">#</a></div><div class="doc"><p>Passes if the second argument is greater than or equal to the first.</p><pre class="code geng"><code><span class="tn">Expect</span>.atLeast <span class="op">-</span><span class="nu">2</span> (<span class="tn">Array</span>.length [])
+
+<span class="co">-- Passes because (0 &gt;= -2) is True</span></code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which:</p><pre class="code geng"><code><span class="co">-- Fails because (0 &gt;= 3) is False</span>
+<span class="tn">Array</span>.length []
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.atLeast <span class="nu">3</span>
+
+<span class="co">{-
+
+0
+╷
+│ Expect.atLeast
+╵
+3
+
+-}</span></code></pre></div></section><h3 id="floating-point-comparisons">Floating Point Comparisons <a class="anchor" href="#floating-point-comparisons" aria-label="Link to this section">#</a></h3><p>These functions allow you to compare <a href="../core/Basics.html#Float" class="code"><code>Float</code></a> values up to a specified rounding error, which may be relative, absolute,
+or both. For an in-depth look, see our <a href="#guide-to-floating-point-comparison">Guide to Floating Point Comparison</a>.</p><section class="entry type" id="FloatingPointTolerance"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#FloatingPointTolerance">FloatingPointTolerance</a>
+    <span class="op">=</span> <span class="ctor">Absolute</span> <a class="tn" href="../core/Basics.html#Float" title="Basics.Float">Float</a>
+    <span class="op">|</span> <span class="ctor">Relative</span> <a class="tn" href="../core/Basics.html#Float" title="Basics.Float">Float</a>
+    <span class="op">|</span> <span class="ctor">AbsoluteOrRelative</span> { absolute : <a class="tn" href="../core/Basics.html#Float" title="Basics.Float">Float</a>, relative : <a class="tn" href="../core/Basics.html#Float" title="Basics.Float">Float</a> }</code></pre><a class="anchor" href="#FloatingPointTolerance" aria-label="Link to FloatingPointTolerance">#</a></div><div class="doc"><p>A type to describe how close a floating point number must be to the expected value for the test to pass. This may be
+specified as absolute or relative.</p><p><code>AbsoluteOrRelative</code> tolerance uses a logical OR between the absolute (specified first) and relative tolerance. If you
+want a logical AND, use <a href="#all"><code>Expect.all</code></a>.</p><div class="instances"><h4>Instances</h4><p><span class="label">implicit</span> <code><a href="../core/Basics.html#Eq" title="Basics.Eq">Eq</a> <a class="tn" href="#FloatingPointTolerance" title="Expect.FloatingPointTolerance">FloatingPointTolerance</a></code>, <code><a href="../core/Basics.html#Ord" title="Basics.Ord">Ord</a> <a class="tn" href="#FloatingPointTolerance" title="Expect.FloatingPointTolerance">FloatingPointTolerance</a></code>, <code><a href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <a class="tn" href="#FloatingPointTolerance" title="Expect.FloatingPointTolerance">FloatingPointTolerance</a></code></p></div></div></section><section class="entry value" id="within"><div class="decl"><pre class="sig"><code><a class="name" href="#within">within</a> : <a class="tn" href="#FloatingPointTolerance" title="Expect.FloatingPointTolerance">FloatingPointTolerance</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Float" title="Basics.Float">Float</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Float" title="Basics.Float">Float</a> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#within" aria-label="Link to within">#</a></div><div class="doc"><p>Passes if the second and third arguments are equal within a tolerance
+specified by the first argument. This is intended to avoid failing because of
+minor inaccuracies introduced by floating point arithmetic.</p><pre class="code geng"><code><span class="co">-- Fails because 0.1 + 0.2 == 0.30000000000000004 (0.1 is non-terminating in base 2)</span>
+<span class="nu">0.1</span> <span class="op">+</span> <span class="nu">0.2</span> <span class="op">|&gt;</span> <span class="tn">Expect</span>.equal <span class="nu">0.3</span>
+
+<span class="co">-- So instead write this test, which passes</span>
+<span class="nu">0.1</span> <span class="op">+</span> <span class="nu">0.2</span> <span class="op">|&gt;</span> <span class="tn">Expect</span>.within (<span class="tn">Absolute</span> <span class="nu">0.000000001</span>) <span class="nu">0.3</span></code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which:</p><pre class="code geng"><code><span class="co">-- Fails because 3.14 is not close enough to pi</span>
+<span class="nu">3.14</span> <span class="op">|&gt;</span> <span class="tn">Expect</span>.within (<span class="tn">Absolute</span> <span class="nu">0.0001</span>) pi
+
+<span class="co">{-
+
+3.14
+╷
+│ Expect.within Absolute 0.0001
+╵
+3.141592653589793
+
+-}</span></code></pre></div></section><section class="entry value" id="notWithin"><div class="decl"><pre class="sig"><code><a class="name" href="#notWithin">notWithin</a> : <a class="tn" href="#FloatingPointTolerance" title="Expect.FloatingPointTolerance">FloatingPointTolerance</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Float" title="Basics.Float">Float</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Float" title="Basics.Float">Float</a> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#notWithin" aria-label="Link to notWithin">#</a></div><div class="doc"><p>Passes if (and only if) a call to <a href="#within" class="code"><code>within</code></a> with the same arguments would have failed.</p></div></section><h3 id="collections">Collections <a class="anchor" href="#collections" aria-label="Link to this section">#</a></h3><section class="entry value" id="ok"><div class="decl"><pre class="sig"><code><a class="name" href="#ok">ok</a> : (<a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">b</span>) <span class="op">=&gt;</span> <a class="tn" href="../core/Result.html#Result" title="Result.Result">Result</a> <span class="tv">a</span> <span class="tv">b</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#ok" aria-label="Link to ok">#</a></div><div class="doc"><p>Passes if the
+<a href="https://package.elm-lang.org/packages/lang/core/latest/Result"><code>Result</code></a> is
+an <code>Ok</code> rather than <code>Err</code>. This is useful for tests where you expect not to see
+an error, but you don't care what the actual result is.</p><p><em>(Tip: If your function returns a <a href="../core/Maybe.html" class="code"><code>Maybe</code></a> instead, consider <code>Expect.notEqual Nothing</code>.)</em></p><pre class="code geng"><code><span class="co">-- Passes</span>
+<span class="tn">String</span>.toInt <span class="st">&quot;20&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.fromMaybe <span class="st">&quot;not an int&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.ok</code></pre><p>Test failures will be printed with the unexpected <code>Err</code> value contrasting with
+any <code>Ok</code>.</p><pre class="code geng"><code><span class="co">-- Fails</span>
+<span class="tn">String</span>.toInt <span class="st">&quot;not an int&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.fromMaybe <span class="st">&quot;not an int&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.ok
+
+<span class="co">{-
+
+Err &quot;not an int&quot;
+╷
+│ Expect.ok
+╵
+Ok _
+
+-}</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>result</code></dd></dl></div></section><section class="entry value" id="err"><div class="decl"><pre class="sig"><code><a class="name" href="#err">err</a> : (<a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">b</span>) <span class="op">=&gt;</span> <a class="tn" href="../core/Result.html#Result" title="Result.Result">Result</a> <span class="tv">a</span> <span class="tv">b</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#err" aria-label="Link to err">#</a></div><div class="doc"><p>Passes if the
+<a href="http://package.elm-lang.org/packages/elm-lang/core/latest/Result"><code>Result</code></a> is
+an <code>Err</code> rather than <code>Ok</code>. This is useful for tests where you expect to get an
+error but you don't care what the actual error is.</p><p><em>(Tip: If your function returns a <a href="../core/Maybe.html" class="code"><code>Maybe</code></a> instead, consider <code>Expect.equal Nothing</code>.)</em></p><pre class="code geng"><code><span class="co">-- Passes</span>
+<span class="tn">String</span>.toInt <span class="st">&quot;not an int&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.fromMaybe <span class="st">&quot;not an int&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.err</code></pre><p>Test failures will be printed with the unexpected <code>Ok</code> value contrasting with
+any <code>Err</code>.</p><pre class="code geng"><code><span class="co">-- Fails</span>
+<span class="tn">String</span>.toInt <span class="st">&quot;20&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.fromMaybe <span class="st">&quot;not an int&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.err
+
+<span class="co">{-
+
+Ok 20
+╷
+│ Expect.err
+╵
+Err _
+
+-}</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>result</code></dd></dl></div></section><section class="entry value" id="equalArrays"><div class="decl"><pre class="sig"><code><a class="name" href="#equalArrays">equalArrays</a> : (<a class="tn" href="../core/Basics.html#Eq" title="Basics.Eq">Eq</a> <span class="tv">a</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span>) <span class="op">=&gt;</span> <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#equalArrays" aria-label="Link to equalArrays">#</a></div><div class="doc"><p>Passes if the arguments are equal lists.</p><pre class="code geng"><code><span class="co">-- Passes</span>
+[ <span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span> ]
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.equalArrays [ <span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span> ]</code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which, and reports which index the lists first
+differed at or which list was longer:</p><pre class="code geng"><code><span class="co">-- Fails</span>
+[ <span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">4</span>, <span class="nu">6</span> ]
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.equalArrays [ <span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">5</span> ]
+
+<span class="co">{-
+
+[1,2,4,6]
+first diff at index index 2: +`4`, -`5`
+╷
+│ Expect.equalArrays
+╵
+first diff at index index 2: +`5`, -`4`
+[1,2,5]
+
+-}</span></code></pre></div></section><section class="entry value" id="equalDicts"><div class="decl"><pre class="sig"><code><a class="name" href="#equalDicts">equalDicts</a> :
+    (<a class="tn" href="../core/Basics.html#Eq" title="Basics.Eq">Eq</a> <span class="tv">a</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span>, <a class="tn" href="../core/Basics.html#Eq" title="Basics.Eq">Eq</a> <span class="tv">comparable</span>, <a class="tn" href="../core/Basics.html#Ord" title="Basics.Ord">Ord</a> <span class="tv">comparable</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">comparable</span>) <span class="op">=&gt;</span> <a class="tn" href="../core/Dict.html#Dict" title="Dict.Dict">Dict</a> <span class="tv">comparable</span> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Dict.html#Dict" title="Dict.Dict">Dict</a> <span class="tv">comparable</span> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#equalDicts" aria-label="Link to equalDicts">#</a></div><div class="doc"><p>Passes if the arguments are equal dicts.</p><pre class="code geng"><code><span class="co">-- Passes</span>
+<span class="tn">Dict</span>.fromArray [ ( <span class="nu">1</span>, <span class="st">&quot;one&quot;</span> ), ( <span class="nu">2</span>, <span class="st">&quot;two&quot;</span> ) ]
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.equalDicts (<span class="tn">Dict</span>.fromArray [ ( <span class="nu">1</span>, <span class="st">&quot;one&quot;</span> ), ( <span class="nu">2</span>, <span class="st">&quot;two&quot;</span> ) ])</code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which, and reports which keys were missing from
+or added to each dict:</p><pre class="code geng"><code><span class="co">-- Fails</span>
+(<span class="tn">Dict</span>.fromArray [ ( <span class="nu">1</span>, <span class="st">&quot;one&quot;</span> ), ( <span class="nu">2</span>, <span class="st">&quot;too&quot;</span> ) ])
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.equalDicts (<span class="tn">Dict</span>.fromArray [ ( <span class="nu">1</span>, <span class="st">&quot;one&quot;</span> ), ( <span class="nu">2</span>, <span class="st">&quot;two&quot;</span> ), ( <span class="nu">3</span>, <span class="st">&quot;three&quot;</span> ) ])
+
+<span class="co">{-
+
+Dict.fromArray [(1,&quot;one&quot;),(2,&quot;too&quot;)]
+diff: -[ (2,&quot;two&quot;), (3,&quot;three&quot;) ] +[ (2,&quot;too&quot;) ]
+╷
+│ Expect.equalDicts
+╵
+diff: +[ (2,&quot;two&quot;), (3,&quot;three&quot;) ] -[ (2,&quot;too&quot;) ]
+Dict.fromArray [(1,&quot;one&quot;),(2,&quot;two&quot;),(3,&quot;three&quot;)]
+
+-}</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>expected</code></dd><dd>takes <code>actual</code></dd></dl></div></section><section class="entry value" id="equalSets"><div class="decl"><pre class="sig"><code><a class="name" href="#equalSets">equalSets</a> :
+    (<a class="tn" href="../core/Basics.html#Eq" title="Basics.Eq">Eq</a> <span class="tv">comparable</span>, <a class="tn" href="../core/Basics.html#Ord" title="Basics.Ord">Ord</a> <span class="tv">comparable</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">comparable</span>) <span class="op">=&gt;</span> <a class="tn" href="../core/Set.html#Set" title="Set.Set">Set</a> <span class="tv">comparable</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Set.html#Set" title="Set.Set">Set</a> <span class="tv">comparable</span> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#equalSets" aria-label="Link to equalSets">#</a></div><div class="doc"><p>Passes if the arguments are equal sets.</p><pre class="code geng"><code><span class="co">-- Passes</span>
+<span class="tn">Set</span>.fromArray [ <span class="nu">1</span>, <span class="nu">2</span> ]
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.equalSets (<span class="tn">Set</span>.fromArray [ <span class="nu">1</span>, <span class="nu">2</span> ])</code></pre><p>Failures resemble code written in pipeline style, so you can tell
+which argument is which, and reports which keys were missing from
+or added to each set:</p><pre class="code geng"><code><span class="co">-- Fails</span>
+(<span class="tn">Set</span>.fromArray [ <span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">4</span>, <span class="nu">6</span> ])
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.equalSets (<span class="tn">Set</span>.fromArray [ <span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">5</span> ])
+
+<span class="co">{-
+
+Set.fromArray [1,2,4,6]
+diff: -[ 5 ] +[ 4, 6 ]
+╷
+│ Expect.equalSets
+╵
+diff: +[ 5 ] -[ 4, 6 ]
+Set.fromArray [1,2,5]
+
+-}</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>expected</code></dd><dd>takes <code>actual</code></dd></dl></div></section><h3 id="customizing">Customizing <a class="anchor" href="#customizing" aria-label="Link to this section">#</a></h3><p>These functions will let you build your own expectations.</p><section class="entry value" id="pass"><div class="decl"><pre class="sig"><code><a class="name" href="#pass">pass</a> : <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#pass" aria-label="Link to pass">#</a></div><div class="doc"><p>Always passes.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Json</span>.<span class="tn">Decode</span> <span class="kw">exposing</span> (decodeString, int)
+<span class="kw">import</span> <span class="tn">Test</span> <span class="kw">exposing</span> (test)
+<span class="kw">import</span> <span class="tn">Expect</span>
+
+
+test <span class="st">&quot;Json.Decode.int can decode the number 42.&quot;</span> <span class="op">&lt;|</span>
+    <span class="op">\</span>_ <span class="op">-&gt;</span>
+        <span class="kw">when</span> decodeString int <span class="st">&quot;42&quot;</span> <span class="kw">is</span>
+            <span class="tn">Ok</span> _ <span class="op">-&gt;</span>
+                <span class="tn">Expect</span>.pass
+
+            <span class="tn">Err</span> err <span class="op">-&gt;</span>
+                <span class="tn">Expect</span>.fail err</code></pre></div></section><section class="entry value" id="fail"><div class="decl"><pre class="sig"><code><a class="name" href="#fail">fail</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#fail" aria-label="Link to fail">#</a></div><div class="doc"><p>Fails with the given message.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Json</span>.<span class="tn">Decode</span> <span class="kw">exposing</span> (decodeString, int)
+<span class="kw">import</span> <span class="tn">Test</span> <span class="kw">exposing</span> (test)
+<span class="kw">import</span> <span class="tn">Expect</span>
+
+
+test <span class="st">&quot;Json.Decode.int can decode the number 42.&quot;</span> <span class="op">&lt;|</span>
+    <span class="op">\</span>_ <span class="op">-&gt;</span>
+        <span class="kw">when</span> decodeString int <span class="st">&quot;42&quot;</span> <span class="kw">is</span>
+            <span class="tn">Ok</span> _ <span class="op">-&gt;</span>
+                <span class="tn">Expect</span>.pass
+
+            <span class="tn">Err</span> err <span class="op">-&gt;</span>
+                <span class="tn">Expect</span>.fail err</code></pre></div></section><section class="entry value" id="onFail"><div class="decl"><pre class="sig"><code><a class="name" href="#onFail">onFail</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a> <span class="op">-&gt;</span> <a class="tn" href="#Expectation" title="Expect.Expectation">Expectation</a></code></pre><a class="anchor" href="#onFail" aria-label="Link to onFail">#</a></div><div class="doc"><p>If the given expectation fails, replace its failure message with a custom one.</p><pre class="code geng"><code><span class="st">&quot;something&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.equal <span class="st">&quot;something else&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">Expect</span>.onFail <span class="st">&quot;thought those two strings would be the same&quot;</span></code></pre></div></section><h3 id="guide-to-floating-point-comparison">Guide to Floating Point Comparison <a class="anchor" href="#guide-to-floating-point-comparison" aria-label="Link to this section">#</a></h3><p>In general, if you are multiplying, you want relative tolerance, and if you're adding,
+you want absolute tolerance. If you are doing both, you want both kinds of tolerance,
+or to split the calculation into smaller parts for testing.</p><h4 id="absolute-tolerance">Absolute Tolerance <a class="anchor" href="#absolute-tolerance" aria-label="Link to this section">#</a></h4><p>Let's say we want to figure out if our estimation of pi is precise enough.</p><p>Is <code>3.14</code> within <code>0.01</code> of <code>pi</code>? Yes, because <code>3.13 &lt; pi &lt; 3.15</code>.</p><pre class="code geng"><code>test <span class="st">&quot;3.14 approximates pi with absolute precision&quot;</span> <span class="op">&lt;|</span>
+    <span class="op">\</span>_ <span class="op">-&gt;</span>
+        <span class="nu">3.14</span> <span class="op">|&gt;</span> <span class="tn">Expect</span>.within (<span class="tn">Absolute</span> <span class="nu">0.01</span>) pi</code></pre><h4 id="relative-tolerance">Relative Tolerance <a class="anchor" href="#relative-tolerance" aria-label="Link to this section">#</a></h4><p>What if we also want to know if our circle circumference estimation is close enough?</p><p>Let's say our circle has a radius of <code>r</code> meters. The formula for circle circumference is <code>C=2*r*pi</code>.
+To make the calculations a bit easier (<a href="https://tauday.com/tau-manifesto">ahem</a>), we'll look at half the circumference; <code>C/2=r*pi</code>.
+Is <code>r * 3.14</code> within <code>0.01</code> of <code>r * pi</code>?
+That depends, what does <code>r</code> equal? If <code>r</code> is <code>0.01</code>mm, or <code>0.00001</code> meters, we're comparing
+<code>0.00001 * 3.14 - 0.01 &lt; r * pi &lt; 0.00001 * 3.14 + 0.01</code> or <code>-0.0099686 &lt; 0.0000314159 &lt; 0.0100314</code>.
+That's a huge tolerance! A circumference that is <em>a thousand times longer</em> than we expected would pass that test!</p><p>On the other hand, if <code>r</code> is very large, we're going to need many more digits of pi.
+For an absolute tolerance of <code>0.01</code> and a pi estimation of <code>3.14</code>, this expectation only passes if <code>r &lt; 2*pi</code>.</p><p>If we use a relative tolerance of <code>0.01</code> instead, the circle area comparison becomes much better. Is <code>r * 3.14</code> within
+<code>1%</code> of <code>r * pi</code>? Yes! In fact, three digits of pi approximation is always good enough for a 0.1% relative tolerance,
+as long as <code>r</code> isn't <a href="https://en.wikipedia.org/wiki/Denormal_number">too close to zero</a>.</p><pre class="code geng"><code>fuzz
+    (floatRange <span class="nu">0.000001</span> <span class="nu">100000</span>)
+    <span class="st">&quot;Circle half-circumference with relative tolerance&quot;</span>
+    (<span class="op">\</span>r <span class="op">-&gt;</span> r <span class="op">*</span> <span class="nu">3.14</span> <span class="op">|&gt;</span> <span class="tn">Expect</span>.within (<span class="tn">Relative</span> <span class="nu">0.001</span>) (r <span class="op">*</span> pi))</code></pre><h4 id="trouble-with-numbers-near-zero">Trouble with Numbers Near Zero <a class="anchor" href="#trouble-with-numbers-near-zero" aria-label="Link to this section">#</a></h4><p>If you are adding things near zero, you probably want absolute tolerance. If you're comparing values between <code>-1</code> and <code>1</code>, you should consider using absolute tolerance.</p><p>For example: Is <code>1 + 2 - 3</code> within <code>1%</code> of <code>0</code>? Well, if <code>1</code>, <code>2</code> and <code>3</code> have any amount of rounding error, you might not get exactly zero. What is <code>1%</code> above and below <code>0</code>? Zero. We just lost all tolerance. Even if we hard-code the numbers, we might not get exactly zero; <code>0.1 + 0.2</code> rounds to a value just above <code>0.3</code>, since computers, counting in binary, cannot write down any of those three numbers using a finite number of digits, just like we cannot write <code>0.333...</code> exactly in base 10.</p><p>Another example is comparing values that are on either side of zero. <code>0.0001</code> is more than <code>100%</code> away from <code>-0.0001</code>. In fact, <code>infinity</code> is closer to <code>0.0001</code> than <code>0.0001</code> is to <code>-0.0001</code>, if you are using a relative tolerance. Twice as close, actually. So even though both <code>0.0001</code> and <code>-0.0001</code> could be considered very close to zero, they are very far apart relative to each other. The same argument applies for any number of zeroes.</p></main></div><footer>Geng 0.6.6 standard library · <a href="Expect.md">this page as markdown</a> · <a href="../llms.txt">llms.txt</a> · made by geng 0.6.6</footer></body></html>

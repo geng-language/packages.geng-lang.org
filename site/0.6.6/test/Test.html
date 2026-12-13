@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test · test 5.0.0</title>
+<meta name="description" content="Suites of tests: unit tests, tests that are tasks, and fuzz tests.">
+<meta name="generator" content="geng 0.6.6">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" type="text/markdown" href="Test.md">
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html">Geng 0.6.6 standard library</a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><a href="index.html">test 5.0.0</a><span class="sep">/</span><span aria-current="page">Test</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">test</a> <span class="version">5.0.0</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><ul><li class="current"><a href="Test.html" aria-current="page">Test</a><ul class="toc"><li><a href="#Suite">Suite</a></li><li><a href="#suite">suite</a></li><li><a href="#noSuiteFixture">noSuiteFixture</a></li><li><a href="#noFixture">noFixture</a></li><li><a href="#noTearDown">noTearDown</a></li><li class="section"><a href="#tests">Tests</a><ul><li><a href="#Test">Test</a></li><li><a href="#test">test</a></li><li><a href="#testWith">testWith</a></li><li><a href="#pure">pure</a></li><li><a href="#group">group</a></li></ul></li><li class="section"><a href="#fuzz-testing">Fuzz Testing</a><ul><li><a href="#fuzz">fuzz</a></li><li><a href="#fuzz2">fuzz2</a></li><li><a href="#fuzz3">fuzz3</a></li><li><a href="#fuzzWith">fuzzWith</a></li><li><a href="#FuzzOptions">FuzzOptions</a></li><li><a href="#Distribution">Distribution</a></li><li><a href="#noDistribution">noDistribution</a></li><li><a href="#reportDistribution">reportDistribution</a></li><li><a href="#expectDistribution">expectDistribution</a></li></ul></li></ul></li><li><a href="Test.Run.html">Test.Run</a></li><li><a href="Test.Runner.html">Test.Runner</a></li><li><a href="Test.Runner.Failure.html">Test.Runner.Failure</a></li><li><a href="Test.Distribution.html">Test.Distribution</a></li><li><a href="Test.Scaling.html">Test.Scaling</a></li><li><a href="Expect.html">Expect</a></li><li><a href="Fuzz.html">Fuzz</a></li></ul></nav><main id="main"><div class="module-head"><h1>Test</h1><p class="targets"><span class="chip all">every target</span></p></div><p>Suites of tests: unit tests, tests that are tasks, and fuzz tests.</p><p>A suite has a name, its fixtures and its tests, which may be in named groups:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Expect</span>
+<span class="kw">import</span> <span class="tn">Test</span> <span class="kw">exposing</span> (<span class="tn">Suite</span>)
+
+suites <span class="op">:</span> <span class="tn">Array</span> <span class="tn">Suite</span>
+suites <span class="op">=</span>
+    [ <span class="tn">Test</span>.suite
+        { name <span class="op">=</span> <span class="st">&quot;Array&quot;</span>
+        , setUpSuite <span class="op">=</span> <span class="tn">Test</span>.noSuiteFixture
+        , tearDownSuite <span class="op">=</span> <span class="tn">Test</span>.noTearDown
+        , setUp <span class="op">=</span> <span class="tn">Test</span>.noFixture
+        , tearDown <span class="op">=</span> <span class="tn">Test</span>.noTearDown
+        , tests <span class="op">=</span>
+            [ <span class="tn">Test</span>.group <span class="st">&quot;reverse&quot;</span>
+                [ <span class="tn">Test</span>.pure <span class="st">&quot;has no effect on an empty array&quot;</span> <span class="op">&lt;|</span>
+                    <span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Expect</span>.equal [] (<span class="tn">Array</span>.reverse [])
+                , <span class="tn">Test</span>.fuzz (<span class="tn">Fuzz</span>.array <span class="tn">Fuzz</span>.int) <span class="st">&quot;twice is the same&quot;</span> <span class="op">&lt;|</span>
+                    <span class="op">\</span>xs <span class="op">-&gt;</span> <span class="tn">Expect</span>.equal xs (<span class="tn">Array</span>.reverse (<span class="tn">Array</span>.reverse xs))
+                ]
+            ]
+        }
+    ]</code></pre><p>A test is named in a report, in a selection and in JUnit XML by its suite's
+name, its groups' names and its own: <code>Array / reverse / twice is the same</code>.
+<code>geng test</code> runs every module's <code>suites</code>; a runner package
+(<code>test-runner-node</code>, <code>test-runner-os</code>, <code>test-runner-beam</code>) runs them from a
+program of your own.</p><section class="entry alias" id="Suite"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#Suite">Suite</a> <span class="op">=</span>
+    <span class="tn" title="Test.Tree.Suite">Suite</span></code></pre><a class="anchor" href="#Suite" aria-label="Link to Suite">#</a></div><div class="doc"><p>Tests with their name and their fixtures, ready to run. A suite's fixture
+types are its own, so suites with different ones go in one array.</p></div></section><section class="entry value" id="suite"><div class="decl"><pre class="sig"><code><a class="name" href="#suite">suite</a> :
+    { name : <a class="tn" href="../core/String.html#String" title="String.String">String</a>
+    , setUpSuite : <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="tv">suiteFix</span>
+    , tearDownSuite : <span class="tv">suiteFix</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> {}
+    , setUp : <span class="tv">suiteFix</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="tv">testFix</span>
+    , tearDown : <span class="tv">testFix</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> {}
+    , tests : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> (<a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">testFix</span>)
+    }
+    <span class="op">-&gt;</span> <a class="tn" href="#Suite" title="Test.Suite">Suite</a></code></pre><a class="anchor" href="#suite" aria-label="Link to suite">#</a></div><div class="doc"><p>A suite.</p><ul><li><code>setUpSuite</code> runs once, before the suite's first test, and makes the
+suite's fixture.</li><li><code>setUp</code> runs before each test, given the suite's fixture, and makes the
+fixture the test is given.</li><li><code>tearDown</code> runs after each test, given its fixture, whether the test passed
+or not, and <code>tearDownSuite</code> after the last.</li></ul><p>A set-up that fails is an error of every test it was for, which are not run. A
+tear-down that fails is an error of the test, or of the suite, unless the test
+had already failed. Each set-up and tear-down has sixty seconds, as a task test
+has.</p><p>Tests run one after another, in order, and so do suites.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type suiteFix twice</dd><dd>may keep a value of type testFix twice</dd></dl></div></section><section class="entry value" id="noSuiteFixture"><div class="decl"><pre class="sig"><code><a class="name" href="#noSuiteFixture">noSuiteFixture</a> : <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> {}</code></pre><a class="anchor" href="#noSuiteFixture" aria-label="Link to noSuiteFixture">#</a></div><div class="doc"><p>A <code>setUpSuite</code> for a suite that needs no fixture: it makes <code>{}</code>.</p></div></section><section class="entry value" id="noFixture"><div class="decl"><pre class="sig"><code><a class="name" href="#noFixture">noFixture</a> : <span class="tv">suiteFix</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> {}</code></pre><a class="anchor" href="#noFixture" aria-label="Link to noFixture">#</a></div><div class="doc"><p>A <code>setUp</code> for tests that need no fixture: it makes <code>{}</code>.</p></div></section><section class="entry value" id="noTearDown"><div class="decl"><pre class="sig"><code><a class="name" href="#noTearDown">noTearDown</a> : <span class="tv">fixture</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> {}</code></pre><a class="anchor" href="#noTearDown" aria-label="Link to noTearDown">#</a></div><div class="doc"><p>A <code>tearDown</code> or <code>tearDownSuite</code> that does nothing.</p></div></section><h3 id="tests">Tests <a class="anchor" href="#tests" aria-label="Link to this section">#</a></h3><section class="entry alias" id="Test"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#Test">Test</a> <span class="tv">fix</span> <span class="op">=</span>
+    <span class="tn" title="Test.Tree.Test">Test</span> <span class="tv">fix</span></code></pre><a class="anchor" href="#Test" aria-label="Link to Test">#</a></div><div class="doc"><p>A test, or a group of them, given the fixture <code>fix</code> that its suite's <code>setUp</code>
+makes: <code>{}</code> for a suite that has none.</p></div></section><section class="entry value" id="test"><div class="decl"><pre class="sig"><code><a class="name" href="#test">test</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> (<span class="tv">fix</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <a class="tn" href="Expect.html#Expectation" title="Expect.Expectation">Expectation</a>) <span class="op">-&gt;</span> <a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">fix</span></code></pre><a class="anchor" href="#test" aria-label="Link to test">#</a></div><div class="doc"><p>A test that is a task: given the fixture, it runs and answers an
+expectation. A task that fails is an error of the test, showing what it failed
+with. It has sixty seconds, after which it is stopped and is an error;
+<a href="#testWith"><code>testWith</code></a> gives it another deadline.</p><pre class="code geng"><code><span class="tn">Test</span>.test <span class="st">&quot;the clock is past 1970&quot;</span> <span class="op">&lt;|</span> <span class="op">\</span>_ <span class="op">-&gt;</span>
+    <span class="tn">Time</span>.now
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.map (<span class="op">\</span>t <span class="op">-&gt;</span> <span class="tn">Expect</span>.greaterThan <span class="nu">0</span> (<span class="tn">Time</span>.posixToMillis t))</code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>body</code> after it returns</dd></dl></div></section><section class="entry value" id="testWith"><div class="decl"><pre class="sig"><code><a class="name" href="#testWith">testWith</a> :
+    { deadline : <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a> }
+    <span class="op">-&gt;</span> <a class="tn" href="../core/String.html#String" title="String.String">String</a>
+    <span class="op">-&gt;</span> (<span class="tv">fix</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <a class="tn" href="Expect.html#Expectation" title="Expect.Expectation">Expectation</a>)
+    <span class="op">-&gt;</span> <a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">fix</span></code></pre><a class="anchor" href="#testWith" aria-label="Link to testWith">#</a></div><div class="doc"><p>A task test with a deadline of its own, in milliseconds.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>body</code> after it returns</dd></dl></div></section><section class="entry value" id="pure"><div class="decl"><pre class="sig"><code><a class="name" href="#pure">pure</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> (<span class="tv">fix</span> <span class="op">-&gt;</span> <a class="tn" href="Expect.html#Expectation" title="Expect.Expectation">Expectation</a>) <span class="op">-&gt;</span> <a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">fix</span></code></pre><a class="anchor" href="#pure" aria-label="Link to pure">#</a></div><div class="doc"><p>A test that is an expectation of the fixture, with no task in it.</p><pre class="code geng"><code><span class="tn">Test</span>.pure <span class="st">&quot;the empty array has length 0&quot;</span> <span class="op">&lt;|</span> <span class="op">\</span>_ <span class="op">-&gt;</span>
+    <span class="tn">Expect</span>.equal <span class="nu">0</span> (<span class="tn">Array</span>.length [])</code></pre><p>A test that crashes, by <a href="../core/Debug.html#todo" class="code"><code>Debug.todo</code></a>, a match that is not complete or the stack
+running out, is an error of the test and not the end of the run.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>body</code> after it returns</dd></dl></div></section><section class="entry value" id="group"><div class="decl"><pre class="sig"><code><a class="name" href="#group">group</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> (<a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">fix</span>) <span class="op">-&gt;</span> <a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">fix</span></code></pre><a class="anchor" href="#group" aria-label="Link to group">#</a></div><div class="doc"><p>Tests under a name, which is part of each one's.</p><pre class="code geng"><code><span class="tn">Test</span>.group <span class="st">&quot;Array.reverse&quot;</span>
+    [ <span class="tn">Test</span>.pure <span class="st">&quot;an empty array&quot;</span> <span class="op">&lt;|</span> <span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Expect</span>.equal [] (<span class="tn">Array</span>.reverse [])
+    , <span class="tn">Test</span>.pure <span class="st">&quot;one item&quot;</span> <span class="op">&lt;|</span> <span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Expect</span>.equal [ <span class="nu">1</span> ] (<span class="tn">Array</span>.reverse [ <span class="nu">1</span> ])
+    ]</code></pre></div></section><h3 id="fuzz-testing">Fuzz Testing <a class="anchor" href="#fuzz-testing" aria-label="Link to this section">#</a></h3><section class="entry value" id="fuzz"><div class="decl"><pre class="sig"><code><a class="name" href="#fuzz">fuzz</a> : <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span> <span class="op">=&gt;</span> <a class="tn" href="Fuzz.html#Fuzzer" title="Fuzz.Fuzzer">Fuzzer</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> (<span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="Expect.html#Expectation" title="Expect.Expectation">Expectation</a>) <span class="op">-&gt;</span> <a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">fix</span></code></pre><a class="anchor" href="#fuzz" aria-label="Link to fuzz">#</a></div><div class="doc"><p>Take a function that produces a test, and calls it several (usually 100) times, using a randomly-generated input
+from a <a href="http://package.elm-lang.org/packages/elm-explorations/test/latest/Fuzz"><code>Fuzzer</code></a> each time. This allows you to
+test that a property that should always be true is indeed true under a wide variety of conditions. The function also
+takes a string describing the test.</p><p>These are called &quot;<a href="https://en.wikipedia.org/wiki/Fuzz_testing">fuzz tests</a>&quot; because of the randomness.
+You may find them elsewhere called <a href="http://blog.jessitron.com/2013/04/property-based-testing-what-is-it.html">property-based tests</a>,
+<a href="http://www.pivotaltracker.com/community/tracker-blog/generative-testing">generative tests</a>, or
+<a href="https://en.wikipedia.org/wiki/QuickCheck">QuickCheck-style tests</a>.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Test</span> <span class="kw">exposing</span> (fuzz)
+<span class="kw">import</span> <span class="tn">Fuzz</span> <span class="kw">exposing</span> (list, int)
+<span class="kw">import</span> <span class="tn">Expect</span>
+
+
+fuzz (list int) <span class="st">&quot;Array.length should never be negative&quot;</span> <span class="op">&lt;|</span>
+    <span class="co">-- This anonymous function will be run 100 times, each time with a</span>
+    <span class="co">-- randomly-generated fuzzArray value.</span>
+    <span class="op">\</span>fuzzArray <span class="op">-&gt;</span>
+        fuzzArray
+            <span class="op">|&gt;</span> <span class="tn">Array</span>.length
+            <span class="op">|&gt;</span> <span class="tn">Expect</span>.atLeast <span class="nu">0</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>body</code> after it returns</dd><dd>may call <code>body</code> more than once</dd></dl></div></section><section class="entry value" id="fuzz2"><div class="decl"><pre class="sig"><code><a class="name" href="#fuzz2">fuzz2</a> :
+    (<a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">b</span>) <span class="op">=&gt;</span> <a class="tn" href="Fuzz.html#Fuzzer" title="Fuzz.Fuzzer">Fuzzer</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="Fuzz.html#Fuzzer" title="Fuzz.Fuzzer">Fuzzer</a> <span class="tv">b</span> <span class="op">-&gt;</span> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <a class="tn" href="Expect.html#Expectation" title="Expect.Expectation">Expectation</a>) <span class="op">-&gt;</span> <a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">fix</span></code></pre><a class="anchor" href="#fuzz2" aria-label="Link to fuzz2">#</a></div><div class="doc"><p>Run a <a href="#fuzz">fuzz test</a> using two random inputs.</p><p>This is a convenience function that lets you skip calling <a href="Fuzz.html#pair"><code>Fuzz.pair</code></a>.</p><p>See <a href="#fuzzWith"><code>fuzzWith</code></a> for an example of writing this using tuples.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Test</span> <span class="kw">exposing</span> (fuzz2)
+<span class="kw">import</span> <span class="tn">Fuzz</span> <span class="kw">exposing</span> (list, int)
+
+
+fuzz2 (list int) int <span class="st">&quot;Array.reverse never influences Array.member&quot;</span> <span class="op">&lt;|</span>
+    <span class="op">\</span>nums target <span class="op">-&gt;</span>
+        <span class="tn">Array</span>.member target (<span class="tn">Array</span>.reverse nums)
+            <span class="op">|&gt;</span> <span class="tn">Expect</span>.equal (<span class="tn">Array</span>.member target nums)</code></pre></div></section><section class="entry value" id="fuzz3"><div class="decl"><pre class="sig"><code><a class="name" href="#fuzz3">fuzz3</a> :
+    (<a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">b</span>, <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">c</span>) <span class="op">=&gt;</span> 
+    <a class="tn" href="Fuzz.html#Fuzzer" title="Fuzz.Fuzzer">Fuzzer</a> <span class="tv">a</span>
+    <span class="op">-&gt;</span> <a class="tn" href="Fuzz.html#Fuzzer" title="Fuzz.Fuzzer">Fuzzer</a> <span class="tv">b</span>
+    <span class="op">-&gt;</span> <a class="tn" href="Fuzz.html#Fuzzer" title="Fuzz.Fuzzer">Fuzzer</a> <span class="tv">c</span>
+    <span class="op">-&gt;</span> <a class="tn" href="../core/String.html#String" title="String.String">String</a>
+    <span class="op">-&gt;</span> (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span> <span class="op">-&gt;</span> <a class="tn" href="Expect.html#Expectation" title="Expect.Expectation">Expectation</a>)
+    <span class="op">-&gt;</span> <a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">fix</span></code></pre><a class="anchor" href="#fuzz3" aria-label="Link to fuzz3">#</a></div><div class="doc"><p>Run a <a href="#fuzz">fuzz test</a> using three random inputs.</p><p>This is a convenience function that lets you skip calling <a href="Fuzz.html#triple"><code>Fuzz.triple</code></a>.</p></div></section><section class="entry value" id="fuzzWith"><div class="decl"><pre class="sig"><code><a class="name" href="#fuzzWith">fuzzWith</a> :
+    <a class="tn" href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <span class="tv">a</span> <span class="op">=&gt;</span> <a class="tn" href="#FuzzOptions" title="Test.FuzzOptions">FuzzOptions</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="Fuzz.html#Fuzzer" title="Fuzz.Fuzzer">Fuzzer</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> (<span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="Expect.html#Expectation" title="Expect.Expectation">Expectation</a>) <span class="op">-&gt;</span> <a class="tn" href="#Test" title="Test.Test">Test</a> <span class="tv">fix</span></code></pre><a class="anchor" href="#fuzzWith" aria-label="Link to fuzzWith">#</a></div><div class="doc"><p>Run a <a href="#fuzz"><code>fuzz</code></a> test with the given <a href="#FuzzOptions"><code>FuzzOptions</code></a>.</p><p>Note that there is no <code>fuzzWith2</code>, but you can always pass more fuzz values in
+using <a href="Fuzz.html#pair"><code>Fuzz.pair</code></a>, <a href="Fuzz.html#triple"><code>Fuzz.triple</code></a>,
+for example like this:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Test</span> <span class="kw">exposing</span> (fuzzWith)
+<span class="kw">import</span> <span class="tn">Fuzz</span> <span class="kw">exposing</span> (pair, list, int)
+<span class="kw">import</span> <span class="tn">Expect</span>
+
+
+fuzzWith { runs <span class="op">=</span> <span class="nu">4200</span>, distribution <span class="op">=</span> noDistribution }
+    (pair (list int) int)
+    <span class="st">&quot;Array.reverse never influences Array.member&quot;</span> <span class="op">&lt;|</span>
+        <span class="op">\</span>(nums, target) <span class="op">-&gt;</span>
+            <span class="tn">Array</span>.member target (<span class="tn">Array</span>.reverse nums)
+                <span class="op">|&gt;</span> <span class="tn">Expect</span>.equal (<span class="tn">Array</span>.member target nums)</code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>body</code> after it returns</dd><dd>may call <code>body</code> more than once</dd></dl></div></section><section class="entry alias" id="FuzzOptions"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#FuzzOptions">FuzzOptions</a> <span class="tv">a</span> <span class="op">=</span>
+    { runs : <a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a>, distribution : <a class="tn" href="#Distribution" title="Test.Distribution">Distribution</a> <span class="tv">a</span> }</code></pre><a class="anchor" href="#FuzzOptions" aria-label="Link to FuzzOptions">#</a></div><div class="doc"><p>Options <a href="#fuzzWith"><code>fuzzWith</code></a> accepts.</p><h4 id="runs"><code>runs</code> <a class="anchor" href="#runs" aria-label="Link to this section">#</a></h4><p>The number of times to run each fuzz test. (Default is 100.)</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Test</span> <span class="kw">exposing</span> (fuzzWith)
+<span class="kw">import</span> <span class="tn">Fuzz</span> <span class="kw">exposing</span> (list, int)
+<span class="kw">import</span> <span class="tn">Expect</span>
+
+fuzzWith { runs <span class="op">=</span> <span class="nu">350</span>, distribution <span class="op">=</span> noDistribution }
+    (list int)
+    <span class="st">&quot;Array.length should never be negative&quot;</span> <span class="op">&lt;|</span>
+    <span class="co">-- This anonymous function will be run 350 times, each time with a</span>
+    <span class="co">-- randomly-generated fuzzArray value. (It will always be a list of ints</span>
+    <span class="co">-- because of (list int) above.)</span>
+    <span class="op">\</span>fuzzArray <span class="op">-&gt;</span>
+        fuzzArray
+            <span class="op">|&gt;</span> <span class="tn">Array</span>.length
+            <span class="op">|&gt;</span> <span class="tn">Expect</span>.atLeast <span class="nu">0</span></code></pre><h4 id="distribution"><code>distribution</code> <a class="anchor" href="#distribution" aria-label="Link to this section">#</a></h4><p>A way to report/enforce a statistical distribution of your input values.
+(Default is <a href="#noDistribution" class="code"><code>noDistribution</code></a>.)</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Test</span> <span class="kw">exposing</span> (fuzzWith)
+<span class="kw">import</span> <span class="tn">Test</span>.<span class="tn">Distribution</span>
+<span class="kw">import</span> <span class="tn">Fuzz</span> <span class="kw">exposing</span> (list, int)
+<span class="kw">import</span> <span class="tn">Expect</span>
+
+fuzzWith
+    { runs <span class="op">=</span> <span class="nu">350</span>
+    , distribution <span class="op">=</span>
+        expectDistribution
+            [ ( <span class="tn">Test</span>.<span class="tn">Distribution</span>.zero, <span class="st">&quot;empty&quot;</span>, <span class="op">\</span>xs <span class="op">-&gt;</span> <span class="tn">Array</span>.length xs <span class="op">==</span> <span class="nu">0</span> )
+            , ( <span class="tn">Test</span>.<span class="tn">Distribution</span>.atLeast <span class="nu">10</span>, <span class="st">&quot;3+ items&quot;</span>, <span class="op">\</span>xs <span class="op">-&gt;</span> <span class="tn">Array</span>.length xs <span class="op">&gt;=</span> <span class="nu">3</span> )
+            ]
+    }
+    (list int)
+    <span class="st">&quot;Sum &gt; Average&quot;</span>
+<span class="op">&lt;|</span>
+    <span class="op">\</span>xs <span class="op">-&gt;</span>
+        <span class="tn">Array</span>.sum xs
+            <span class="op">|&gt;</span> <span class="tn">Expect</span>.greaterThan (average xs)</code></pre></div></section><section class="entry alias" id="Distribution"><div class="decl"><pre class="sig"><code><span class="kw">type alias</span> <a class="name" href="#Distribution">Distribution</a> <span class="tv">a</span> <span class="op">=</span>
+    <span class="tn" title="Test.Distribution.Internal.Distribution">Distribution</span> <span class="tv">a</span></code></pre><a class="anchor" href="#Distribution" aria-label="Link to Distribution">#</a></div><div class="doc"><p>With <a href="#Distribution" class="code"><code>Distribution</code></a> you can observe statistics about your fuzz test inputs and
+assert that a given proportion of test cases belong to a given class.</p><ul><li><p><a href="#noDistribution" class="code"><code>noDistribution</code></a> opts out of these checks.</p></li><li><p><a href="#reportDistribution" class="code"><code>reportDistribution</code></a> will collect statistics and report them after the test
+runs (both when it passes and fails) and so is mostly useful as a temporary
+setting when creating your fuzzers and tests.</p></li><li><p><a href="#expectDistribution" class="code"><code>expectDistribution</code></a> will collect statistics, but only report them (and fail
+the test) if the <code>ExpectedDistribution</code> is not met. Handy for checking your
+fuzzers are giving interesting and relevant inputs to your tests.</p></li></ul><pre class="code geng"><code>fuzzWith { runs <span class="op">=</span> <span class="nu">10000</span>, distribution <span class="op">=</span> noDistribution }
+
+fuzzWith
+    { runs <span class="op">=</span> <span class="nu">10000</span>
+    , distribution <span class="op">=</span>
+        reportDistribution
+            [ ( <span class="st">&quot;fizz&quot;</span>, <span class="op">\</span>n <span class="op">-&gt;</span> (n <span class="op">|&gt;</span> modBy <span class="nu">3</span>) <span class="op">==</span> <span class="nu">0</span> )
+            , ( <span class="st">&quot;buzz&quot;</span>, <span class="op">\</span>n <span class="op">-&gt;</span> (n <span class="op">|&gt;</span> modBy <span class="nu">5</span>) <span class="op">==</span> <span class="nu">0</span> )
+            , ( <span class="st">&quot;even&quot;</span>, <span class="op">\</span>n <span class="op">-&gt;</span> (n <span class="op">|&gt;</span> modBy <span class="nu">2</span>) <span class="op">==</span> <span class="nu">0</span> )
+            , ( <span class="st">&quot;odd&quot;</span>, <span class="op">\</span>n <span class="op">-&gt;</span> (n <span class="op">|&gt;</span> modBy <span class="nu">2</span>) <span class="op">==</span> <span class="nu">1</span> )
+            ]
+    }
+
+fuzzWith
+    { runs <span class="op">=</span> <span class="nu">10000</span>
+    , distribution <span class="op">=</span>
+        expectDistribution
+            [ ( <span class="tn">Test</span>.<span class="tn">Distribution</span>.atLeast <span class="nu">30</span>, <span class="st">&quot;fizz&quot;</span>, <span class="op">\</span>n <span class="op">-&gt;</span> (n <span class="op">|&gt;</span> modBy <span class="nu">3</span>) <span class="op">==</span> <span class="nu">0</span> )
+            , ( <span class="tn">Test</span>.<span class="tn">Distribution</span>.atLeast <span class="nu">15</span>, <span class="st">&quot;buzz&quot;</span>, <span class="op">\</span>n <span class="op">-&gt;</span> (n <span class="op">|&gt;</span> modBy <span class="nu">5</span>) <span class="op">==</span> <span class="nu">0</span> )
+            , ( <span class="tn">Test</span>.<span class="tn">Distribution</span>.moreThanZero, <span class="st">&quot;fizz buzz&quot;</span>, <span class="op">\</span>n <span class="op">-&gt;</span> (n <span class="op">|&gt;</span> modBy <span class="nu">15</span>) <span class="op">==</span> <span class="nu">0</span> )
+            , ( <span class="tn">Test</span>.<span class="tn">Distribution</span>.zero, <span class="st">&quot;outside range&quot;</span>, <span class="op">\</span>n <span class="op">-&gt;</span> n <span class="op">&lt;</span> <span class="nu">1</span> <span class="op">||</span> n <span class="op">&gt;</span> <span class="nu">20</span> )
+            ]
+    }</code></pre><p>The <code>a</code> type variable in <code>Distribution a</code> is the same type as your fuzzed type.</p><p>For example, if you're fuzzing a String with <code>Fuzzer String</code> and want to see
+distribution information for values produced by this fuzzer, you need to provide
+<code>String -&gt; Bool</code> functions to your <a href="#reportDistribution" class="code"><code>reportDistribution</code></a> or <a href="#expectDistribution" class="code"><code>expectDistribution</code></a> calls,
+which will in turn produce a <code>Distribution String</code>.</p></div></section><section class="entry value" id="noDistribution"><div class="decl"><pre class="sig"><code><a class="name" href="#noDistribution">noDistribution</a> : <a class="tn" href="#Distribution" title="Test.Distribution">Distribution</a> <span class="tv">a</span></code></pre><a class="anchor" href="#noDistribution" aria-label="Link to noDistribution">#</a></div><div class="doc"><p>Opts out of the test input distribution checking.</p></div></section><section class="entry value" id="reportDistribution"><div class="decl"><pre class="sig"><code><a class="name" href="#reportDistribution">reportDistribution</a> :
+    <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> { label : <a class="tn" href="../core/String.html#String" title="String.String">String</a>, fn : <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Bool" title="Basics.Bool">Bool</a> } <span class="op">-&gt;</span> <a class="tn" href="#Distribution" title="Test.Distribution">Distribution</a> <span class="tv">a</span></code></pre><a class="anchor" href="#reportDistribution" aria-label="Link to reportDistribution">#</a></div><div class="doc"><p>Collects statistics and reports them after the test runs (both when it passes
+and fails).</p></div></section><section class="entry value" id="expectDistribution"><div class="decl"><pre class="sig"><code><a class="name" href="#expectDistribution">expectDistribution</a> :
+    <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a>
+        { expectedDistribution : <a class="tn" href="Test.Distribution.html#ExpectedDistribution" title="Test.Distribution.ExpectedDistribution">ExpectedDistribution</a>
+        , label : <a class="tn" href="../core/String.html#String" title="String.String">String</a>
+        , fn : <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Basics.html#Bool" title="Basics.Bool">Bool</a>
+        }
+    <span class="op">-&gt;</span> <a class="tn" href="#Distribution" title="Test.Distribution">Distribution</a> <span class="tv">a</span></code></pre><a class="anchor" href="#expectDistribution" aria-label="Link to expectDistribution">#</a></div><div class="doc"><p>Collects statistics and makes sure the expected distribution is met.</p><p>Fails the test and reports the distribution if the expected distribution is not met.</p><p>Uses a statistical test to make sure the distribution doesn't pass or fail the
+distribution by accident (a flaky test). Will run more tests than specified with the
+<code>runs</code> config option if needed.</p><p>This has the consequence of running more tests the closer your expected distribution
+is to the true distribution. You can thus minimize and speed up this
+&quot;making sure&quot; process by requesting slightly less % of your distribution than
+needed.</p><p>Currently the statistical test is tuned to allow a false positive/negative in
+1 in every 10^9 tests.</p></div></section></main></div><footer>Geng 0.6.6 standard library · <a href="Test.md">this page as markdown</a> · <a href="../llms.txt">llms.txt</a> · made by geng 0.6.6</footer></body></html>

@@ -1,0 +1,40 @@
+## Beam.Worker  (beam 0.1.0)
+
+Builds for every target.
+
+A Geng task an OTP supervisor starts, restarts and stops.
+
+A module exposes a function that answers a `Worker`, and a supervisor's
+child specification starts it with
+`{geng_worker, start_link, [Module, Function, Arguments]}`:
+
+    run : Config -> Worker
+    run config =
+        Worker.worker (serve config)
+
+```erlang
+#{id => server, start => {geng_worker, start_link, ['app@Serve', run, [Config]]}}
+```
+
+The arguments are checked against the function's declared type, as every
+root's are, and a term the type cannot hold is a start that failed.
+The task runs in a process of its own, linked to the supervisor, which is its
+parent: the supervisor's `shutdown` cancels it, its release handlers run, and
+the process exits with the supervisor's reason. A task that completes ends
+the process with reason `normal`, which a `permanent` child is restarted
+after and a `transient` one is not. A crash ends it with the crash.
+
+## Workers
+
+```geng
+type Worker
+```
+
+A task to run under a supervisor.
+
+```geng
+worker : Task Never {} -> Worker
+```
+
+A task that has handled its own errors, as `main` has, so none is thrown
+away when it leaves Geng.

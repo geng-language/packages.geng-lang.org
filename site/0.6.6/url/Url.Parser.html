@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Url.Parser · url 6.0.0</title>
+<meta name="description" content="Parsing a URL's path, and its query and fragment, into your own types.">
+<meta name="generator" content="geng 0.6.6">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" type="text/markdown" href="Url.Parser.md">
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html">Geng 0.6.6 standard library</a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><a href="index.html">url 6.0.0</a><span class="sep">/</span><span aria-current="page">Url.Parser</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">url</a> <span class="version">6.0.0</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><ul><li><a href="Url.html">Url</a></li><li><a href="Url.Builder.html">Url.Builder</a></li><li class="current"><a href="Url.Parser.html" aria-current="page">Url.Parser</a><ul class="toc"><li class="section"><a href="#primitives">Primitives</a><ul><li><a href="#Parser">Parser</a></li><li><a href="#string">string</a></li><li><a href="#int">int</a></li><li><a href="#s">s</a></li></ul></li><li class="section"><a href="#path">Path</a><ul><li><a href="#slash">slash</a></li><li><a href="#map">map</a></li><li><a href="#oneOf">oneOf</a></li><li><a href="#top">top</a></li><li><a href="#custom">custom</a></li></ul></li><li class="section"><a href="#query">Query</a><ul><li><a href="#questionMark">questionMark</a></li><li><a href="#query">query</a></li></ul></li><li class="section"><a href="#fragment">Fragment</a><ul><li><a href="#fragment">fragment</a></li></ul></li><li class="section"><a href="#run-parsers">Run Parsers</a><ul><li><a href="#parse">parse</a></li></ul></li></ul></li><li><a href="Url.Parser.Query.html">Url.Parser.Query</a></li></ul></nav><main id="main"><div class="module-head"><h1>Url.Parser</h1><p class="targets"><span class="chip all">every target</span></p></div><p>Parsing a URL's path, and its query and fragment, into your own types.</p><p>In <a href="https://tools.ietf.org/html/rfc3986">the URI spec</a>, Tim Berners-Lee
+says a URL looks like this:</p><pre class="code"><code>  https://example.com:8042/over/there?name=ferret#nose
+  \___/   \______________/\_________/ \_________/ \__/
+    |            |            |            |        |
+  scheme     authority       path        query   fragment</code></pre><p>This module is primarily for parsing the <code>path</code> part. Each path segment is
+percent-decoded before a parser sees it, after the path is split at its
+slashes, so <code>%2F</code> is a <code>/</code> inside one segment, and a path with an escape that
+does not decode parses to nothing (url#4, Dnene134). That is what
+<a href="Url.Builder.html"><code>Url.Builder</code></a> encodes.</p><h2 id="primitives">Primitives <a class="anchor" href="#primitives" aria-label="Link to this section">#</a></h2><section class="entry type" id="Parser"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#Parser">Parser</a> <span class="tv">a</span> <span class="tv">b</span></code></pre><a class="anchor" href="#Parser" aria-label="Link to Parser">#</a></div><div class="doc"><p>Turn URLs like <code>/blog/42/cat-herding-techniques</code> into nice Geng data.</p></div></section><section class="entry value" id="string"><div class="decl"><pre class="sig"><code><a class="name" href="#string">string</a> : <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> (<a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <span class="tv">a</span>) <span class="tv">a</span></code></pre><a class="anchor" href="#string" aria-label="Link to string">#</a></div><div class="doc"><p>Parse a segment of the path as a <a href="../core/String.html" class="code"><code>String</code></a>.</p><pre class="code geng"><code><span class="co">-- /alice/      ==&gt;  Just &quot;alice&quot;</span>
+<span class="co">-- /bob         ==&gt;  Just &quot;bob&quot;</span>
+<span class="co">-- /42/         ==&gt;  Just &quot;42&quot;</span>
+<span class="co">-- /a%2Fb%20c   ==&gt;  Just &quot;a/b c&quot;</span>
+<span class="co">-- /            ==&gt;  Nothing</span></code></pre></div></section><section class="entry value" id="int"><div class="decl"><pre class="sig"><code><a class="name" href="#int">int</a> : <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> (<a class="tn" href="../core/Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <span class="tv">a</span>) <span class="tv">a</span></code></pre><a class="anchor" href="#int" aria-label="Link to int">#</a></div><div class="doc"><p>Parse a segment of the path as an <a href="../core/Basics.html#Int" class="code"><code>Int</code></a>.</p><pre class="code geng"><code><span class="co">-- /alice/  ==&gt;  Nothing</span>
+<span class="co">-- /bob     ==&gt;  Nothing</span>
+<span class="co">-- /42/     ==&gt;  Just 42</span>
+<span class="co">-- /        ==&gt;  Nothing</span></code></pre></div></section><section class="entry value" id="s"><div class="decl"><pre class="sig"><code><a class="name" href="#s">s</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="tv">a</span></code></pre><a class="anchor" href="#s" aria-label="Link to s">#</a></div><div class="doc"><p>Parse a segment of the path if it matches a given string. It is almost
+always used with <a href="#slash"><code>slash</code></a> or <a href="#oneOf"><code>oneOf</code></a>. For example:</p><pre class="code geng"><code>blog <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Int</span> <span class="op">-&gt;</span> a) a
+blog <span class="op">=</span>
+  slash (s <span class="st">&quot;blog&quot;</span>) int
+
+<span class="co">-- /blog/42  ==&gt;  Just 42</span>
+<span class="co">-- /tree/42  ==&gt;  Nothing</span></code></pre><p>The path segment must be an exact match!</p></div></section><h2 id="path">Path <a class="anchor" href="#path" aria-label="Link to this section">#</a></h2><section class="entry value" id="slash"><div class="decl"><pre class="sig"><code><a class="name" href="#slash">slash</a> : <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="tv">b</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">b</span> <span class="tv">c</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="tv">c</span></code></pre><a class="anchor" href="#slash" aria-label="Link to slash">#</a></div><div class="doc"><p>Parse a path with multiple segments.</p><p>Geng has no user-defined operators, so what Gren's <code>url</code> wrote as
+<code>s &quot;blog&quot; &lt;/&gt; int</code> is <code>slash (s &quot;blog&quot;) int</code> here.</p><pre class="code geng"><code>blog <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Int</span> <span class="op">-&gt;</span> a) a
+blog <span class="op">=</span>
+  slash (s <span class="st">&quot;blog&quot;</span>) int
+
+<span class="co">-- /blog/35/  ==&gt;  Just 35</span>
+<span class="co">-- /blog/42   ==&gt;  Just 42</span>
+<span class="co">-- /blog/     ==&gt;  Nothing</span>
+<span class="co">-- /42/       ==&gt;  Nothing</span>
+
+search <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">String</span> <span class="op">-&gt;</span> a) a
+search <span class="op">=</span>
+  slash (s <span class="st">&quot;search&quot;</span>) string
+
+<span class="co">-- /search/wolf/  ==&gt;  Just &quot;wolf&quot;</span>
+<span class="co">-- /search/frog   ==&gt;  Just &quot;frog&quot;</span>
+<span class="co">-- /search/       ==&gt;  Nothing</span>
+<span class="co">-- /wolf/         ==&gt;  Nothing</span></code></pre></div></section><section class="entry value" id="map"><div class="decl"><pre class="sig"><code><a class="name" href="#map">map</a> : <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="tv">b</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> (<span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span>) <span class="tv">c</span></code></pre><a class="anchor" href="#map" aria-label="Link to map">#</a></div><div class="doc"><p>Transform a path parser.</p><pre class="code geng"><code><span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Comment</span> <span class="op">=</span> { user <span class="op">:</span> <span class="tn">String</span>, id <span class="op">:</span> <span class="tn">Int</span> }
+
+userAndId <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">String</span> <span class="op">-&gt;</span> <span class="tn">Int</span> <span class="op">-&gt;</span> a) a
+userAndId <span class="op">=</span>
+  slash (s <span class="st">&quot;user&quot;</span>) (slash string (slash (s <span class="st">&quot;comment&quot;</span>) int))
+
+comment <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Comment</span> <span class="op">-&gt;</span> a) a
+comment <span class="op">=</span>
+  map <span class="tn">Comment</span> userAndId
+
+<span class="co">-- /user/bob/comment/42  ==&gt;  Just { user = &quot;bob&quot;, id = 42 }</span>
+<span class="co">-- /user/tom/comment/35  ==&gt;  Just { user = &quot;tom&quot;, id = 35 }</span>
+<span class="co">-- /user/sam/             ==&gt;  Nothing</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>subValue</code></dd><dd>may keep a value of type a twice</dd></dl></div></section><section class="entry value" id="oneOf"><div class="decl"><pre class="sig"><code><a class="name" href="#oneOf">oneOf</a> : <a class="tn" href="../core/Array.html#Array" title="Array.Array">Array</a> (<a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="tv">b</span></code></pre><a class="anchor" href="#oneOf" aria-label="Link to oneOf">#</a></div><div class="doc"><p>Try a bunch of different path parsers.</p><pre class="code geng"><code><span class="kw">type</span> <span class="tn">Route</span>
+  <span class="op">=</span> <span class="tn">Topic</span> <span class="tn">String</span>
+  <span class="op">|</span> <span class="tn">Blog</span> <span class="tn">Int</span>
+  <span class="op">|</span> <span class="tn">User</span> <span class="tn">String</span>
+  <span class="op">|</span> <span class="tn">Comment</span> <span class="tn">String</span> <span class="tn">Int</span>
+
+route <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Route</span> <span class="op">-&gt;</span> a) a
+route <span class="op">=</span>
+  oneOf
+    [ map <span class="tn">Topic</span>   (slash (s <span class="st">&quot;topic&quot;</span>) string)
+    , map <span class="tn">Blog</span>    (slash (s <span class="st">&quot;blog&quot;</span>) int)
+    , map <span class="tn">User</span>    (slash (s <span class="st">&quot;user&quot;</span>) string)
+    , map <span class="tn">Comment</span> (slash (s <span class="st">&quot;user&quot;</span>) (slash string (slash (s <span class="st">&quot;comment&quot;</span>) int)))
+    ]
+
+<span class="co">-- /topic/wolf           ==&gt;  Just (Topic &quot;wolf&quot;)</span>
+<span class="co">-- /topic/               ==&gt;  Nothing</span>
+
+<span class="co">-- /blog/42               ==&gt;  Just (Blog 42)</span>
+<span class="co">-- /blog/wolf             ==&gt;  Nothing</span>
+
+<span class="co">-- /user/sam/             ==&gt;  Just (User &quot;sam&quot;)</span>
+<span class="co">-- /user/bob/comment/42  ==&gt;  Just (Comment &quot;bob&quot; 42)</span>
+<span class="co">-- /user/tom/comment/35  ==&gt;  Just (Comment &quot;tom&quot; 35)</span>
+<span class="co">-- /user/                 ==&gt;  Nothing</span></code></pre><p>If there are multiple parsers that could succeed, the first one wins.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type a twice</dd><dd>may keep a value of type b twice</dd></dl></div></section><section class="entry value" id="top"><div class="decl"><pre class="sig"><code><a class="name" href="#top">top</a> : <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="tv">a</span></code></pre><a class="anchor" href="#top" aria-label="Link to top">#</a></div><div class="doc"><p>A parser that does not consume any path segments.</p><pre class="code geng"><code><span class="kw">type</span> <span class="tn">Route</span> <span class="op">=</span> <span class="tn">Overview</span> <span class="op">|</span> <span class="tn">Post</span> <span class="tn">Int</span>
+
+blog <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">BlogRoute</span> <span class="op">-&gt;</span> a) a
+blog <span class="op">=</span>
+  slash (s <span class="st">&quot;blog&quot;</span>)
+    (oneOf
+      [ map <span class="tn">Overview</span> top
+      , map <span class="tn">Post</span> (slash (s <span class="st">&quot;post&quot;</span>) int)
+      ])
+
+<span class="co">-- /blog/         ==&gt;  Just Overview</span>
+<span class="co">-- /blog/post/42  ==&gt;  Just (Post 42)</span></code></pre></div></section><section class="entry value" id="custom"><div class="decl"><pre class="sig"><code><a class="name" href="#custom">custom</a> : <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> (<a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <span class="tv">a</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span>) <span class="tv">b</span></code></pre><a class="anchor" href="#custom" aria-label="Link to custom">#</a></div><div class="doc"><p>Create a custom path segment parser. Here is how it is used to define the
+<a href="#int" class="code"><code>int</code></a> parser:</p><pre class="code geng"><code>int <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Int</span> <span class="op">-&gt;</span> a) a
+int <span class="op">=</span>
+  custom <span class="st">&quot;NUMBER&quot;</span> <span class="tn">String</span>.toInt</code></pre><p>You can use it to define something like “only CSS files” like this:</p><pre class="code geng"><code>css <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">String</span> <span class="op">-&gt;</span> a) a
+css <span class="op">=</span>
+  custom <span class="st">&quot;CSS_FILE&quot;</span> <span class="op">&lt;|</span> <span class="op">\</span>segment <span class="op">-&gt;</span>
+    <span class="kw">if</span> <span class="tn">String</span>.endsWith <span class="st">&quot;.css&quot;</span> segment <span class="kw">then</span>
+      <span class="tn">Just</span> segment
+    <span class="kw">else</span>
+      <span class="tn">Nothing</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>stringToSomething</code> after it returns</dd><dd>may call <code>stringToSomething</code> more than once</dd></dl></div></section><h2 id="query">Query <a class="anchor" href="#query" aria-label="Link to this section">#</a></h2><section class="entry value" id="questionMark"><div class="decl"><pre class="sig"><code><a class="name" href="#questionMark">questionMark</a> : <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">a</span> (<span class="tv">query</span> <span class="op">-&gt;</span> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="Url.Parser.Query.html#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">query</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> <span class="tv">a</span> <span class="tv">b</span></code></pre><a class="anchor" href="#questionMark" aria-label="Link to questionMark">#</a></div><div class="doc"><p>The <a href="Url.Parser.Query.html"><code>Url.Parser.Query</code></a> module defines its own
+<a href="Url.Parser.Query.html#Parser"><code>Parser</code></a> type. This function helps you use those
+with normal parsers. For example, maybe you want to add a search feature to
+your blog website:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Url</span>.<span class="tn">Parser</span>.<span class="tn">Query</span> <span class="kw">as</span> <span class="tn">Query</span>
+
+<span class="kw">type</span> <span class="tn">Route</span>
+  <span class="op">=</span> <span class="tn">Overview</span> (<span class="tn">Maybe</span> <span class="tn">String</span>)
+  <span class="op">|</span> <span class="tn">Post</span> <span class="tn">Int</span>
+
+blog <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Route</span> <span class="op">-&gt;</span> a) a
+blog <span class="op">=</span>
+  oneOf
+    [ map <span class="tn">Overview</span> (questionMark (s <span class="st">&quot;blog&quot;</span>) (<span class="tn">Query</span>.string <span class="st">&quot;q&quot;</span>))
+    , map <span class="tn">Post</span> (slash (s <span class="st">&quot;blog&quot;</span>) int)
+    ]
+
+<span class="co">-- /blog/           ==&gt;  Just (Overview Nothing)</span>
+<span class="co">-- /blog/?q=wolf    ==&gt;  Just (Overview (Just &quot;wolf&quot;))</span>
+<span class="co">-- /blog/wolf       ==&gt;  Nothing</span>
+<span class="co">-- /blog/42         ==&gt;  Just (Post 42)</span>
+<span class="co">-- /blog/42?q=wolf  ==&gt;  Just (Post 42)</span>
+<span class="co">-- /blog/42/wolf    ==&gt;  Nothing</span></code></pre></div></section><section class="entry value" id="query"><div class="decl"><pre class="sig"><code><a class="name" href="#query">query</a> : <a class="tn" href="Url.Parser.Query.html#Parser" title="Url.Parser.Query.Parser">Parser</a> <span class="tv">query</span> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> (<span class="tv">query</span> <span class="op">-&gt;</span> <span class="tv">a</span>) <span class="tv">a</span></code></pre><a class="anchor" href="#query" aria-label="Link to query">#</a></div><div class="doc"><p>The <a href="Url.Parser.Query.html"><code>Url.Parser.Query</code></a> module defines its own
+<a href="Url.Parser.Query.html#Parser"><code>Parser</code></a> type. This function is a helper to convert
+those into normal parsers.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Url</span>.<span class="tn">Parser</span>.<span class="tn">Query</span> <span class="kw">as</span> <span class="tn">Query</span>
+
+<span class="co">-- the following expressions are both the same!</span>
+<span class="co">--</span>
+<span class="co">-- questionMark (s &quot;blog&quot;) (Query.string &quot;search&quot;)</span>
+<span class="co">-- slash (s &quot;blog&quot;) (query (Query.string &quot;search&quot;))</span></code></pre><p>This may be handy if you need query parameters but are not parsing any path
+segments.</p></div></section><h2 id="fragment">Fragment <a class="anchor" href="#fragment" aria-label="Link to this section">#</a></h2><section class="entry value" id="fragment"><div class="decl"><pre class="sig"><code><a class="name" href="#fragment">fragment</a> : (<a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <a class="tn" href="../core/String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <span class="tv">fragment</span>) <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> (<span class="tv">fragment</span> <span class="op">-&gt;</span> <span class="tv">a</span>) <span class="tv">a</span></code></pre><a class="anchor" href="#fragment" aria-label="Link to fragment">#</a></div><div class="doc"><p>Create a parser for the URL fragment, the stuff after the <code>#</code>. This can
+be handy for handling links to DOM elements within a page. Pages like this one!</p><pre class="code geng"><code><span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Docs</span> <span class="op">=</span>
+  (<span class="tn">String</span>, <span class="tn">Maybe</span> <span class="tn">String</span>)
+
+docs <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Docs</span> <span class="op">-&gt;</span> a) a
+docs <span class="op">=</span>
+  map <span class="tn">Tuple</span>.pair (slash string (fragment identity))
+
+<span class="co">-- /List/map   ==&gt;  Nothing</span>
+<span class="co">-- /List/#map  ==&gt;  Just (&quot;List&quot;, Just &quot;map&quot;)</span>
+<span class="co">-- /List#map   ==&gt;  Just (&quot;List&quot;, Just &quot;map&quot;)</span>
+<span class="co">-- /List#      ==&gt;  Just (&quot;List&quot;, Just &quot;&quot;)</span>
+<span class="co">-- /List       ==&gt;  Just (&quot;List&quot;, Nothing)</span>
+<span class="co">-- /           ==&gt;  Nothing</span></code></pre><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>toFrag</code> after it returns</dd><dd>may call <code>toFrag</code> more than once</dd></dl></div></section><h2 id="run-parsers">Run Parsers <a class="anchor" href="#run-parsers" aria-label="Link to this section">#</a></h2><section class="entry value" id="parse"><div class="decl"><pre class="sig"><code><a class="name" href="#parse">parse</a> : <a class="tn" href="#Parser" title="Url.Parser.Parser">Parser</a> (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">a</span>) <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="Url.html#Url" title="Url.Url">Url</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <span class="tv">a</span></code></pre><a class="anchor" href="#parse" aria-label="Link to parse">#</a></div><div class="doc"><p>Actually run a parser! You provide some <a href="Url.html#Url"><code>Url</code></a> that
+represent a valid URL. From there <a href="#parse" class="code"><code>parse</code></a> runs your parser on the path, query
+parameters, and fragment.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Url</span>
+<span class="kw">import</span> <span class="tn">Url</span>.<span class="tn">Parser</span> <span class="kw">exposing</span> (<span class="tn">Parser</span>, parse, int, map, oneOf, s, slash, top)
+
+<span class="kw">type</span> <span class="tn">Route</span> <span class="op">=</span> <span class="tn">Home</span> <span class="op">|</span> <span class="tn">Blog</span> <span class="tn">Int</span> <span class="op">|</span> <span class="tn">NotFound</span>
+
+route <span class="op">:</span> <span class="tn">Parser</span> (<span class="tn">Route</span> <span class="op">-&gt;</span> a) a
+route <span class="op">=</span>
+  oneOf
+    [ map <span class="tn">Home</span> top
+    , map <span class="tn">Blog</span> (slash (s <span class="st">&quot;blog&quot;</span>) int)
+    ]
+
+toRoute <span class="op">:</span> <span class="tn">String</span> <span class="op">-&gt;</span> <span class="tn">Route</span>
+toRoute string <span class="op">=</span>
+  <span class="kw">when</span> <span class="tn">Url</span>.fromString string <span class="kw">is</span>
+    <span class="tn">Nothing</span> <span class="op">-&gt;</span>
+      <span class="tn">NotFound</span>
+
+    <span class="tn">Just</span> url <span class="op">-&gt;</span>
+      <span class="tn">Maybe</span>.withDefault <span class="tn">NotFound</span> (parse route url)
+
+<span class="co">-- toRoute &quot;/blog/42&quot;                            ==  NotFound</span>
+<span class="co">-- toRoute &quot;https://example.com/&quot;                ==  Home</span>
+<span class="co">-- toRoute &quot;https://example.com/blog&quot;            ==  NotFound</span>
+<span class="co">-- toRoute &quot;https://example.com/blog/42&quot;         ==  Blog 42</span>
+<span class="co">-- toRoute &quot;https://example.com/blog/42/&quot;        ==  Blog 42</span>
+<span class="co">-- toRoute &quot;https://example.com/blog/42#wolf&quot;    ==  Blog 42</span>
+<span class="co">-- toRoute &quot;https://example.com/blog/42?q=wolf&quot;  ==  Blog 42</span>
+<span class="co">-- toRoute &quot;https://example.com/settings&quot;        ==  NotFound</span></code></pre><p>Functions like <code>toRoute</code> are useful in a server, to turn each request's
+address (the <code>url</code> of a <a href="../node/HttpServer.html#Request"><code>HttpServer.Request</code></a>) into the
+route it asks for, and in the browser, to turn the page's address and each
+<a href="../browser/Browser.Navigation.html#Change"><code>Browser.Navigation.Change</code></a> into the page to
+show.</p></div></section></main></div><footer>Geng 0.6.6 standard library · <a href="Url.Parser.md">this page as markdown</a> · <a href="../llms.txt">llms.txt</a> · made by geng 0.6.6</footer></body></html>

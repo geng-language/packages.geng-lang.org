@@ -1,0 +1,396 @@
+## Beam.Server  (beam 0.1.0)
+
+Builds for every target.
+
+A `gen_server` whose callbacks are Geng.
+
+A Geng module is the callback module, as an Erlang module is for
+`gen_server`. It exposes these values, and an Erlang program starts the
+server with `geng_server:start_link(Module, Argument)`, or
+`geng_server:start_link(Name, Module, Argument)` to register it, where
+`Module` is the Geng module's Erlang name (`'app@Counter'` for an
+application's `Counter`):
+
+| exposed value | type | required |
+|---|---|---|
+| `init` | `argument -> Init state` | yes |
+| `handleCall` | `request -> Call state reply` | yes |
+| `handleCast` | `request -> Cast state` | no |
+| `handleInfo` | `message -> Cast state` | no |
+| `release` | `Release state` | no |
+
+Each is called with **only what Erlang hands in**, the argument, the
+request or the message, and that is checked against its declared type as
+every root's argument is. The server's state is never handed back
+through a root. The wrapper keeps it and gives it to the function the
+callback answered, so a state of any size costs nothing to check.
+
+Every callback is a `Task Never`, as `main` is: the server has handled its
+own errors before they reach OTP. A crash, or a term the declared type
+cannot hold, stops the server with that as its reason, and its supervisor
+decides what happens next.
+
+The server traps exits so that its parent's exit, a supervisor's
+`shutdown`, cancels a callback that is running: its release handlers run and
+the server exits with the parent's reason. Any other process linked to it
+behaves as if it did not trap: an abnormal exit stops the server with that
+reason, and a normal one is ignored.
+
+A message that is neither a call nor a cast goes to `handleInfo`, and a
+server without one drops it. A server with one crashes on a message its
+type cannot hold, as an argument would: give `handleInfo` a type that holds
+every message the server can be sent.
+
+**A server stops when a callback says so**. Each callback has
+a form whose task answers [`Next`](#Next): `Continue` with the state, or
+`Stop`. From `initOrStop`, `Stop` is `gen_server`'s `ignore`: the server does
+not start, and its supervisor keeps the child without a process. Whoever
+asked a dynamic supervisor for the child is answered `{ok, undefined}`, which
+is not an error and is worth matching where an Erlang caller expects a pid.
+From `callOrStop`, the reply goes out first and the server then stops with
+reason `normal`, and from `castOrStop` it stops with `normal` too, so a
+`transient` child is not restarted and nothing is logged. There is no
+abnormal stop: a server that should end abnormally has crashed, and a crash
+is already how a `Task Never` says so.
+
+A module that exposes `init` answering `Init` is rooted by every `beam` build
+that reaches it, named or not, so OTP finds its callbacks.
+
+**Who starts it decides how it is upgraded.** A server a
+[`Beam.Supervisor`](Beam-Supervisor) tree starts, from a [`Spec`](#Spec),
+belongs to the Geng application, and an upgrade finds its callbacks again in
+the new build and keeps, migrates or restarts its state, as below. A
+module-based server an Erlang supervisor starts belongs to that supervisor's
+application: it follows its module's new code, and goes on with the old
+version's state unchecked. Prefer a tree for a server the application owns.
+
+**Upgrade a Geng application with `geng release`**. Its upgrade loads every
+module whose code changed while every server, state machine and supervisor is
+suspended, finds
+each one's callbacks again in the new build's tree, and keeps each server's
+state when the new build's type can hold it: see [`spec`](#spec) and
+[`withMigration`](#withMigration). A worker whose code changed, and a dynamic
+supervisor's child that holds changed code, are started again. Each server's
+outcome is logged, a `notice` in the domain `[geng]`. An OTP upgrade that is
+not `geng release`'s does not work, since a server holds functions of the
+build that started it: an `update` of a Geng server is refused with that
+reason, and the node comes back on the old release, and a `load_module`
+alone, which asks nothing of the server, stops the application at the first
+restart after the old code is purged.
+
+**One callback at a time.** A call is answered when its callback's task
+completes, and the server runs no other callback meanwhile, so a slow call
+holds every caller behind it, a cheap one included: five callers of a call
+that waits 100 ms are answered 100 ms apart. There is no deferred reply
+(`gen_server:reply/2`) on purpose for now: replying later only helps
+when the work runs somewhere else, and a callback cannot start a process.
+Work that can be batched runs at once inside one callback with
+`Task.parallel`; work that cannot belongs outside the server, in the caller or
+in a process a supervisor started, with the server keeping only the state.
+
+**When a server stops**, what its state held goes as follows. A `Source`
+ends with the server, open or not, and a `Time.every` timer delivering into
+one stops. A monitor, a timer from `Beam.Process.sendAfter` and a
+registered name are the process's and end with it. A callback's
+`Task.bracket` releases run if its supervisor stops the server in the middle
+of one. **A process an `erlang` row started for the server is not ended by
+the server's stop**: the row links it, in Erlang, so that it ends when the
+server crashes or is shut down. A link does not end it when the server stops
+normally, by `Stop`, since a normal exit does not take a linked process that
+does not trap exits; a row whose process must end then too has it monitor the
+server instead. When the application stops, every process it made ends,
+linked or not, since they share its group leader.
+
+**Work on the way out is a release**: [`withRelease`](#withRelease)
+for a server a tree starts, or an exposed `release` for a module-based one,
+is handed the state when the server stops, by `Stop`, a crash, a linked
+process's abnormal exit or its supervisor's shutdown, the application's stop
+and an upgrade's restart among them, and runs to its end before the process
+exits. It is where a server hands on what its state holds and has not
+delivered. It is not told why the server stopped: a `Stop` is the
+server's own decision, and the callback that makes it can do what it needs
+first. It is **not a promise**: it runs within the child's shutdown time, and
+a kill, a `halt` or a node's death runs nothing, so a write that must not be
+lost is made durable in the callback that accepts it.
+
+## Callbacks
+
+```geng
+type Init state
+```
+
+What `init` answers: the task that makes the first state, or declines
+to start.
+
+```geng
+init : Task Never state -> Init state
+```
+
+The server's first state.
+
+    init : Config -> Server.Init State
+    init config =
+        Server.init (Task.succeed { count = config.start })
+
+```geng
+initOrStop : Task Never (Next state) -> Init state
+```
+
+The server's first state, or `Stop` for the server not to start, which is
+`gen_server`'s `ignore`: a supervisor keeps the child with no process, and
+does not restart it.
+
+    init : Int -> Server.Init State
+    init id =
+        Server.initOrStop
+            (Store.getJob id
+                |> Task.map
+                    (\found ->
+                        when found is
+                            Just job ->
+                                Server.Continue { job = job }
+
+                            Nothing ->
+                                Server.Stop
+                    )
+            )
+
+```geng
+type Call state reply
+```
+
+What `handleCall` answers: how the server replies to a request, given its
+state.
+
+```geng
+call : (state -> Task Never { reply : reply, state : state }) -> Call state reply
+```
+
+Reply to a `gen_server:call`, and give the state the next callback sees.
+
+    handleCall : Request -> Server.Call State Int
+    handleCall request =
+        Server.call
+            (\state ->
+                when request is
+                    Add n ->
+                        Task.succeed { reply = state.count + n, state = { state | count = state.count + n } }
+
+                    Get ->
+                        Task.succeed { reply = state.count, state = state }
+            )
+
+- ownership: keeps `respond` after it returns
+- ownership: may call `respond` more than once
+
+```geng
+callOrStop : (state -> Task Never { next : Next state, reply : reply }) -> Call state reply
+```
+
+Reply to a `gen_server:call`, and then either go on with the state or stop
+with reason `normal`. The reply has gone out before the server stops, as
+`gen_server`'s `{stop, normal, Reply, State}` sends it.
+
+    handleCall : Request -> Server.Call State {}
+    handleCall request =
+        Server.callOrStop
+            (\state ->
+                when request is
+                    Finish ->
+                        Task.succeed { next = Server.Stop, reply = {} }
+
+                    Touch ->
+                        Task.succeed { next = Server.Continue state, reply = {} }
+            )
+
+- ownership: keeps `respond` after it returns
+
+```geng
+type Cast state
+```
+
+What `handleCast` and `handleInfo` answer: the next state.
+
+```geng
+cast : (state -> Task Never state) -> Cast state
+```
+
+Handle a `gen_server:cast`, or a plain message, with no reply.
+
+- ownership: keeps `next` after it returns
+- ownership: may call `next` more than once
+
+```geng
+castOrStop : (state -> Task Never (Next state)) -> Cast state
+```
+
+Handle a `gen_server:cast`, or a plain message, and then either go on with
+the state or stop with reason `normal`.
+
+- ownership: keeps `next` after it returns
+
+## Stopping
+
+```geng
+type Next state
+    = Continue state
+    | Stop
+```
+
+What a callback's task answers when it may stop the server: the state the
+next callback sees, or that there is none.
+
+- implicit instances: Eq state => Eq (Next state), Ord state => Ord (Next state), Inspect state => Inspect (Next state)
+
+```geng
+type Release state
+```
+
+What a module-based server exposes as `release`: the work to run with its
+state when it stops, as [`withRelease`](#withRelease) is for a server a tree
+starts.
+
+    release : Server.Release State
+    release =
+        Server.release (\state -> Sink.write state.pending)
+
+```geng
+release : (state -> Task Never {}) -> Release state
+```
+
+A module-based server's release.
+
+- ownership: keeps `finish` after it returns
+
+## A server a Geng supervisor starts
+
+```geng
+type Spec state
+```
+
+A server as a value: its callbacks, for a [`Beam.Supervisor`](Beam-Supervisor)
+tree to start, with no module named.
+
+A module-based server is started by Erlang, which names the module; a spec is
+started by a Geng supervisor, which has the callbacks themselves, so the
+compiler checks that the argument, the requests and the replies are the types
+the callbacks take.
+
+```geng
+spec : (Outbound reply, Inbound request, Migrate state) => { init : Init state, handleCall : request -> Call state reply } -> Spec state
+```
+
+A server's first state and how it answers a call.
+
+    store : Server.Spec Store.State
+    store =
+        Server.spec { init = Store.init config, handleCall = Store.handleCall }
+
+**What Erlang sends it is checked, as a root's argument is**: a call's
+request against `request`, through the `Inbound` constraint, so a term that
+is not one is a boundary crash naming the server, and the reply leaves through
+`Outbound`, so a `Dict` in it goes out as an Erlang map.
+
+**Its state is kept across an upgrade when it can be**: the
+state the old build left is read as this build's `state` through `Migrate`,
+and kept if it is one. A state the new type cannot hold, or one with a
+function or a `Task` in it, is not: [`withMigration`](#withMigration) says
+how to make the new state from the old one, and a server without one is
+started again on the new build.
+
+```geng
+withCast : Inbound request => (request -> Cast state) -> Spec state -> Spec state
+```
+
+Handle a `gen_server:cast`, the request checked against its type. A server
+without one drops a cast.
+
+- ownership: keeps `handle` after it returns
+- ownership: may call `handle` more than once
+
+```geng
+withInfo : Inbound message => (message -> Cast state) -> Spec state -> Spec state
+```
+
+Handle a message that is neither a call nor a cast, checked against its
+type. A server without one drops such a message.
+
+- ownership: keeps `handle` after it returns
+- ownership: may call `handle` more than once
+
+```geng
+withMinHeapSize : Int -> Spec state -> Spec state
+```
+
+Start the server's process with a heap of at least this many words, as
+`spawn_opt`'s `min_heap_size` does for an Erlang process; nought or less is
+the BEAM's default. A server that answers many small calls collects less
+often with a larger one, at the memory it takes whether it is busy or not.
+Nothing else starts a Geng process with more than the default.
+
+```geng
+withRelease : (state -> Task Never {}) -> Spec state -> Spec state
+```
+
+Run this with the server's state when it stops, before its process exits:
+a server that batches what it is sent hands the batch on here.
+
+    buffer : Server.Spec State
+    buffer =
+        Server.spec { init = init, handleCall = handleCall }
+            |> Server.withCast handleCast
+            |> Server.withRelease (\state -> Sink.write state.pending)
+
+It runs at every stop but a kill: a callback's `Stop`, a crash, a linked
+process's abnormal exit, and a shutdown by its supervisor, which the
+application's stop, `Supervisor.terminateChild` and an upgrade's restart all
+are. The state is the one the stopping callback was handed, or the last one
+when the server stops between callbacks. A shutdown in the middle of a
+callback cancels it, runs its own releases, and then this one, as a nested
+`Task.bracket`'s run. It does not run when `initOrStop` answers `Stop`, since
+there is no state.
+
+It runs **within the child's shutdown time**, 5 s unless
+[`Supervisor.withShutdown`](Beam-Supervisor#withShutdown) says otherwise, and
+past it the process is killed and the release with it. A kill, a `halt` and a
+node's death run nothing, so this is for what is worth trying to finish, not
+for a write that must not be lost.
+
+- ownership: keeps `finish` after it returns
+
+## Across an upgrade
+
+```geng
+withMigration : Migrate old => (old -> Task Never state) -> Spec state -> Spec state
+```
+
+How to make this build's state from the state an earlier build left, when
+an upgrade finds that the old state is not one of this build's.
+
+    type alias OldState =
+        { count : Int, names : Dict String Int }
+
+    store : Server.Spec State
+    store =
+        Server.spec { init = init, handleCall = handleCall }
+            |> Server.withMigration (\old -> Task.succeed { count = old.count, total = 0, names = old.names })
+
+`old` is the type the earlier build's state had, declared again here, and the
+old state is read as it through `Migrate`: a record keeps the fields `old`
+names, and a `Dict` or a `Set` is built again under this build's order. The
+task runs in the server's own process while the upgrade holds every other
+one, so it may rewrite the tables the server owns, whose rows the earlier
+build wrote in its own shape. An old state `old` cannot hold, or one with a
+function in it, and a task that crashes, start the server again on this
+build, as a server without a migration is.
+
+The migration runs only when this build's type cannot hold the old state: an
+old state it can hold is kept as it is, and the migration is not run.
+So a change of what a value means is a change of its type. A count of seconds
+that becomes one of milliseconds is a new type, `Millis Int` where `Int` was,
+which the old state cannot pass, and not an `Int` read differently, which it
+passes untouched. The same rule is what lets a migration stay in the source
+after its upgrade: a later build whose state is already this one keeps it.
+
+- ownership: keeps `make` after it returns
+- ownership: may call `make` more than once

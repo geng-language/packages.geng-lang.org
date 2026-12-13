@@ -1,0 +1,275 @@
+## Beam.Process  (beam 0.1.0)
+
+Builds for beam only.
+
+Erlang processes, from Geng.
+
+A [`Pid`](#Pid) names an Erlang process. Geng code gets one from
+[`self`](#self), from a [`Down`](#Down), or from Erlang, and can
+[`send`](#send) it a message and [`monitor`](#monitor) it. It cannot make one,
+or start a process: a Geng task is given a life of its own only as an OTP
+child (`Beam.Worker`, `Beam.Server`), which keeps its errors handled.
+
+**A message leaves as its Geng value, in the shape every `beam` package is
+promised.** The `Outbound` constraint is what converts it there, since the
+row takes a `Handle` and has no declared type to convert from: a `Dict` or a
+`Set` in a message is an Erlang map, as it is at every
+other crossing. A record is a map keyed by its fields' names as atoms, and
+a custom type is a tuple headed by its constructor's name with the first
+letter lowered, or that bare atom when the constructor has no fields:
+`Tick` is `tick`, `Add 5` is `{add, 5}`, `Ok {}` is `{ok, #{}}`, and a `Pid`
+is `{pid, P}`. A constructor declared around a record is one flat tuple, the
+fields in alphabetical order: `Put { key = "k", value = 1 }` is
+`{put, <<"k">>, 1}`. An Erlang program that hands Geng a `Pid` hands it in that
+shape too.
+
+**A [`Source`](Source) in a message stays open while it is used.** Sent to a
+process on this node, it is kept for as long as that process holds it and
+freed once nothing does, as any source is. Sent to a process on another node,
+where nothing on this one can see it held, it is kept until the process that
+runs the task that made it ends. Erlang code on this node that is sent a
+source and forwards it to another node is not seen, and the source may be
+closed while it is used there: Erlang code is meant to get a source through an
+`erlang` row, as a handle that keeps it open.
+
+**A Geng process is not an address.** The process [`self`](#self) answers
+is the Erlang process that runs the whole tree, and what arrives there goes
+to Geng code only when that process is a `Beam.Server`, whose `handleInfo` is
+handed each message checked against its declared type. A tree in a process
+of the runtime's own, a program's `main`, a `Beam.Worker` or a
+`Task.parallel` child, drops every message that is not the runtime's, so
+that nothing can pile up in a mailbox nothing reads. So a
+server is how Geng receives from Erlang. A monitor delivers into a
+[`Source`](Source), or, for a server, as a message to `handleInfo`
+([`monitorMessage`](#monitorMessage)).
+
+**There is no link**. To learn that a process has ended, monitor it:
+[`monitorMessage`](#monitorMessage) in a server, [`monitor`](#monitor) and a
+`Source` elsewhere. To have a process end with the Geng code that uses it, the
+`erlang` row that starts it links it, in Erlang, where the process is visible.
+A link from Geng would belong to whichever Erlang process runs the task, which
+in a `Task.parallel` child is the child's, gone when the child ends; and
+outside a server a linked process's crash ends the whole tree.
+
+This is sending to a foreign process, which the BEAM has and JavaScript does
+not. It is not a Geng-to-Geng channel, which Geng does not have yet: a Geng
+server a message reaches checks it as it would any Erlang term.
+
+## Processes
+
+```geng
+type Pid
+```
+
+An Erlang process: in Erlang, `{pid, P}`.
+
+Two are equal when they name the same process.
+
+- instance: Eq Pid (Equal when the two name the same Erlang process.)
+
+```geng
+self : Task x Pid
+```
+
+The Erlang process running this task's tree.
+
+In a `Beam.Server` callback that is the server, so a message sent to it
+reaches `handleInfo`. Anywhere else it is a process whose mailbox the runtime
+drops foreign messages from (see the module's documentation), and a
+`Task.parallel` child answers its own process rather than its parent's.
+
+```geng
+send : Outbound msg => Pid -> msg -> Task x {}
+```
+
+Send a message to a process, as Erlang's `!` does: it does not wait, it
+does not fail, and a message to a process that has ended is dropped.
+
+    Process.send server (Forward { text = "hi" })
+
+reaches the server as `{forward, #{text => <<"hi">>}}`.
+
+- ownership: takes `message`
+
+## Names
+
+```geng
+register : String -> Task RegisterError {}
+```
+
+Give the Erlang process running this task's tree a name, as Erlang's
+`register` does, so that [`whereis`](#whereis) finds it. Its main use is in a
+`Beam.Server`'s `init`, which is the server's own process; a server started
+with a name by `geng_server:start_link/3` already has one.
+
+A name is an atom, and an atom is never freed, so a program that registers
+names it makes up as it goes will fill the atom table: register the fixed
+names of the processes a program is made of.
+
+```geng
+type RegisterError
+    = NameTaken
+    | AlreadyNamed String
+    | NotAName
+```
+
+Why [`register`](#register) did not name the process: the name belongs to
+another process already, this process has a name already (the one given), or
+the string cannot be an atom (`undefined`, or longer than 255 characters).
+
+- implicit instances: Eq RegisterError, Ord RegisterError, Inspect RegisterError
+
+```geng
+whereis : String -> Task x (Maybe Pid)
+```
+
+The process registered under a name, if there is one, as Erlang's
+`whereis` answers. Looking up a name that has never been an atom answers
+`Nothing` without making it one.
+
+## Timers
+
+```geng
+sendAfter : Outbound msg => Int -> Pid -> msg -> Task x Timer
+```
+
+Send a message to a process after a number of milliseconds, as Erlang's
+`erlang:send_after` does, without waiting for it. A negative delay is 0.
+
+The timer is Erlang's and does not belong to the task that set it: it fires
+however many tasks later, and ends only if the process it sends to ends first.
+A pid on another node, which Erlang's timer does not take, gets a timer that
+is a process on this node, waiting and then sending, which also ends if that
+node goes away.
+In a `Beam.Server`, sending to [`self`](#self) is how a callback asks for a
+message to `handleInfo` later.
+
+    Process.self
+        |> Task.andThen (\me -> Process.sendAfter 1000 me Heartbeat)
+
+- ownership: takes `message`
+
+```geng
+type Timer
+```
+
+A message on its way, until it is delivered or [`cancelTimer`](#cancelTimer)
+stops it.
+
+```geng
+cancelTimer : Timer -> Task x {}
+```
+
+Stop a timer. A timer that has fired already, or been stopped, is not an
+error, and a message it delivered before is not taken back.
+
+## Monitors
+
+```geng
+type Monitor
+```
+
+A watch on a process, until it ends or [`demonitor`](#demonitor) stops it.
+
+```geng
+monitor : Pid -> Source Down -> Task x Monitor
+```
+
+Watch a process, and emit one [`Down`](#Down) into the source when it ends.
+
+A process that has already ended, or never existed, is `Down` at once with
+[`NoProcess`](#Reason). Many monitors may emit into one source, and each
+`Down` names its process.
+
+The watch belongs to the Erlang process running this tree, not to the Geng
+process that asked for it. It lasts until the watched process ends or it is
+stopped, however many tasks later, and it ends with the process running the
+tree: a monitor a `Beam.Server` callback starts watches for as long as that
+server runs.
+
+    Task.bracket Source.new Source.close <| \downs ->
+        Process.monitor worker downs
+            |> Task.andThen (\_ -> Source.next downs)
+
+```geng
+monitorMessage : Outbound msg => Pid -> (Down -> msg) -> Task x Monitor
+```
+
+Watch a process, and when it ends, send the message `toMessage` makes of
+its [`Down`](#Down) to the Erlang process running this task's tree. In a
+`Beam.Server` that is the server, so this is how a server learns that a
+process it depends on has ended: the message reaches `handleInfo` between
+callbacks, checked against its declared type as every message is, and needs
+nothing to block on.
+
+    type Info
+        = WorkerDown Process.Down
+        | Result Int
+
+    handleCall : Request -> Server.Call State {}
+    handleCall request =
+        Server.call
+            (\state ->
+                when request is
+                    Watch worker ->
+                        Process.monitorMessage worker WorkerDown
+                            |> Task.map (\_ -> { reply = {}, state = state })
+            )
+
+The watch is Erlang's own monitor, held by that process, so it keeps
+Erlang's order: **a process's `Down` arrives after every message it sent to
+the process watching it.** A worker that sends its result and then ends is
+seen to send it first. A process that has already ended, or never existed,
+is `Down` at once with [`NoProcess`](#Reason).
+
+The message goes where [`self`](#self) points. Outside a server that is a
+process whose mailbox the runtime drops foreign messages from, so the
+message is lost there: watch with [`monitor`](#monitor) and a `Source`
+instead. A `Task.parallel` child is a process of its own, and a watch it
+starts sends to it and not to the server.
+
+[`demonitor`](#demonitor) stops the watch, and once it completes the message
+will not arrive, even if the process has already ended. Only the process that
+started a watch can stop it: stopping one from a `Task.parallel` child of
+that process is a crash.
+
+- ownership: keeps `toMessage` after it returns
+- ownership: may call `toMessage` more than once
+
+```geng
+demonitor : Monitor -> Task x {}
+```
+
+Stop a watch. Once this completes nothing more is emitted for it, but a
+`Down` emitted before may already be in the source, as Erlang's `demonitor`
+without `flush` leaves one in the mailbox. A watch made by
+[`monitorMessage`](#monitorMessage) is stopped as `demonitor` with `flush`
+stops one: its message will not arrive afterwards, even if it was already
+sent. Stopping a watch that has ended is not an error.
+
+```geng
+type alias Down =
+    { pid : Pid, reason : Reason }
+```
+
+A watched process has ended, and why.
+
+```geng
+type Reason
+    = Normal
+    | Shutdown
+    | Killed
+    | NoProcess
+    | NoConnection
+    | Other String
+```
+
+Why a process ended: the reasons Erlang programs match on by name, and any
+other written out as Erlang prints it (`~0tp`), since an exit reason can be any
+term and Geng holds none it has not declared.
+
+`NoProcess` is Erlang's `noproc`, a process that had ended before it was
+watched, and `NoConnection` is `noconnection`, a process on a node this one
+lost touch with.
+
+- implicit instances: Eq Reason, Ord Reason, Inspect Reason

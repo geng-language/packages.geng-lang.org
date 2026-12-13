@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>test-runner-node 7.0.0</title>
+<meta name="description" content="For running geng-language/test suites on Node">
+<meta name="generator" content="geng 0.6.6">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="stylesheet" href="../docs.css">
+
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html">Geng 0.6.6 standard library</a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><span aria-current="page">test-runner-node 7.0.0</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">test-runner-node</a> <span class="version">7.0.0</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><ul><li><a href="Test.Runner.Node.html">Test.Runner.Node</a></li></ul></nav><main id="main"><h1>test-runner-node <span class="version">7.0.0</span></h1><p class="summary">For running geng-language/test suites on Node</p><h2>Modules</h2><table class="modules"><tr><td><a href="Test.Runner.Node.html">Test.Runner.Node</a></td><td>Run test suites on Node and write the results to the terminal. <span class="chip">js</span><span class="chip">wasm</span></td></tr></table><section class="readme"><p>Run suites of tests written with the <code>test</code> package on Node, and write the
+results to the terminal. <code>geng test</code> uses it for a project whose runtime is
+<code>node</code>; a program can use it itself, as below.</p><h3 id="quick-start">Quick start <a class="anchor" href="#quick-start" aria-label="Link to this section">#</a></h3><pre class="code geng"><code><span class="kw">module</span> <span class="tn">Main</span> <span class="kw">exposing</span> (main)
+
+<span class="kw">import</span> <span class="tn">Expect</span>
+<span class="kw">import</span> <span class="tn">Node</span>
+<span class="kw">import</span> <span class="tn">Task</span> <span class="kw">exposing</span> (<span class="tn">Task</span>)
+<span class="kw">import</span> <span class="tn">Test</span>
+<span class="kw">import</span> <span class="tn">Test</span>.<span class="tn">Runner</span>.<span class="tn">Node</span>
+
+
+main <span class="op">:</span> <span class="tn">Task</span> <span class="tn">Never</span> {}
+main <span class="op">=</span>
+    <span class="tn">Node</span>.getEnvironment
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen
+            (<span class="op">\</span>env <span class="op">-&gt;</span>
+                <span class="tn">Test</span>.<span class="tn">Runner</span>.<span class="tn">Node</span>.run env
+                    [ <span class="tn">Test</span>.suite
+                        { name <span class="op">=</span> <span class="st">&quot;All tests&quot;</span>
+                        , setUpSuite <span class="op">=</span> <span class="tn">Test</span>.noSuiteFixture
+                        , tearDownSuite <span class="op">=</span> <span class="tn">Test</span>.noTearDown
+                        , setUp <span class="op">=</span> <span class="tn">Test</span>.noFixture
+                        , tearDown <span class="op">=</span> <span class="tn">Test</span>.noTearDown
+                        , tests <span class="op">=</span>
+                            [ <span class="tn">Test</span>.pure <span class="st">&quot;Failing test&quot;</span> <span class="op">&lt;|</span> <span class="op">\</span>_ <span class="op">-&gt;</span>
+                                <span class="tn">Expect</span>.equal <span class="tn">True</span> <span class="tn">False</span>
+                            ]
+                        }
+                    ]
+            )</code></pre><pre class="code"><code>geng make Main --output=app
+node app --help</code></pre><p>The program takes the runner's options and patterns: <code>--verbose</code>, <code>--list</code>,
+<code>--json</code>, <code>--junit-xml PATH</code>, <code>--seed N</code> and <code>--fuzz N</code>, then globs over the
+tests' qualified names. It exits 1 if a test failed or erred, and 2 if its
+arguments were wrong.</p><p><a href="Test.Runner.Node.html#runWith" class="code"><code>Test.Runner.Node.runWith</code></a> is for suites that need a permission, such as the
+file system's, or a set-up and tear-down around the whole run.</p></section></main></div><footer>Geng 0.6.6 standard library · <a href="../llms.txt">llms.txt</a> · made by geng 0.6.6</footer></body></html>

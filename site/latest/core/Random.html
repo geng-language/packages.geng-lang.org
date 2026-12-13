@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random · core 7.4.2</title>
+<meta name="description" content="This API helps you generate pseudo-random values.">
+<meta name="generator" content="geng 0.6.6">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" type="text/markdown" href="Random.md">
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html">Geng 0.6.6 standard library</a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><a href="index.html">core 7.4.2</a><span class="sep">/</span><span aria-current="page">Random</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">core</a> <span class="version">7.4.2</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><h3>Bytes</h3><ul><li><a href="Bytes.html">Bytes</a></li><li><a href="Bytes.Builder.html">Bytes.Builder</a></li><li><a href="Bytes.Encode.html">Bytes.Encode</a></li><li><a href="Bytes.Decode.html">Bytes.Decode</a></li><li><a href="Bytes.Owned.html">Bytes.Owned</a></li></ul><h3>Collections</h3><ul><li><a href="Array.html">Array</a></li><li><a href="Array.Builder.html">Array.Builder</a></li><li><a href="Dict.html">Dict</a></li><li><a href="Set.html">Set</a></li></ul><h3>Debug</h3><ul><li><a href="Debug.html">Debug</a></li><li><a href="Inspect.html">Inspect</a></li></ul><h3>Effects</h3><ul><li><a href="Console.html">Console</a></li><li><a href="Process.html">Process</a></li><li><a href="Source.html">Source</a></li><li><a href="Task.html">Task</a></li><li><a href="Task.Context.html">Task.Context</a></li><li><a href="Extern.html">Extern</a></li><li><a href="Inbound.html">Inbound</a></li><li><a href="Outbound.html">Outbound</a></li><li><a href="Migrate.html">Migrate</a></li></ul><h3>Error Handling</h3><ul><li><a href="Maybe.html">Maybe</a></li><li><a href="Result.html">Result</a></li></ul><h3>Json</h3><ul><li><a href="Json.Decode.html">Json.Decode</a></li><li><a href="Json.Encode.html">Json.Encode</a></li></ul><h3>Primitives</h3><ul><li><a href="Basics.html">Basics</a></li><li><a href="String.html">String</a></li><li><a href="Char.html">Char</a></li><li><a href="Bitwise.html">Bitwise</a></li><li><a href="Math.html">Math</a></li><li><a href="Int64.html">Int64</a></li><li><a href="UInt32.html">UInt32</a></li><li><a href="UInt64.html">UInt64</a></li><li><a href="BigInt.html">BigInt</a></li><li><a href="BigDecimal.html">BigDecimal</a></li><li><a href="Float32.html">Float32</a></li><li><a href="Int8.html">Int8</a></li><li><a href="UInt8.html">UInt8</a></li><li><a href="Int16.html">Int16</a></li><li><a href="UInt16.html">UInt16</a></li></ul><h3>Random</h3><ul><li class="current"><a href="Random.html" aria-current="page">Random</a><ul class="toc"><li class="section"><a href="#costs">Costs</a><ul><li><a href="#Generator">Generator</a></li><li><a href="#generate">generate</a></li><li><a href="#seedFromEntropy">seedFromEntropy</a></li></ul></li><li class="section"><a href="#primitives">Primitives</a><ul><li><a href="#int">int</a></li><li><a href="#float">float</a></li><li><a href="#uniform">uniform</a></li><li><a href="#weighted">weighted</a></li><li><a href="#constant">constant</a></li></ul></li><li class="section"><a href="#data-structures">Data Structures</a><ul><li><a href="#pair">pair</a></li><li><a href="#array">array</a></li></ul></li><li class="section"><a href="#mapping">Mapping</a><ul><li><a href="#map">map</a></li><li><a href="#map2">map2</a></li><li><a href="#map3">map3</a></li><li><a href="#andMap">andMap</a></li></ul></li><li class="section"><a href="#fancy-stuff">Fancy Stuff</a><ul><li><a href="#andThen">andThen</a></li><li><a href="#lazy">lazy</a></li></ul></li><li class="section"><a href="#constants">Constants</a><ul><li><a href="#maxInt">maxInt</a></li><li><a href="#minInt">minInt</a></li></ul></li><li class="section"><a href="#generate-values-manually">Generate Values Manually</a><ul><li><a href="#Seed">Seed</a></li><li><a href="#step">step</a></li><li><a href="#initialSeed">initialSeed</a></li><li><a href="#independentSeed">independentSeed</a></li></ul></li></ul></li></ul><h3>Strings</h3><ul><li><a href="String.Parser.html">String.Parser</a></li><li><a href="String.Parser.Advanced.html">String.Parser.Advanced</a></li></ul><h3>Time</h3><ul><li><a href="Time.html">Time</a></li></ul><h3>Unicode</h3><ul><li><a href="Unicode.html">Unicode</a></li><li><a href="Unicode.Grapheme.html">Unicode.Grapheme</a></li></ul></nav><main id="main"><div class="module-head"><h1>Random</h1><p class="targets"><span class="chip all">every target</span></p></div><p>This API helps you generate pseudo-random values.</p><p>It is an implementation of <a href="http://www.pcg-random.org/">Permuted Congruential Generators</a>
+by M. E. O'Neil. It is not cryptographically secure.</p><h3 id="costs">Costs <a class="anchor" href="#costs" aria-label="Link to this section">#</a></h3><p>A generator is a function from a <a href="#Seed" class="code"><code>Seed</code></a> to a value and the next seed, and a
+seed is PCG's two <a href="UInt32.html" class="code"><code>UInt32</code></a> words, so one step of it is a few 32-bit operations
+on every target, on plain numbers on JavaScript and not BigInts. The costs
+below are per draw, a run of the generator by <a href="#step" class="code"><code>step</code></a> or <a href="#generate" class="code"><code>generate</code></a>; building a
+generator costs O(1) unless its sentence says otherwise.</p><section class="entry type" id="Generator"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#Generator">Generator</a> <span class="tv">a</span></code></pre><a class="anchor" href="#Generator" aria-label="Link to Generator">#</a></div><div class="doc"><p>A <a href="#Generator" class="code"><code>Generator</code></a> is a <strong>recipe</strong> for generating random values. For example,
+here is a generator for numbers between 1 and 10 inclusive:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+oneToTen <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Int</span>
+oneToTen <span class="op">=</span>
+  <span class="tn">Random</span>.int <span class="nu">1</span> <span class="nu">10</span></code></pre><p>Notice that we are not actually generating any numbers yet! We are describing
+what kind of values we want. To actually get random values, you run a task
+made with the <a href="#generate"><code>generate</code></a> function:</p><pre class="code geng"><code>newNumber <span class="op">:</span> <span class="tn">Task</span> x <span class="tn">Int</span>
+newNumber <span class="op">=</span>
+  <span class="tn">Random</span>.generate oneToTen</code></pre><p>Each time you run this task, it runs the <code>oneToTen</code> generator and produces a
+random integer between one and ten.</p><p><strong>Note 1:</strong> The random <a href="#Generator" class="code"><code>Generator</code></a> API is quite similar to the JSON <code>Decoder</code> API, which we've inherited from Elm.
+Both are building blocks that snap together with <a href="#map" class="code"><code>map</code></a>, <a href="#map2" class="code"><code>map2</code></a>, etc. You can read
+more about JSON decoders <a href="https://guide.elm-lang.org/interop/json.html">here</a> to see the similarity.</p></div></section><section class="entry value" id="generate"><div class="decl"><pre class="sig"><code><a class="name" href="#generate">generate</a> : <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="Task.html#Task" title="Task.Task">Task</a> <span class="tv">x</span> <span class="tv">a</span></code></pre><a class="anchor" href="#generate" aria-label="Link to generate">#</a></div><div class="doc"><p>Run a generator on a fresh seed from the host's entropy. Say you want to
+generate random points:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+point <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> { first <span class="op">:</span> <span class="tn">Int</span>, second <span class="op">:</span> <span class="tn">Int</span> }
+point <span class="op">=</span>
+  <span class="tn">Random</span>.pair (<span class="tn">Random</span>.int <span class="op">-</span><span class="nu">100</span> <span class="nu">100</span>) (<span class="tn">Random</span>.int <span class="op">-</span><span class="nu">100</span> <span class="nu">100</span>)
+
+newPoint <span class="op">:</span> <span class="tn">Task</span> x { first <span class="op">:</span> <span class="tn">Int</span>, second <span class="op">:</span> <span class="tn">Int</span> }
+newPoint <span class="op">=</span>
+  <span class="tn">Random</span>.generate point</code></pre><p>Each time you run the <code>newPoint</code> task, it produces a new 2D point like
+<code>{ first = 57, second = 18 }</code> or <code>{ first = -82, second = 6 }</code>.</p><p>Every run takes its own seed, so two runs are independent of each other. To draw
+many values from one sequence, take one seed with
+<a href="#seedFromEntropy"><code>seedFromEntropy</code></a> and <a href="#step"><code>step</code></a> through it.</p><p>It costs one read of the host's entropy, <code>crypto.getRandomValues</code> on
+JavaScript, <code>getrandom(2)</code> natively and <code>crypto:strong_rand_bytes</code> on the BEAM,
+and one draw of the generator.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type a twice</dd></dl></div></section><section class="entry value" id="seedFromEntropy"><div class="decl"><pre class="sig"><code><a class="name" href="#seedFromEntropy">seedFromEntropy</a> : <a class="tn" href="Task.html#Task" title="Task.Task">Task</a> <span class="tv">x</span> <a class="tn" href="#Seed" title="Random.Seed">Seed</a></code></pre><a class="anchor" href="#seedFromEntropy" aria-label="Link to seedFromEntropy">#</a></div><div class="doc"><p>A <a href="#Seed" class="code"><code>Seed</code></a> from the host's source of entropy, which is not a generator of its
+own: <code>crypto.getRandomValues</code> on JavaScript. Both halves of the seed come from
+it, the state and the increment that chooses among PCG's independent
+sequences, which <a href="#initialSeed"><code>initialSeed</code></a> fixes.</p><p>It costs one read of the host's entropy, <code>crypto.getRandomValues</code> on
+JavaScript, <code>getrandom(2)</code> natively and <code>crypto:strong_rand_bytes</code> on the BEAM.</p></div></section><h3 id="primitives">Primitives <a class="anchor" href="#primitives" aria-label="Link to this section">#</a></h3><section class="entry value" id="int"><div class="decl"><pre class="sig"><code><a class="name" href="#int">int</a> : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a></code></pre><a class="anchor" href="#int" aria-label="Link to int">#</a></div><div class="doc"><p>Generate 32-bit integers in a given range.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+singleDigit <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Int</span>
+singleDigit <span class="op">=</span>
+    <span class="tn">Random</span>.int <span class="nu">0</span> <span class="nu">9</span>
+
+closeToZero <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Int</span>
+closeToZero <span class="op">=</span>
+    <span class="tn">Random</span>.int <span class="op">-</span><span class="nu">5</span> <span class="nu">5</span>
+
+anyInt <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Int</span>
+anyInt <span class="op">=</span>
+    <span class="tn">Random</span>.int <span class="tn">Random</span>.minInt <span class="tn">Random</span>.maxInt</code></pre><p>This generator <em>can</em> produce values outside of the range [<a href="#minInt"><code>minInt</code></a>,
+<a href="#maxInt"><code>maxInt</code></a>] but sufficient randomness is not guaranteed.</p><p>It costs O(1) per draw, expected: one step, and another for each rare draw that
+falls in the biased remainder of the range.</p></div></section><section class="entry value" id="float"><div class="decl"><pre class="sig"><code><a class="name" href="#float">float</a> : <a class="tn" href="Basics.html#Float" title="Basics.Float">Float</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Float" title="Basics.Float">Float</a> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <a class="tn" href="Basics.html#Float" title="Basics.Float">Float</a></code></pre><a class="anchor" href="#float" aria-label="Link to float">#</a></div><div class="doc"><p>Generate floats in a given range.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+probability <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Float</span>
+probability <span class="op">=</span>
+    <span class="tn">Random</span>.float <span class="nu">0</span> <span class="nu">1</span></code></pre><p>The <code>probability</code> generator will produce values between zero and one with
+a uniform distribution. Say it produces a value <code>p</code>. We can then check if
+<code>p &lt; 0.4</code> if we want something to happen 40% of the time.</p><p>This becomes very powerful when paired with functions like <a href="#map"><code>map</code></a> and
+<a href="#andThen"><code>andThen</code></a>. Rather than dealing with twenty random float messages
+in your <code>update</code>, you can build up sophisticated logic in the <a href="#Generator" class="code"><code>Generator</code></a>
+itself!</p><p>It costs O(1) per draw: two steps.</p></div></section><section class="entry value" id="uniform"><div class="decl"><pre class="sig"><code><a class="name" href="#uniform">uniform</a> : <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="Array.html#Array" title="Array.Array">Array</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span></code></pre><a class="anchor" href="#uniform" aria-label="Link to uniform">#</a></div><div class="doc"><p>Generate values with equal probability. Say we want a random suit for some
+cards:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+<span class="kw">type</span> <span class="tn">Suit</span> <span class="op">=</span> <span class="tn">Diamond</span> <span class="op">|</span> <span class="tn">Club</span> <span class="op">|</span> <span class="tn">Heart</span> <span class="op">|</span> <span class="tn">Spade</span>
+
+suit <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Suit</span>
+suit <span class="op">=</span>
+  <span class="tn">Random</span>.uniform <span class="tn">Diamond</span> [ <span class="tn">Club</span>, <span class="tn">Heart</span>, <span class="tn">Spade</span> ]</code></pre><p>That generator produces all <code>Suit</code> values with equal probability, 25% each.</p><p><strong>Note:</strong> Why not have <code>uniform : Array a -&gt; Generator a</code> as the API? It looks
+a little prettier in code, but it leads to an awkward question. What do you do
+with <code>uniform []</code>? How can it produce an <a href="Basics.html#Int" class="code"><code>Int</code></a> or <a href="Basics.html#Float" class="code"><code>Float</code></a>? The current API
+guarantees that we always have <em>at least</em> one value, so we never run into that
+question!</p><p>It costs O(k) to build for k options, and per draw a walk of the options to the
+one it picks, O(k) natively and on JavaScript and on the BEAM O(k²) below 64
+options and O(k log₃₂ k) above, since each step of the walk there copies or
+slices the rest.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>value</code></dd><dd>may keep a value of type a twice</dd></dl></div></section><section class="entry value" id="weighted"><div class="decl"><pre class="sig"><code><a class="name" href="#weighted">weighted</a> :
+    { weight : <a class="tn" href="Basics.html#Float" title="Basics.Float">Float</a>, value : <span class="tv">a</span> }
+    <span class="op">-&gt;</span> <a class="tn" href="Array.html#Array" title="Array.Array">Array</a> { weight : <a class="tn" href="Basics.html#Float" title="Basics.Float">Float</a>, value : <span class="tv">a</span> }
+    <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span></code></pre><a class="anchor" href="#weighted" aria-label="Link to weighted">#</a></div><div class="doc"><p>Generate values with a <em>weighted</em> probability. Say we want to simulate a
+<a href="https://en.wikipedia.org/wiki/Dice#Loaded_dice">loaded die</a> that lands
+on ⚄ and ⚅ more often than the other faces:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+<span class="kw">type</span> <span class="tn">Face</span> <span class="op">=</span> <span class="tn">One</span> <span class="op">|</span> <span class="tn">Two</span> <span class="op">|</span> <span class="tn">Three</span> <span class="op">|</span> <span class="tn">Four</span> <span class="op">|</span> <span class="tn">Five</span> <span class="op">|</span> <span class="tn">Six</span>
+
+roll <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Face</span>
+roll <span class="op">=</span>
+  <span class="tn">Random</span>.weighted
+    { weight <span class="op">:</span> <span class="nu">10</span>, value <span class="op">:</span> <span class="tn">One</span> }
+    [ { weight <span class="op">:</span> <span class="nu">10</span>, value <span class="op">:</span> <span class="tn">Two</span> }
+    , { weight <span class="op">:</span> <span class="nu">10</span>, value <span class="op">:</span> <span class="tn">Three</span> }
+    , { weight <span class="op">:</span> <span class="nu">10</span>, value <span class="op">:</span> <span class="tn">Four</span> }
+    , { weight <span class="op">:</span> <span class="nu">20</span>, value <span class="op">:</span> <span class="tn">Five</span> }
+    , { weight <span class="op">:</span> <span class="nu">40</span>, value <span class="op">:</span> <span class="tn">Six</span> }
+    ]</code></pre><p>So there is a 40% chance of getting <code>Six</code>, a 20% chance of getting <code>Five</code>, and
+then a 10% chance for each of the remaining faces.</p><p><strong>Note:</strong> I made the weights add up to 100, but that is not necessary. I always
+add up your weights into a <code>total</code>, and from there, the probablity of each case
+is <code>weight / total</code>. Negative weights do not really make sense, so I just flip
+them to be positive.</p><p>It costs O(k) to build for k options, and per draw a walk of the options to the
+one it picks, O(k) natively and on JavaScript and on the BEAM O(k²) below 64
+options and O(k log₃₂ k) above, since each step of the walk there copies or
+slices the rest.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>first</code></dd><dd>takes <code>others</code></dd><dd>may keep a value of type a twice</dd></dl></div></section><section class="entry value" id="constant"><div class="decl"><pre class="sig"><code><a class="name" href="#constant">constant</a> : <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span></code></pre><a class="anchor" href="#constant" aria-label="Link to constant">#</a></div><div class="doc"><p>Generate the same value every time.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+alwaysFour <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Int</span>
+alwaysFour <span class="op">=</span>
+    <span class="tn">Random</span>.constant <span class="nu">4</span></code></pre><p>It costs O(1) per draw.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>takes <code>value</code></dd><dd>may keep a value of type a twice</dd></dl></div></section><h3 id="data-structures">Data Structures <a class="anchor" href="#data-structures" aria-label="Link to this section">#</a></h3><section class="entry value" id="pair"><div class="decl"><pre class="sig"><code><a class="name" href="#pair">pair</a> : <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">b</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> { first : <span class="tv">a</span>, second : <span class="tv">b</span> }</code></pre><a class="anchor" href="#pair" aria-label="Link to pair">#</a></div><div class="doc"><p>Generate a pair of random values. A common use of this might be to generate
+a point in a certain 2D space:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+randomPoint <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> { first <span class="op">:</span> <span class="tn">Float</span>, second <span class="op">:</span> <span class="tn">Float</span> }
+randomPoint <span class="op">=</span>
+    <span class="tn">Random</span>.pair (<span class="tn">Random</span>.float <span class="op">-</span><span class="nu">200</span> <span class="nu">200</span>) (<span class="tn">Random</span>.float <span class="op">-</span><span class="nu">100</span> <span class="nu">100</span>)</code></pre><p>Maybe you are doing an animation with SVG and want to randomly generate some
+entities?</p><p>It costs a draw of each of the two generators.</p></div></section><section class="entry value" id="array"><div class="decl"><pre class="sig"><code><a class="name" href="#array">array</a> : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> (<a class="tn" href="Array.html#Array" title="Array.Array">Array</a> <span class="tv">a</span>)</code></pre><a class="anchor" href="#array" aria-label="Link to array">#</a></div><div class="doc"><p>Generate an array of random values.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+tenFractions <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> (<span class="tn">Array</span> <span class="tn">Float</span>)
+tenFractions <span class="op">=</span>
+    <span class="tn">Random</span>.array <span class="nu">10</span> (<span class="tn">Random</span>.float <span class="nu">0</span> <span class="nu">1</span>)
+
+fiveGrades <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> (<span class="tn">Array</span> <span class="tn">Int</span>)
+fiveGrades <span class="op">=</span>
+    <span class="tn">Random</span>.array <span class="nu">5</span> (int <span class="nu">0</span> <span class="nu">100</span>)</code></pre><p>If you want to generate an array with a random length, you need to use
+<a href="#andThen"><code>andThen</code></a> like this:</p><pre class="code geng"><code>fiveToTenDigits <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> (<span class="tn">Array</span> <span class="tn">Int</span>)
+fiveToTenDigits <span class="op">=</span>
+    <span class="tn">Random</span>.int <span class="nu">5</span> <span class="nu">10</span>
+      <span class="op">|&gt;</span> <span class="tn">Random</span>.andThen (<span class="op">\</span>len <span class="op">-&gt;</span> <span class="tn">Random</span>.array len (<span class="tn">Random</span>.int <span class="nu">0</span> <span class="nu">9</span>))</code></pre><p>This generator gets a random integer between five and ten <strong>and then</strong>
+uses that to generate a random array of digits.</p><p>It costs n draws of the generator, collected in O(n) natively and on JavaScript
+and in O(n log₃₂ n) on the BEAM.</p></div></section><h3 id="mapping">Mapping <a class="anchor" href="#mapping" aria-label="Link to this section">#</a></h3><section class="entry value" id="map"><div class="decl"><pre class="sig"><code><a class="name" href="#map">map</a> : (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">b</span></code></pre><a class="anchor" href="#map" aria-label="Link to map">#</a></div><div class="doc"><p>Transform the values produced by a generator. For example, we can
+generate random boolean values:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+bool <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Bool</span>
+bool <span class="op">=</span>
+  <span class="tn">Random</span>.map (<span class="op">\</span>n <span class="op">-&gt;</span> n <span class="op">&lt;</span> <span class="nu">20</span>) (<span class="tn">Random</span>.int <span class="nu">1</span> <span class="nu">100</span>)</code></pre><p>The <code>bool</code> generator first picks a number between 1 and 100. From there
+it checks if the number is less than twenty. So the resulting <a href="Basics.html#Bool" class="code"><code>Bool</code></a> will
+be <code>True</code> about 20% of the time.</p><p>You could also do this for lower case ASCII letters:</p><pre class="code geng"><code>letter <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Char</span>
+letter <span class="op">=</span>
+  <span class="tn">Random</span>.map
+    (<span class="op">\</span>n <span class="op">-&gt;</span> <span class="tn">Maybe</span>.withDefault <span class="st">'a'</span> (<span class="tn">Char</span>.fromCode (n <span class="op">+</span> <span class="nu">97</span>)))
+    (<span class="tn">Random</span>.int <span class="nu">0</span> <span class="nu">25</span>)</code></pre><p>The <code>letter</code> generator first picks a number between 0 and 25 inclusive.
+It then uses <a href="Char.html#fromCode" class="code"><code>Char.fromCode</code></a> to turn <a href="https://en.wikipedia.org/wiki/ASCII#Printable_characters">ASCII codes</a> into <a href="Char.html" class="code"><code>Char</code></a> values —
+which answers a <a href="Maybe.html" class="code"><code>Maybe</code></a>, because not every number is a character, and every one
+of these is.</p><p>It costs a draw of the generator and one call of the function.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="map2"><div class="decl"><pre class="sig"><code><a class="name" href="#map2">map2</a> : (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span>) <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">b</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">c</span></code></pre><a class="anchor" href="#map2" aria-label="Link to map2">#</a></div><div class="doc"><p>Combine two generators. Maybe we have a space invaders game and want to
+generate enemy ships with a random location:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+<span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Enemy</span> <span class="op">=</span>
+  { health <span class="op">:</span> <span class="tn">Float</span>
+  , rotation <span class="op">:</span> <span class="tn">Float</span>
+  , x <span class="op">:</span> <span class="tn">Float</span>
+  , y <span class="op">:</span> <span class="tn">Float</span>
+  }
+
+enemy <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Enemy</span>
+enemy <span class="op">=</span>
+  <span class="tn">Random</span>.map2
+    (<span class="op">\</span>x y <span class="op">-&gt;</span>
+      { health <span class="op">=</span> <span class="nu">100</span>
+      , rotation <span class="op">=</span> <span class="nu">0</span>
+      , x <span class="op">=</span> x
+      , y <span class="op">=</span> y
+      }
+    )
+    (<span class="tn">Random</span>.float <span class="nu">0</span> <span class="nu">100</span>)
+    (<span class="tn">Random</span>.float <span class="nu">0</span> <span class="nu">100</span>)</code></pre><p>Now whenever we run the <code>enemy</code> generator we get an enemy with full health,
+no rotation, and a random position! Now say we want to start with between
+five and ten enemies on screen:</p><pre class="code geng"><code>initialEnemies <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> (<span class="tn">Array</span> <span class="tn">Enemy</span>)
+initialEnemies <span class="op">=</span>
+  <span class="tn">Random</span>.int <span class="nu">5</span> <span class="nu">10</span>
+    <span class="op">|&gt;</span> <span class="tn">Random</span>.andThen (<span class="op">\</span>num <span class="op">-&gt;</span> <span class="tn">Random</span>.array num enemy)</code></pre><p>We will generate a number between five and ten, <strong>and then</strong> generate
+that number of enemies!</p><p><strong>Note:</strong> Snapping generators together like this is very important! Always
+start by with generators for each <code>type</code> you need, and then snap them
+together.</p><p>It costs a draw of each generator and one call of the function.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="map3"><div class="decl"><pre class="sig"><code><a class="name" href="#map3">map3</a> :
+    (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span> <span class="op">-&gt;</span> <span class="tv">c</span> <span class="op">-&gt;</span> <span class="tv">d</span>)
+    <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">b</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">c</span>
+    <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">d</span></code></pre><a class="anchor" href="#map3" aria-label="Link to map3">#</a></div><div class="doc"><p>Combine three generators. Maybe you want to make a simple slot machine?</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+<span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Spin</span> <span class="op">=</span>
+  { one <span class="op">:</span> <span class="tn">Symbol</span>
+  , two <span class="op">:</span> <span class="tn">Symbol</span>
+  , three <span class="op">:</span> <span class="tn">Symbol</span>
+  }
+
+<span class="kw">type</span> <span class="tn">Symbol</span> <span class="op">=</span> <span class="tn">Cherry</span> <span class="op">|</span> <span class="tn">Seven</span> <span class="op">|</span> <span class="tn">Bar</span> <span class="op">|</span> <span class="tn">Grapes</span>
+
+spin <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Spin</span>
+spin <span class="op">=</span>
+  <span class="tn">Random</span>.map3 (<span class="op">\</span>one two three <span class="op">-&gt;</span> { one <span class="op">=</span> one, two <span class="op">=</span> two, three <span class="op">=</span> three })
+    symbol
+    symbol
+    symbol
+
+symbol <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> <span class="tn">Symbol</span>
+symbol <span class="op">=</span>
+  <span class="tn">Random</span>.uniform <span class="tn">Cherry</span> [ <span class="tn">Seven</span>, <span class="tn">Bar</span>, <span class="tn">Grapes</span> ]</code></pre><p><strong>Note:</strong> Always start with the types. Make a generator for each thing you need
+and then put them all together with one of these <a href="#map" class="code"><code>map</code></a> functions.</p><p>It costs a draw of each generator and one call of the function.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>func</code> after it returns</dd><dd>may call <code>func</code> more than once</dd></dl></div></section><section class="entry value" id="andMap"><div class="decl"><pre class="sig"><code><a class="name" href="#andMap">andMap</a> : <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> (<span class="tv">a</span> <span class="op">-&gt;</span> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">b</span></code></pre><a class="anchor" href="#andMap" aria-label="Link to andMap">#</a></div><div class="doc"><p>Combine any number of generators.</p><p>Say you are making game and want to place enemies or terrain randomly. You
+<em>could</em> generate a <a href="https://en.wikipedia.org/wiki/Quadtree">quadtree</a>!</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+<span class="kw">type</span> <span class="tn">QuadTree</span> a
+  <span class="op">=</span> <span class="tn">Empty</span>
+  <span class="op">|</span> <span class="tn">Leaf</span> a
+  <span class="op">|</span> <span class="tn">Node</span> { one <span class="op">:</span> <span class="tn">QuadTree</span> a, two <span class="op">:</span> <span class="tn">QuadTree</span> a, three <span class="op">:</span> <span class="tn">QuadTree</span> a, four <span class="op">:</span> <span class="tn">QuadTree</span> a }
+
+quadTree <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> a <span class="op">-&gt;</span> <span class="tn">Random</span>.<span class="tn">Generator</span> (<span class="tn">QuadTree</span> a)
+quadTree leafGen <span class="op">=</span>
+  <span class="kw">let</span>
+    subQuads <span class="op">=</span>
+      <span class="tn">Random</span>.lazy (<span class="op">\</span>_ <span class="op">-&gt;</span> quadTree leafGen)
+  <span class="kw">in</span>
+  <span class="tn">Random</span>.andThen identity <span class="op">&lt;|</span>
+    <span class="tn">Random</span>.uniform
+      (<span class="tn">Random</span>.constant <span class="tn">Empty</span>)
+      [ <span class="tn">Random</span>.map <span class="tn">Leaf</span> leafGen
+      , <span class="tn">Random</span>.constant (<span class="op">\</span>one two three four <span class="op">-&gt;</span> <span class="tn">Node</span> { one <span class="op">=</span> one, two <span class="op">=</span> two, three <span class="op">=</span> three, four <span class="op">=</span> four})
+          <span class="op">|&gt;</span> <span class="tn">Random</span>.andMap subQuad
+          <span class="op">|&gt;</span> <span class="tn">Random</span>.andMap subQuad
+          <span class="op">|&gt;</span> <span class="tn">Random</span>.andMap subQuad
+          <span class="op">|&gt;</span> <span class="tn">Random</span>.andMap subQuad
+      ]</code></pre><p>We start by creating a <code>QuadTree</code> type where each quadrant is either <code>Empty</code>, a
+Leaf<code>containing something interesting, or a</code>Node` with four sub-quadrants.</p><p>Next the <code>quadTree</code> definition describes how to generate these values. A third
+of a time you get an <code>Empty</code> tree. A third of the time you get a <code>Leaf</code> with
+some interesting value. And a third of the time you get a <a href="../node/Node.html" class="code"><code>Node</code></a> full of more
+QuadTree<code> values. How are those subtrees generated though? Well, we use our quadTree</code> generator!</p><p>It costs a draw of each generator and one call of the function.</p></div></section><h3 id="fancy-stuff">Fancy Stuff <a class="anchor" href="#fancy-stuff" aria-label="Link to this section">#</a></h3><section class="entry value" id="andThen"><div class="decl"><pre class="sig"><code><a class="name" href="#andThen">andThen</a> : (<span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">b</span>) <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">b</span></code></pre><a class="anchor" href="#andThen" aria-label="Link to andThen">#</a></div><div class="doc"><p>Generate fancy random values.</p><p>We have seen examples of how <a href="#andThen" class="code"><code>andThen</code></a> can be used to generate variable length
+arrays in the <a href="#array"><code>array</code></a> and <a href="#map2"><code>map2</code></a> docs.</p><p>Anything you could ever want can be defined using this operator! As one last
+example, here is how you can define <a href="#map" class="code"><code>map</code></a> using <a href="#andThen" class="code"><code>andThen</code></a>:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+map <span class="op">:</span> (a <span class="op">-&gt;</span> b) <span class="op">-&gt;</span> <span class="tn">Random</span>.<span class="tn">Generator</span> a <span class="op">-&gt;</span> <span class="tn">Random</span>.<span class="tn">Generator</span> b
+map func generator <span class="op">=</span>
+  generator
+    <span class="op">|&gt;</span> <span class="tn">Random</span>.andThen (<span class="op">\</span>value <span class="op">-&gt;</span> <span class="tn">Random</span>.constant (func value))</code></pre><p>It costs a draw of the first generator, one call of the callback, and a draw of
+the generator it answers.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>callback</code> after it returns</dd><dd>may call <code>callback</code> more than once</dd></dl></div></section><section class="entry value" id="lazy"><div class="decl"><pre class="sig"><code><a class="name" href="#lazy">lazy</a> : ({} <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span>) <span class="op">-&gt;</span> <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span></code></pre><a class="anchor" href="#lazy" aria-label="Link to lazy">#</a></div><div class="doc"><p>Helper for defining self-recursive generators. Say we want to generate a
+random number of probabilities:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+probabilities <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Generator</span> (<span class="tn">Array</span> <span class="tn">Float</span>)
+probabilities <span class="op">=</span>
+  <span class="tn">Random</span>.andThen identity <span class="op">&lt;|</span>
+    <span class="tn">Random</span>.uniform
+      (<span class="tn">Random</span>.constant [])
+      [ <span class="tn">Random</span>.map2 (<span class="op">::</span>)
+          (<span class="tn">Random</span>.float <span class="nu">0</span> <span class="nu">1</span>)
+          (<span class="tn">Random</span>.lazy (<span class="op">\</span>_ <span class="op">-&gt;</span> probabilities))
+      ]</code></pre><p>In 50% of cases we end the array. In 50% of cases we generate a probability and
+add it onto a random number of probabilities. The <a href="#lazy" class="code"><code>lazy</code></a> call is crucial
+because it means we do not unroll the generator unless we need to.</p><p>This is a pretty subtle issue, so I recommend reading more about it
+<a href="https://elm-lang.org/0.19.0/bad-recursion">here</a>!</p><p><strong>Note:</strong> You can delay evaluation with <a href="#andThen" class="code"><code>andThen</code></a> too. The thing that matters
+is that you have a function call that delays the creation of the generator!</p><p>It costs one call of the callback at each draw, and a draw of the generator it
+answers.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>keeps <code>callback</code> after it returns</dd><dd>may call <code>callback</code> more than once</dd></dl></div></section><h3 id="constants">Constants <a class="anchor" href="#constants" aria-label="Link to this section">#</a></h3><section class="entry value" id="maxInt"><div class="decl"><pre class="sig"><code><a class="name" href="#maxInt">maxInt</a> : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a></code></pre><a class="anchor" href="#maxInt" aria-label="Link to maxInt">#</a></div><div class="doc"><p>The underlying algorithm works well in a specific range of integers.
+It can generate values outside of that range, but they are “not as random”.</p><p>The <a href="#maxInt" class="code"><code>maxInt</code></a> that works well is <code>2147483647</code>.</p><p>It costs O(1): it is a constant.</p></div></section><section class="entry value" id="minInt"><div class="decl"><pre class="sig"><code><a class="name" href="#minInt">minInt</a> : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a></code></pre><a class="anchor" href="#minInt" aria-label="Link to minInt">#</a></div><div class="doc"><p>The underlying algorithm works well in a specific range of integers.
+It can generate values outside of that range, but they are “not as random”.</p><p>The <a href="#minInt" class="code"><code>minInt</code></a> that works well is <code>-2147483648</code>.</p><p>It costs O(1): it is a constant.</p></div></section><h3 id="generate-values-manually">Generate Values Manually <a class="anchor" href="#generate-values-manually" aria-label="Link to this section">#</a></h3><section class="entry type" id="Seed"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#Seed">Seed</a></code></pre><a class="anchor" href="#Seed" aria-label="Link to Seed">#</a></div><div class="doc"><p>Maybe you do not want to use <a href="#generate"><code>generate</code></a> for some reason? Maybe
+you need to be able to exactly reproduce a sequence of random values?</p><p>In that case, you can work with a <a href="#Seed" class="code"><code>Seed</code></a> of randomness and <a href="#step"><code>step</code></a> it
+forward by hand.</p></div></section><section class="entry value" id="step"><div class="decl"><pre class="sig"><code><a class="name" href="#step">step</a> : <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <span class="tv">a</span> <span class="op">-&gt;</span> <a class="tn" href="#Seed" title="Random.Seed">Seed</a> <span class="op">-&gt;</span> { value : <span class="tv">a</span>, seed : <a class="tn" href="#Seed" title="Random.Seed">Seed</a> }</code></pre><a class="anchor" href="#step" aria-label="Link to step">#</a></div><div class="doc"><p>So you need <em>reproducible</em> randomness for some reason.</p><p>This <a href="#step" class="code"><code>step</code></a> function lets you use a <a href="#Generator" class="code"><code>Generator</code></a> without a task. It is a
+normal Geng function. Same input, same output! So to get a 3D point you could
+say:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+<span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Point3D</span> <span class="op">=</span> { x <span class="op">:</span> <span class="tn">Float</span>, y <span class="op">:</span> <span class="tn">Float</span>, z <span class="op">:</span> <span class="tn">Float</span> }
+
+makePoint3D <span class="op">:</span> <span class="tn">Float</span> <span class="op">-&gt;</span> <span class="tn">Float</span> <span class="op">-&gt;</span> <span class="tn">Float</span> <span class="op">-&gt;</span> <span class="tn">Point3D</span>
+makePoint3D x y z <span class="op">=</span>
+  { x <span class="op">=</span> x, y <span class="op">=</span> y, z <span class="op">=</span> z }
+
+point3D <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Seed</span> <span class="op">-&gt;</span> { value <span class="op">:</span> <span class="tn">Point3D</span>, seed <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Seed</span> }
+point3D seed0 <span class="op">=</span>
+  <span class="kw">let</span>
+    { value <span class="op">=</span> x, seed <span class="op">=</span> seed1 } <span class="op">=</span> <span class="tn">Random</span>.step (<span class="tn">Random</span>.float <span class="nu">0</span> <span class="nu">100</span>) seed0
+    { value <span class="op">=</span> y, seed <span class="op">=</span> seed2 } <span class="op">=</span> <span class="tn">Random</span>.step (<span class="tn">Random</span>.float <span class="nu">0</span> <span class="nu">100</span>) seed1
+    { value <span class="op">=</span> z, seed <span class="op">=</span> seed3 } <span class="op">=</span> <span class="tn">Random</span>.step (<span class="tn">Random</span>.float <span class="nu">0</span> <span class="nu">100</span>) seed2
+  <span class="kw">in</span>
+    { value <span class="op">=</span> makePoint3D x y z, seed <span class="op">=</span> seed3 }</code></pre><p>Notice that we use different seeds on each line! If we instead used <code>seed0</code>
+for everything, the <code>x</code>, <code>y</code>, and <code>z</code> values would always be exactly the same!
+Same input, same output!</p><p>Threading seeds around is not super fun, so if you really need this, it is
+best to build your <a href="#Generator" class="code"><code>Generator</code></a> like normal and then just <a href="#step" class="code"><code>step</code></a> it all at
+once at the top of your program.</p><p>It costs one draw of the generator.</p></div></section><section class="entry value" id="initialSeed"><div class="decl"><pre class="sig"><code><a class="name" href="#initialSeed">initialSeed</a> : <a class="tn" href="Basics.html#UInt32" title="Basics.UInt32">UInt32</a> <span class="op">-&gt;</span> <a class="tn" href="#Seed" title="Random.Seed">Seed</a></code></pre><a class="anchor" href="#initialSeed" aria-label="Link to initialSeed">#</a></div><div class="doc"><p>Create a <a href="#Seed" class="code"><code>Seed</code></a> for <em>reproducible</em> randomness.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Random</span>
+
+seed0 <span class="op">:</span> <span class="tn">Random</span>.<span class="tn">Seed</span>
+seed0 <span class="op">=</span>
+  <span class="tn">Random</span>.initialSeed (<span class="nu">42</span> <span class="op">:</span> <span class="tn">UInt32</span>)</code></pre><p>If you hard-code your <a href="#Seed" class="code"><code>Seed</code></a> like this, every run will be the same. This can
+be useful if you are testing a game with randomness and want it to be easy to
+reproduce past games.</p><p>In practice, when the runs should differ, get the seed from
+<a href="#seedFromEntropy"><code>seedFromEntropy</code></a> instead.</p><p>It costs O(1): two steps.</p></div></section><section class="entry value" id="independentSeed"><div class="decl"><pre class="sig"><code><a class="name" href="#independentSeed">independentSeed</a> : <a class="tn" href="#Generator" title="Random.Generator">Generator</a> <a class="tn" href="#Seed" title="Random.Seed">Seed</a></code></pre><a class="anchor" href="#independentSeed" aria-label="Link to independentSeed">#</a></div><div class="doc"><p>A generator that produces a seed that is independent of any other seed in
+the program. These seeds will generate their own unique sequences of random
+values. They are useful when you need an unknown amount of randomness <em>later</em>
+but can request only a fixed amount of randomness <em>now</em>.</p><p>The independent seeds are extremely likely to be distinct for all practical
+purposes. However, it is not proven that there are no pathological cases.</p><p>It costs O(1) per draw: three steps.</p></div></section></main></div><footer>Geng 0.6.6 standard library · <a href="Random.md">this page as markdown</a> · <a href="../llms.txt">llms.txt</a> · made by geng 0.6.6</footer></body></html>

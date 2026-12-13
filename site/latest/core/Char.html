@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Char · core 7.4.2</title>
+<meta name="description" content="Functions for working with characters.">
+<meta name="generator" content="geng 0.6.6">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" type="text/markdown" href="Char.md">
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html">Geng 0.6.6 standard library</a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><a href="index.html">core 7.4.2</a><span class="sep">/</span><span aria-current="page">Char</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">core</a> <span class="version">7.4.2</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><h3>Bytes</h3><ul><li><a href="Bytes.html">Bytes</a></li><li><a href="Bytes.Builder.html">Bytes.Builder</a></li><li><a href="Bytes.Encode.html">Bytes.Encode</a></li><li><a href="Bytes.Decode.html">Bytes.Decode</a></li><li><a href="Bytes.Owned.html">Bytes.Owned</a></li></ul><h3>Collections</h3><ul><li><a href="Array.html">Array</a></li><li><a href="Array.Builder.html">Array.Builder</a></li><li><a href="Dict.html">Dict</a></li><li><a href="Set.html">Set</a></li></ul><h3>Debug</h3><ul><li><a href="Debug.html">Debug</a></li><li><a href="Inspect.html">Inspect</a></li></ul><h3>Effects</h3><ul><li><a href="Console.html">Console</a></li><li><a href="Process.html">Process</a></li><li><a href="Source.html">Source</a></li><li><a href="Task.html">Task</a></li><li><a href="Task.Context.html">Task.Context</a></li><li><a href="Extern.html">Extern</a></li><li><a href="Inbound.html">Inbound</a></li><li><a href="Outbound.html">Outbound</a></li><li><a href="Migrate.html">Migrate</a></li></ul><h3>Error Handling</h3><ul><li><a href="Maybe.html">Maybe</a></li><li><a href="Result.html">Result</a></li></ul><h3>Json</h3><ul><li><a href="Json.Decode.html">Json.Decode</a></li><li><a href="Json.Encode.html">Json.Encode</a></li></ul><h3>Primitives</h3><ul><li><a href="Basics.html">Basics</a></li><li><a href="String.html">String</a></li><li class="current"><a href="Char.html" aria-current="page">Char</a><ul class="toc"><li class="section"><a href="#costs">Costs</a><ul><li><a href="#Char">Char</a></li></ul></li><li class="section"><a href="#ascii-letters">ASCII Letters</a><ul><li><a href="#isUpper">isUpper</a></li><li><a href="#isLower">isLower</a></li><li><a href="#isAlpha">isAlpha</a></li><li><a href="#isAlphaNum">isAlphaNum</a></li></ul></li><li class="section"><a href="#digits">Digits</a><ul><li><a href="#isDigit">isDigit</a></li><li><a href="#isOctDigit">isOctDigit</a></li><li><a href="#isHexDigit">isHexDigit</a></li></ul></li><li class="section"><a href="#unicode-code-points">Unicode Code Points</a><ul><li><a href="#toCode">toCode</a></li><li><a href="#fromCode">fromCode</a></li><li><a href="#fromCodeProven">fromCodeProven</a></li></ul></li><li class="section"><a href="#special-characters">Special Characters</a><ul><li><a href="#replacementChar">replacementChar</a></li></ul></li></ul></li><li><a href="Bitwise.html">Bitwise</a></li><li><a href="Math.html">Math</a></li><li><a href="Int64.html">Int64</a></li><li><a href="UInt32.html">UInt32</a></li><li><a href="UInt64.html">UInt64</a></li><li><a href="BigInt.html">BigInt</a></li><li><a href="BigDecimal.html">BigDecimal</a></li><li><a href="Float32.html">Float32</a></li><li><a href="Int8.html">Int8</a></li><li><a href="UInt8.html">UInt8</a></li><li><a href="Int16.html">Int16</a></li><li><a href="UInt16.html">UInt16</a></li></ul><h3>Random</h3><ul><li><a href="Random.html">Random</a></li></ul><h3>Strings</h3><ul><li><a href="String.Parser.html">String.Parser</a></li><li><a href="String.Parser.Advanced.html">String.Parser.Advanced</a></li></ul><h3>Time</h3><ul><li><a href="Time.html">Time</a></li></ul><h3>Unicode</h3><ul><li><a href="Unicode.html">Unicode</a></li><li><a href="Unicode.Grapheme.html">Unicode.Grapheme</a></li></ul></nav><main id="main"><div class="module-head"><h1>Char</h1><p class="targets"><span class="chip all">every target</span></p></div><p>Functions for working with characters. Character literals are enclosed in
+<code>'a'</code> pair of single quotes.</p><h3 id="costs">Costs <a class="anchor" href="#costs" aria-label="Link to this section">#</a></h3><p>A <a href="#Char" class="code"><code>Char</code></a> is its code point on every target: a number on JavaScript, a 32-bit
+integer natively and an integer on the BEAM. Nothing in this module reads
+memory beyond its argument, and every function costs O(1) per call. The
+predicates test ASCII ranges only. The Unicode properties are used by
+<a href="String.html#trim" class="code"><code>String.trim</code></a>, <a href="String.html#toUpper" class="code"><code>String.toUpper</code></a>, <a href="String.html#toLower" class="code"><code>String.toLower</code></a> and <code>inspect</code>, which read
+<code>core</code>'s tables with one fixed-size binary search a character.</p><section class="entry type" id="Char"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#Char">Char</a></code></pre><a class="anchor" href="#Char" aria-label="Link to Char">#</a></div><div class="doc"><p>A <a href="#Char" class="code"><code>Char</code></a> is a single <a href="https://en.wikipedia.org/wiki/Unicode">unicode</a> character:</p><pre class="code geng"><code><span class="st">'a'</span>
+
+<span class="st">'0'</span>
+
+<span class="st">'Z'</span>
+
+<span class="st">'?'</span>
+
+<span class="st">'&quot;'</span>
+
+<span class="st">'Σ'</span>
+
+<span class="st">'🙈'</span>
+
+<span class="st">'\t'</span>
+
+<span class="st">'&quot;'</span>
+
+<span class="st">'\''</span>
+
+<span class="st">'🙈'</span> <span class="co">-- '🙈'</span></code></pre><p><strong>Note 1:</strong> You <em>cannot</em> use single quotes around multiple characters like in
+JavaScript. This is how we distinguish <a href="String.html#String"><code>String</code></a> and <a href="#Char" class="code"><code>Char</code></a>
+values in syntax.</p><p><strong>Note 2:</strong> You can use the unicode escapes from <code>\u{0000}</code> to <code>\u{10FFFF}</code> to
+represent characters by their code point. You can also include the unicode
+characters directly. Using the escapes can be better if you need one of the
+many whitespace characters with different widths.</p><div class="instances"><h4>Instances</h4><ul><li><code><a href="Basics.html#Eq" title="Basics.Eq">Eq</a> <a class="tn" href="#Char" title="Char.Char">Char</a></code> — Equal when the two code points are.</li><li><code><a href="Basics.html#Ord" title="Basics.Ord">Ord</a> <a class="tn" href="#Char" title="Char.Char">Char</a></code> — Code point order.</li></ul></div></div></section><h3 id="ascii-letters">ASCII Letters <a class="anchor" href="#ascii-letters" aria-label="Link to this section">#</a></h3><section class="entry value" id="isUpper"><div class="decl"><pre class="sig"><code><a class="name" href="#isUpper">isUpper</a> : <a class="tn" href="#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a></code></pre><a class="anchor" href="#isUpper" aria-label="Link to isUpper">#</a></div><div class="doc"><p>Detect upper case ASCII characters.</p><pre class="code geng"><code>isUpper <span class="st">'A'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isUpper <span class="st">'B'</span>
+    <span class="op">==</span> <span class="tn">True</span>
+    ... isUpper <span class="st">'Z'</span>
+    <span class="op">==</span> <span class="tn">True</span>
+
+isUpper <span class="st">'0'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isUpper <span class="st">'a'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isUpper <span class="st">'-'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isUpper <span class="st">'Σ'</span> <span class="op">==</span> <span class="tn">False</span></code></pre><p>It costs O(1).</p></div></section><section class="entry value" id="isLower"><div class="decl"><pre class="sig"><code><a class="name" href="#isLower">isLower</a> : <a class="tn" href="#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a></code></pre><a class="anchor" href="#isLower" aria-label="Link to isLower">#</a></div><div class="doc"><p>Detect lower case ASCII characters.</p><pre class="code geng"><code>isLower <span class="st">'a'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isLower <span class="st">'b'</span>
+    <span class="op">==</span> <span class="tn">True</span>
+    ... isLower <span class="st">'z'</span>
+    <span class="op">==</span> <span class="tn">True</span>
+
+isLower <span class="st">'0'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isLower <span class="st">'A'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isLower <span class="st">'-'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isLower <span class="st">'π'</span> <span class="op">==</span> <span class="tn">False</span></code></pre><p>It costs O(1).</p></div></section><section class="entry value" id="isAlpha"><div class="decl"><pre class="sig"><code><a class="name" href="#isAlpha">isAlpha</a> : <a class="tn" href="#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a></code></pre><a class="anchor" href="#isAlpha" aria-label="Link to isAlpha">#</a></div><div class="doc"><p>Detect upper case and lower case ASCII characters.</p><pre class="code geng"><code>isAlpha <span class="st">'a'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlpha <span class="st">'b'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlpha <span class="st">'E'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlpha <span class="st">'Y'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlpha <span class="st">'0'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isAlpha <span class="st">'-'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isAlpha <span class="st">'π'</span> <span class="op">==</span> <span class="tn">False</span></code></pre><p>It costs O(1).</p></div></section><section class="entry value" id="isAlphaNum"><div class="decl"><pre class="sig"><code><a class="name" href="#isAlphaNum">isAlphaNum</a> : <a class="tn" href="#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a></code></pre><a class="anchor" href="#isAlphaNum" aria-label="Link to isAlphaNum">#</a></div><div class="doc"><p>Detect upper case and lower case ASCII characters.</p><pre class="code geng"><code>isAlphaNum <span class="st">'a'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlphaNum <span class="st">'b'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlphaNum <span class="st">'E'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlphaNum <span class="st">'Y'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlphaNum <span class="st">'0'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlphaNum <span class="st">'7'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isAlphaNum <span class="st">'-'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isAlphaNum <span class="st">'π'</span> <span class="op">==</span> <span class="tn">False</span></code></pre><p>It costs O(1).</p></div></section><h3 id="digits">Digits <a class="anchor" href="#digits" aria-label="Link to this section">#</a></h3><section class="entry value" id="isDigit"><div class="decl"><pre class="sig"><code><a class="name" href="#isDigit">isDigit</a> : <a class="tn" href="#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a></code></pre><a class="anchor" href="#isDigit" aria-label="Link to isDigit">#</a></div><div class="doc"><p>Detect digits <code>0123456789</code></p><pre class="code geng"><code>isDigit <span class="st">'0'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isDigit <span class="st">'1'</span>
+    <span class="op">==</span> <span class="tn">True</span>
+    ... isDigit <span class="st">'9'</span>
+    <span class="op">==</span> <span class="tn">True</span>
+
+isDigit <span class="st">'a'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isDigit <span class="st">'b'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isDigit <span class="st">'A'</span> <span class="op">==</span> <span class="tn">False</span></code></pre><p>It costs O(1).</p></div></section><section class="entry value" id="isOctDigit"><div class="decl"><pre class="sig"><code><a class="name" href="#isOctDigit">isOctDigit</a> : <a class="tn" href="#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a></code></pre><a class="anchor" href="#isOctDigit" aria-label="Link to isOctDigit">#</a></div><div class="doc"><p>Detect octal digits <code>01234567</code></p><pre class="code geng"><code>isOctDigit <span class="st">'0'</span> <span class="op">==</span> <span class="tn">True</span>
+
+isOctDigit <span class="st">'1'</span>
+    <span class="op">==</span> <span class="tn">True</span>
+    ... isOctDigit <span class="st">'7'</span>
+    <span class="op">==</span> <span class="tn">True</span>
+
+isOctDigit <span class="st">'8'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isOctDigit <span class="st">'a'</span> <span class="op">==</span> <span class="tn">False</span>
+
+isOctDigit <span class="st">'A'</span> <span class="op">==</span> <span class="tn">False</span></code></pre><p>It costs O(1).</p></div></section><section class="entry value" id="isHexDigit"><div class="decl"><pre class="sig"><code><a class="name" href="#isHexDigit">isHexDigit</a> : <a class="tn" href="#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Bool" title="Basics.Bool">Bool</a></code></pre><a class="anchor" href="#isHexDigit" aria-label="Link to isHexDigit">#</a></div><div class="doc"><p>Detect hexadecimal digits <code>0123456789abcdefABCDEF</code></p><p>It costs O(1).</p></div></section><h3 id="unicode-code-points">Unicode Code Points <a class="anchor" href="#unicode-code-points" aria-label="Link to this section">#</a></h3><section class="entry value" id="toCode"><div class="decl"><pre class="sig"><code><a class="name" href="#toCode">toCode</a> : <a class="tn" href="#Char" title="Char.Char">Char</a> <span class="op">-&gt;</span> <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a></code></pre><a class="anchor" href="#toCode" aria-label="Link to toCode">#</a></div><div class="doc"><p>Convert to the corresponding Unicode <a href="https://en.wikipedia.org/wiki/Code_point">code point</a>.</p><pre class="code geng"><code>toCode <span class="st">'A'</span> <span class="op">==</span> <span class="nu">65</span>
+
+toCode <span class="st">'B'</span> <span class="op">==</span> <span class="nu">66</span>
+
+toCode <span class="st">'木'</span> <span class="op">==</span> <span class="nu">0x6728</span>
+
+toCode <span class="st">'𝌆'</span> <span class="op">==</span> <span class="nu">0x0001D306</span>
+
+toCode <span class="st">'😃'</span> <span class="op">==</span> <span class="nu">0x0001F603</span></code></pre><p>A <a href="#Char" class="code"><code>Char</code></a> <em>is</em> its code point, so this is the identity on every backend and
+is the primitive itself rather than a wrapper around one.</p><p>It costs O(1), being the identity on every target.</p></div></section><section class="entry value" id="fromCode"><div class="decl"><pre class="sig"><code><a class="name" href="#fromCode">fromCode</a> : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="Maybe.html#Maybe" title="Maybe.Maybe">Maybe</a> <a class="tn" href="#Char" title="Char.Char">Char</a></code></pre><a class="anchor" href="#fromCode" aria-label="Link to fromCode">#</a></div><div class="doc"><p>Convert a Unicode <a href="https://en.wikipedia.org/wiki/Code_point">code point</a> to a character, when the number is one.</p><pre class="code geng"><code>fromCode <span class="nu">65</span> <span class="op">==</span> <span class="tn">Just</span> <span class="st">'A'</span>
+
+fromCode <span class="nu">0x6728</span> <span class="op">==</span> <span class="tn">Just</span> <span class="st">'木'</span>
+
+fromCode <span class="nu">0x0001F603</span> <span class="op">==</span> <span class="tn">Just</span> <span class="st">'😃'</span>
+
+fromCode <span class="nu">0xD800</span> <span class="op">==</span> <span class="tn">Nothing</span>
+
+fromCode <span class="nu">0x110000</span> <span class="op">==</span> <span class="tn">Nothing</span>
+
+fromCode <span class="op">-</span><span class="nu">1</span> <span class="op">==</span> <span class="tn">Nothing</span></code></pre><p>A <a href="#Char" class="code"><code>Char</code></a> is a Unicode <strong>scalar value</strong>: a code point in <code>0 .. 0x10FFFF</code> that is
+not one of the surrogates, <code>0xD800 .. 0xDFFF</code>. Those exist to encode the
+characters above <code>0xFFFF</code> in UTF-16 and are not characters themselves, so
+<a href="#fromCode" class="code"><code>fromCode</code></a> refuses them along with everything outside the range — which is why
+this returns a <a href="Maybe.html#Maybe"><code>Maybe</code></a> rather than picking a character nobody
+asked for.</p><p>It costs O(1).</p><dl class="notes"><dt><span class="label">refinement</span></dt><dd>argument 1 is <code>code</code></dd><dd>the result <code>r</code>: Maybe.isJust r == ((0 &lt;= code &amp;&amp; code &lt;= 0xD7FF) || (0xE000 &lt;= code &amp;&amp; code &lt;= 0x10FFFF))</dd></dl></div></section><section class="entry value" id="fromCodeProven"><div class="decl"><pre class="sig"><code><a class="name" href="#fromCodeProven">fromCodeProven</a> : <a class="tn" href="Basics.html#Int" title="Basics.Int">Int</a> <span class="op">-&gt;</span> <a class="tn" href="#Char" title="Char.Char">Char</a></code></pre><a class="anchor" href="#fromCodeProven" aria-label="Link to fromCodeProven">#</a></div><div class="doc"><p>The character of a code known to be a Unicode scalar value: what
+<a href="#fromCode" class="code"><code>fromCode</code></a> answers <code>Just</code> of, with no <a href="Maybe.html" class="code"><code>Maybe</code></a> to take apart.</p><pre class="code geng"><code>fromCodeProven <span class="nu">97</span> <span class="op">==</span> <span class="st">'a'</span></code></pre><dl class="notes"><dt><span class="label">refinement</span></dt><dd>argument 1 <code>code</code>: (0 &lt;= code &amp;&amp; code &lt;= 0xD7FF) || (0xE000 &lt;= code &amp;&amp; code &lt;= 0x10FFFF)</dd></dl></div></section><h3 id="special-characters">Special Characters <a class="anchor" href="#special-characters" aria-label="Link to this section">#</a></h3><section class="entry value" id="replacementChar"><div class="decl"><pre class="sig"><code><a class="name" href="#replacementChar">replacementChar</a> : <a class="tn" href="#Char" title="Char.Char">Char</a></code></pre><a class="anchor" href="#replacementChar" aria-label="Link to replacementChar">#</a></div><div class="doc"><p>The replacement character, U+FFFD, which stands for a character that is
+unknown or cannot be represented:</p><pre class="code geng"><code><span class="tn">Maybe</span>.withDefault replacementChar (fromCode <span class="nu">0xD800</span>) <span class="op">==</span> <span class="st">'\u{FFFD}'</span></code></pre><p>It costs O(1).</p></div></section></main></div><footer>Geng 0.6.6 standard library · <a href="Char.md">this page as markdown</a> · <a href="../llms.txt">llms.txt</a> · made by geng 0.6.6</footer></body></html>

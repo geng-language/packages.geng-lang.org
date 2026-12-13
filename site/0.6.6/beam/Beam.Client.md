@@ -1,0 +1,67 @@
+## Beam.Client  (beam 0.1.0)
+
+Builds for beam only.
+
+Calling a `gen_server` from Geng.
+
+`Beam.Server` is the callee's side. This is the caller's, and the server may
+be any `gen_server`: one whose callbacks are Geng, or an Erlang one a library
+brought. A `Pid` is what names it, which `Beam.Process.whereis` answers for a
+registered one.
+
+**The reply is checked at the type the caller asks for**. The
+row underneath answers an `Extern.Handle`, which is never looked inside, and
+the constraint here turns it into the `reply` its caller declared: a term
+that is not one is a boundary crash naming this call, rather than a
+`function_clause` wherever the value is first used.
+
+**The request and the message go out as Erlang's shapes**. The rows
+take a `Handle`, so the type a `Dict` or a `Set` inside them would be
+converted from is the `Outbound` constraint's to supply, as the reply's is
+`Inbound`'s. A `Source` in one is kept open as a message's is
+(`Beam.Process`).
+
+**The call blocks nothing**. It is sent with
+`gen_server:send_request`, and the scheduler running the task takes the reply
+from its mailbox when it comes, so other tasks run meanwhile, and no process is
+started for the call. Cancelling the task drops the request. A task that is the
+only one its tree runs has nothing to run meanwhile, and waits for the reply
+itself, as `gen_server:call` does, still taking a kill, its parent's
+exit and a `sys` request as the scheduler would.
+
+```geng
+type CallError
+    = NoServer
+    | TimedOut
+    | Crashed String
+```
+
+Why a call did not answer. `Crashed` carries the exit reason as Erlang
+printed it, since no Geng type holds an arbitrary one.
+
+- implicit instances: Eq CallError, Ord CallError, Inspect CallError
+
+```geng
+call : (Inbound reply, Outbound request) => Pid -> request -> Task CallError reply
+```
+
+Call a server and wait five seconds, which is `gen_server`'s own default.
+
+- ownership: takes `request`
+
+```geng
+callWithin : (Inbound reply, Outbound request) => Int -> Pid -> request -> Task CallError reply
+```
+
+Call a server and wait this many milliseconds.
+
+- ownership: takes `request`
+
+```geng
+cast : Outbound request => Pid -> request -> Task x {}
+```
+
+Send a server a request and answer as soon as it is sent, as
+`gen_server:cast` does. A cast to a server that is not there is not an error.
+
+- ownership: takes `request`
