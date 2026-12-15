@@ -1,4 +1,4 @@
-## Toml.Literal  (toml 1.1.0)
+## Toml.Literal  (toml 0.1.0)
 
 Builds for every target.
 

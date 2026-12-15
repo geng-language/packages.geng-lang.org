@@ -1,4 +1,4 @@
-## Float32  (core 7.4.2)
+## Float32  (core 0.1.0)
 
 Builds for every target.
 

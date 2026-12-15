@@ -1,4 +1,4 @@
-## Unicode.Grapheme  (core 7.4.2)
+## Unicode.Grapheme  (core 0.1.0)
 
 Builds for every target.
 

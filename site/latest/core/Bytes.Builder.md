@@ -1,4 +1,4 @@
-## Bytes.Builder  (core 7.4.2)
+## Bytes.Builder  (core 0.1.0)
 
 Builds for every target.
 

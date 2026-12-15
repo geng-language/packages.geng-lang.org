@@ -1,4 +1,4 @@
-## Inspect  (core 7.4.2)
+## Inspect  (core 0.1.0)
 
 Builds for every target.
 

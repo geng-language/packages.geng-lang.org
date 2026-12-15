@@ -1,4 +1,4 @@
-## Inbound  (core 7.4.2)
+## Inbound  (core 0.1.0)
 
 Builds for every target.
 

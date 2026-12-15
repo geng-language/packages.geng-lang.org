@@ -8,6 +8,7 @@
   "node",
   "os",
   "protobuf",
+  "simulation",
   "test",
   "test-runner-beam",
   "test-runner-node",

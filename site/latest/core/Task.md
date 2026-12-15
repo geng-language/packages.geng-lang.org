@@ -1,4 +1,4 @@
-## Task  (core 7.4.2)
+## Task  (core 0.1.0)
 
 Builds for every target.
 

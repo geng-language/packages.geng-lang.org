@@ -1,4 +1,4 @@
-## String.Parser  (core 7.4.2)
+## String.Parser  (core 0.1.0)
 
 Builds for every target.
 

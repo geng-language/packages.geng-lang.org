@@ -1,4 +1,4 @@
-## Terminal  (node 6.1.3)
+## Terminal  (node 0.1.0)
 
 Builds for js, wasm only.
 

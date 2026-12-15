@@ -1,4 +1,4 @@
-## Url.Parser.Query  (url 6.0.0)
+## Url.Parser.Query  (url 0.1.0)
 
 Builds for every target.
 

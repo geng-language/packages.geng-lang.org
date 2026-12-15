@@ -1,0 +1,220 @@
+## Json.Encode  (core 0.1.0)
+
+Builds for every target.
+
+Functions for turning Geng values into Json values.
+
+
+## Costs
+
+A `Value` is a tree. An array is an `Array`, and an object is an `Array` of its
+members in their order, not a `Dict`. Building a value costs its elements, and
+[`object`](#object) and [`dict`](#dict) also look for a repeated key.
+[`encode`](#encode) writes the text in one pass, appending each piece onto one
+string that grows as it goes: natively and on the BEAM the append writes in
+place, and on JavaScript it makes a rope. Costs are per call, not counting the
+functions given.
+
+```geng
+encode : Int -> Value -> String
+```
+
+Convert a `Value` into a prettified string. The first argument specifies
+the amount of indentation in the resulting string.
+
+    import Json.Encode as Encode
+
+    tom : Encode.Value
+    tom =
+        Encode.object
+            [ { key = "name", value = Encode.string "Tom" }
+            , { key = "age", value = Encode.int 42 )
+            ]
+
+    compact =
+        Encode.encode 0 tom
+
+    -- {"name":"Tom","age":42}
+    readable =
+        Encode.encode 4 tom
+
+    -- {
+    --     "name": "Tom",
+    --     "age": 42
+    -- }
+
+It costs O(n) in the length of the text it writes, indentation included.
+
+```geng
+type alias Value =
+    Value
+```
+
+A JSON value: `null`, a boolean, a number, a string, an array or an object.
+An object's members keep the order they were read or given in, and no key
+appears in one twice.
+
+## Primitives
+
+```geng
+string : String -> Value
+```
+
+Turn a `String` into a JSON string.
+
+    import Json.Encode exposing (encode, string)
+
+
+    -- encode 0 (string "")      == "\"\""
+    -- encode 0 (string "abc")   == "\"abc\""
+    -- encode 0 (string "hello") == "\"hello\""
+
+It costs O(1).
+
+```geng
+int : Int -> Value
+```
+
+Turn an `Int` into a JSON number.
+
+    import Json.Encode exposing (encode, int)
+
+
+    -- encode 0 (int 42) == "42"
+    -- encode 0 (int -7) == "-7"
+    -- encode 0 (int 0)  == "0"
+
+It costs O(1).
+
+```geng
+float : Float -> Value
+```
+
+Turn a `Float` into a JSON number.
+
+    import Json.Encode exposing (encode, float)
+
+
+    -- encode 0 (float 3.14)     == "3.14"
+    -- encode 0 (float 1.618)    == "1.618"
+    -- encode 0 (float -42)      == "-42"
+    -- encode 0 (float NaN)      == "null"
+    -- encode 0 (float Infinity) == "null"
+
+**Note:** Floating point numbers are defined in the [IEEE 754 standard][ieee]
+which is hardcoded into almost all CPUs. This standard allows `Infinity` and
+`NaN`. [The JSON spec][json] does not include these values, so we encode them
+both as `null`.
+
+[ieee]: https://en.wikipedia.org/wiki/IEEE_754
+[json]: https://www.json.org/
+
+It costs O(1).
+
+```geng
+bool : Bool -> Value
+```
+
+Turn a `Bool` into a JSON boolean.
+
+    import Json.Encode exposing (bool, encode)
+
+
+    -- encode 0 (bool True)  == "true"
+    -- encode 0 (bool False) == "false"
+
+It costs O(1).
+
+```geng
+null : Value
+```
+
+Create a JSON `null` value.
+
+    import Json.Encode exposing (encode, null)
+
+
+    -- encode 0 null == "null"
+
+It costs O(1).
+
+## Arrays
+
+```geng
+array : (a -> Value) -> Array a -> Value
+```
+
+Turn a `Array` into a JSON array.
+
+    import Json.Encode as Encode exposing (array, bool, encode, int, string)
+
+
+    -- encode 0 (array int [1,3,4])       == "[1,3,4]"
+    -- encode 0 (array bool [True,False]) == "[true,false]"
+    -- encode 0 (array string ["a","b"])  == """["a","b"]"""
+
+It costs O(k) in the array's k elements, one call of the function each.
+
+- ownership: may call `func` more than once
+- ownership: lends `func` its 1st argument to look at
+
+```geng
+set : (a -> Value) -> Set a -> Value
+```
+
+Turn an `Set` into a JSON array.
+
+It costs O(k) in the set's k elements, which it turns into an array and then
+maps.
+
+- ownership: may call `func` more than once
+- ownership: takes `entries`
+- ownership: lends `func` its 1st argument to look at
+
+## Objects
+
+```geng
+object : Array { key : String, value : Value } -> Value
+```
+
+Create a JSON object.
+
+    import Json.Encode as Encode
+
+    tom : Encode.Value
+    tom =
+        Encode.object
+            [ { key = "name", value = Encode.string "Tom" }
+            , { key = "age", value = Encode.int 42 }
+            ]
+
+    -- Encode.encode 0 tom == """{"name":"Tom","age":42}"""
+
+The members keep the order they are given in. A key given more than once keeps
+its last value, at its first position.
+
+It costs O(k log k) for k members past eight, which it puts in a `Dict` to find
+a repeated key, and at most 28 key comparisons for eight members or fewer.
+
+```geng
+dict : (k -> String) -> (v -> Value) -> Dict k v -> Value
+```
+
+Turn a `Dict` into a JSON object.
+
+    import Dict exposing (Dict)
+    import Json.Encode as Encode
+
+    people : Dict String Int
+    people =
+        Dict.fromArray [ { key = "Tom", value = 42 }, { key = "Sue", value = 38 } ]
+
+    -- Encode.encode 0 (Encode.dict identity Encode.int people)
+    --   == """{"Tom":42,"Sue":38}"""
+
+It costs O(k log k) in the dictionary's k entries: one pass to make the members
+and, past eight entries, a `Dict` to find any key that `toKey` repeats.
+
+- ownership: may call `toKey` more than once
+- ownership: may call `toValue` more than once
+- ownership: takes `dictionary`

@@ -1,4 +1,4 @@
-## Json.Encode  (core 7.4.2)
+## Json.Encode  (core 0.1.0)
 
 Builds for every target.
 

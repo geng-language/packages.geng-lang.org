@@ -1,4 +1,4 @@
-# Geng 0.6.6 standard library
+# Geng 0.1.0 standard library
 
 > Every module of every package here, as markdown: its comment, and each name's signature and comment. `geng doc` shows the same from a terminal.
 
@@ -39,7 +39,7 @@ Geng in the browser: HTML over a virtual DOM, and programs over tasks
 - [Svg.Attributes](browser/Svg.Attributes.md): The attributes of SVG elements, each a string as SVG writes it: lengths in the user's units or with a CSS unit, color...
 - [WebSocket](browser/WebSocket.md): A WebSocket client.
 
-## civil-time 1.0.0
+## civil-time 0.1.0
 
 Calendar dates and clock times, with or without an offset from UTC
 
@@ -48,7 +48,7 @@ Calendar dates and clock times, with or without an offset from UTC
 - [Civil.Offset](civil-time/Civil.Offset.md): A fixed offset from UTC, as written in a date-time.
 - [Civil.Time](civil-time/Civil.Time.md): A time of day, with no date and no time zone.
 
-## core 7.4.2
+## core 0.1.0
 
 Geng's core modules
 
@@ -110,7 +110,7 @@ Logging everywhere: OTP's logger on the BEAM, standard error elsewhere
 
 - [Log](log/Log.md): Diagnostics about a program, for whoever runs it.
 
-## node 6.1.3
+## node 0.1.0
 
 Run Geng on Node.js
 
@@ -149,7 +149,13 @@ The protobuf runtime that code from geng generate protobuf is written against
 - [Protobuf.Rule](protobuf/Protobuf.Rule.md): Why a decode failed.
 - [Protobuf.Unknown](protobuf/Protobuf.Unknown.md): The fields a message holds that its schema does not name.
 
-## test 5.0.0
+## simulation 0.1.0
+
+Task programs on a simulated clock, every path and by seed: geng simulate
+
+- [Simulation](simulation/Simulation.md): Tasks run on a simulated clock, for `geng simulate`.
+
+## test 0.1.0
 
 Write unit and fuzz tests for Geng code.
 
@@ -169,7 +175,7 @@ For running geng-language/test suites on the BEAM
 - [Test.Beam](test-runner-beam/Test.Beam.md): What a test on the BEAM does with processes: start one that is stopped when its test ends, and receive what one sends.
 - [Test.Runner.Beam](test-runner-beam/Test.Runner.Beam.md): Run test suites on the BEAM and write the results to the console.
 
-## test-runner-node 7.0.0
+## test-runner-node 0.1.0
 
 For running geng-language/test suites on Node
 
@@ -181,7 +187,7 @@ For running geng-language/test suites as native executables
 
 - [Test.Runner.Os](test-runner-os/Test.Runner.Os.md): Run test suites as a native program and write the results to the terminal.
 
-## toml 1.1.0
+## toml 0.1.0
 
 A TOML 1.1 parser that preserves comments and formatting
 
@@ -193,7 +199,7 @@ A TOML 1.1 parser that preserves comments and formatting
 - [Toml.Literal](toml/Toml.Literal.md): Writing a value that was not read from a file.
 - [Toml.Table](toml/Toml.Table.md): The other layer: a TOML document as the data it describes.
 
-## url 6.0.0
+## url 0.1.0
 
 Create and parse URLs.
 

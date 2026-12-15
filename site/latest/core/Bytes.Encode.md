@@ -1,4 +1,4 @@
-## Bytes.Encode  (core 7.4.2)
+## Bytes.Encode  (core 0.1.0)
 
 Builds for every target.
 

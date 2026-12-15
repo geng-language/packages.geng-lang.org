@@ -1,0 +1,474 @@
+## Task  (core 0.1.0)
+
+Builds for every target.
+
+Tasks make it easy to describe asynchronous operations that may fail, like
+HTTP requests or writing to a database.
+
+
+## Costs
+
+A `Task` is a description: a tree of nodes that each target's scheduler
+interprets, JavaScript objects stepped by the helpers the compiler emits, C
+structs natively, and on the BEAM Erlang terms run by `geng_rt` in the Erlang
+process that runs the tree. Building a task costs O(1) a node, and running one
+costs a scheduler step a node on top of what the task's own functions cost.
+`concurrent`, `race` and `map2` run each task in a light-weight process of the
+scheduler's, which is not an Erlang process on the BEAM and not a thread
+anywhere; `parallel` on the BEAM is the one that starts an Erlang process for
+each task. Costs are per call.
+
+```geng
+type alias Task x a =
+    Task x a
+```
+
+Here are some common tasks:
+
+  - [`now : Task x Posix`](Time#now)
+  - [`focus : String -> Task Error {}`](Browser.Dom#focus)
+  - [`sleep : Float -> Task x {}`](Process#sleep)
+
+In each case we have a `Task` that will resolve successfully with an `a` value
+or unsuccessfully with an `x` value. So `Browser.Dom.focus` may fail with an
+`Error` if no element has the given id, or if it cannot take the focus. Whereas `Time.now` never fails so
+I cannot be more specific than `x`. No such value will ever exist! Instead it
+always succeeds with the current POSIX time.
+
+More generally a task is a _description_ of what you need to do. Like a todo
+list. Or like a grocery list. Or like GitHub issues. So saying "the task is
+to tell me the current POSIX time" does not complete the task! A task runs
+when it is part of the task a program's `main` is.
+
+## Chains
+
+```geng
+andThen : (a -> Task x b) -> Task x a -> Task x b
+```
+
+Chain together a task and a callback. The first task will run, and if it is
+successful, you give the result to the callback resulting in another task. This
+task then gets run. We could use this to make a task that resolves an hour from
+now:
+
+
+    import Process
+    import Time
+
+    timeInOneHour : Task x Time.Posix
+    timeInOneHour =
+        Process.sleep (60 * 60 * 1000)
+            |> Task.andThen (\_ -> Time.now)
+
+First the process sleeps for an hour **and then** it tells us what time it is.
+
+It costs O(1) to build, and one scheduler step beyond the two tasks when it
+runs.
+
+- ownership: keeps its 1st argument after it returns
+
+```geng
+await : Task x a -> (a -> Task x b) -> Task x b
+```
+
+This is like [andThen](#andThen) but the arguments are reversed. The callback
+is the last argument, instead of the first. This makes it easier to write imperative
+code where each callback involves more logic.
+
+    import Process
+    import Time
+
+    timeInOneHour : Task x Time.Posix
+    timeInOneHour =
+        Task.await (Process.sleep <| 60 * 60 * 1000) <| \_ ->
+            Time.now
+
+(a)wait for an hour, then fetch the current time.
+
+It costs O(1) to build, and one scheduler step beyond the two tasks when it
+runs, as `andThen` does.
+
+- ownership: keeps `callback` after it returns
+
+```geng
+succeed : a -> Task x a
+```
+
+A task that succeeds immediately when run. It is usually used with
+[`andThen`](#andThen). You can use it like `map` if you want:
+
+    import Time
+
+
+    timeInMillis : Task x Int64
+    timeInMillis =
+        Time.now
+            |> Task.andThen (\t -> Task.succeed (Time.posixToMillis t))
+
+It costs O(1): one node.
+
+- ownership: takes its 1st argument
+
+```geng
+fail : x -> Task x a
+```
+
+A task that fails immediately when run. Like with `succeed`, this can be
+used with `andThen` to check on the outcome of another task.
+
+    type Error
+        = NotFound
+
+    notFound : Task Error a
+    notFound =
+        Task.fail NotFound
+
+It costs O(1): one node.
+
+- ownership: takes its 1st argument
+
+```geng
+sequence : Array (Task x a) -> Task x (Array a)
+```
+
+Start with an array of tasks, and turn them into a single task that returns a
+array. The tasks will be run in order one-by-one and if any task fails the whole
+sequence fails.
+
+    Task.sequence [ Task.succeed 1, Task.succeed 2 ] == Task.succeed [ 1, 2 ]
+
+It costs O(n log n) element copies for n tasks, which it splits in halves and
+appends, and it runs them one after another.
+
+- ownership: may keep a value of type x twice
+- ownership: may keep a value of type a twice
+
+```geng
+concurrent : Array (Task x a) -> Task x (Array a)
+```
+
+Start with an array of tasks, and turn them into a single task that returns a
+array. The tasks will be run concurrently and if any task fails the whole array fails.
+
+    Task.concurrent [ Task.succeed 1, Task.succeed 2 ] == Task.succeed [ 1, 2 ]
+
+The results are in the order the tasks were given, whatever order they finish in, and when tasks fail the answer is
+the first failure to happen. The order the tasks run in, and so the order their effects happen in, is **not
+specified**: a task that needs another's effect to come first has to wait for it, for its answer or through a
+[`Source`](Source).
+
+Additionally if any task fails, any tasks already in-flight will be cleaned up (e.g. an in-flight HTTP request will be cancelled).
+
+The failure is not the answer until that cleanup is done: a cancelled task runs the release handler of every
+[`bracket`](#bracket) it was inside, and `concurrent` does not fail until they have. So by the time you handle the error,
+every resource the other tasks held has been given back.
+
+**Note**: Why use `sequence` over `concurrent`? Maybe you have an expensive operation, like making 100 HTTP requests.
+You might want to do these sequentially rather than all at once to avoid overwhelming the server.
+
+**A note on concurrency and parallelism**:
+
+- A concurrent task : multiple subtasks can be in progress at the same time but not executing at exactly the same time.
+- A parallel task   : multiple subtasks can be run at exactly the same time on multiple processors or CPU cores.
+
+`concurrent` runs its tasks in one thread, so CPU bound tasks (e.g. generate a cryptographic hash) won't see a speed boost from it.
+IO bound tasks however (e.g. make a HTTP request and wait until the response comes back) may get a noticable speed boost from `concurrent`.
+For CPU bound tasks there is [`parallel`](#parallel).
+
+It costs one light-weight process for each task, O(n) natively and on
+JavaScript and O(n log n) on the BEAM, where each result waits in an Erlang map
+until all have arrived.
+
+```geng
+parallel : Array (Task x a) -> Task x (Array a)
+```
+
+[`concurrent`](#concurrent), with each task allowed a CPU core of its own.
+
+    Task.parallel [ Task.succeed 1, Task.succeed 2 ] == Task.succeed [ 1, 2 ]
+
+It means exactly what `concurrent` means: the results come back in the order the tasks were given, the first failure
+cancels the rest, and the failure is not the answer until every cancelled task's release handlers have run. What differs
+is only where the tasks run, which is a promise about cost and not about meaning.
+
+On the BEAM each task runs in an Erlang process of its own, so CPU bound tasks can use as many cores as there are, and
+what a task captures and what it answers is copied between processes. That copy is the price: reach for `parallel`
+when each task has enough work to do to pay for it, and `concurrent` otherwise. On JavaScript and natively, which run a
+program's tasks on one thread, `parallel` is `concurrent`.
+
+Tasks in different processes are ordered only by what they wait for. Between two tasks that wait for nothing of each
+other's, `core` orders no effect of one against any effect of the other: not two writes, not two readings of the clock,
+and not the ends of two [`Process.sleep`](Process#sleep)s.
+
+It costs what `concurrent` costs, and on the BEAM also an Erlang process for
+each task, with what each task captures and answers copied between processes;
+on JavaScript and natively it is `concurrent`.
+
+```geng
+race : Task x a -> Array (Task x a) -> Task x a
+```
+
+Run tasks at the same time and take whichever one finishes first. The
+others are cancelled.
+
+The usual reason to want this is a deadline:
+
+    Task.race
+        (HttpClient.get url)
+        [ Process.sleep 5000
+            |> Task.andThen (\_ -> Task.fail Timeout)
+        ]
+
+**Finishing first means succeeding *or* failing.** The branch that wins the
+race above is the one that fails, which is the point: a `race` that waited for
+a success could never time out.
+
+The tasks that lose are cancelled, and this task does not finish until they
+have — including the release handler of every [`bracket`](#bracket) they were
+inside. So by the time you see `Timeout`, the request has been aborted and
+anything it held has been given back.
+
+Which task wins when two of them finish at the same moment is **not
+specified**, and a program may not depend on it. Nor is the order the tasks
+run in, as with [`concurrent`](#concurrent).
+
+**A task that takes an item from a reader has won.** A reader is a task whose
+answer takes something that is then no longer there for anyone else:
+[`Source.next`](Source#next), and natively `Os.File.read`, `Os.Net.read` and
+`Os.Net.accept`.
+Once a task has stepped a reader's answer, the others are cancelled then and
+there, and the race finishes when that task does, whatever it does next. So a
+race loses nothing its tasks took: a task cancelled before it took its item
+leaves it where it was, and none is cancelled after.
+
+That is a deadline on the *wait* for an item, not on what follows it:
+
+    Task.race
+        (Source.next requests |> Task.andThen handle)
+        [ Process.sleep 5000 |> Task.andThen (\_ -> Task.fail Timeout) ]
+
+times out if no request comes within five seconds, but once one has come, it
+waits for `handle`. To give `handle` a deadline too, race it separately, where
+dropping the request is something the program says:
+
+    Task.race (Source.next requests) [ timeout ]
+        |> Task.andThen (\request -> Task.race (handle request) [ timeout ])
+
+A race inside a race keeps what it took as well when only pure work, such as a
+[`map`](#map), followed the read. One whose task acts on the item first, with
+an emit or a write, loses the item if the outer race cancels it then. So a
+task that reads should do the read and pure work, and act on the item once the
+race has answered.
+
+The inner race's answer does not win the outer race, either: only a reader's
+own answer does. So a task that waits for a signal and then goes on, without
+meaning to win by hearing it, reads the signal in a race of its own:
+
+    Task.race (Source.next stopped) []
+        |> Task.andThen (\_ -> Process.sleep 1000)
+        |> Task.andThen (\_ -> Task.fail GaveUp)
+
+Raced against the work that `stopped` cuts short, this fails a second after the
+signal if the work has not finished by then. Without the inner race, hearing the
+signal would win, and the work would be cancelled at once.
+
+The first task is a separate argument because a race between no tasks has no
+answer to give: there is no result to return and no error to fail with. If you
+are building the tasks rather than writing them out, split the array yourself
+and say what an empty one means:
+
+    when Array.popFirst mirrors is
+        Just { first, rest } ->
+            Task.race first rest
+
+        Nothing ->
+            Task.fail NoMirrors
+
+It costs one light-weight process for each task, O(n), and when the first
+settles the cancellation of the rest, release handlers included.
+
+## Maps
+
+```geng
+map : (a -> b) -> Task x a -> Task x b
+```
+
+Transform a task. Maybe you want to use [`Time`][time] to figure
+out what time it will be in one hour:
+
+    import Task exposing (Task)
+    import Time
+
+
+    timeInOneHour : Task x Time.Posix
+    timeInOneHour =
+        Task.map addAnHour Time.now
+
+    addAnHour : Time.Posix -> Time.Posix
+    addAnHour time =
+        Time.add (Time.hours 1) time
+
+[time]: Time
+
+It costs O(1) to build, and one scheduler step beyond the task when it runs.
+
+- ownership: keeps its 1st argument after it returns
+
+```geng
+map2 : (a -> b -> result) -> Task x a -> Task x b -> Task x result
+```
+
+Put the results of two tasks together. For example, if we wanted to know
+the current month, we could use [`Time`][time] to ask:
+
+    import Task exposing (Task)
+    import Time
+
+
+    getMonth : Task x Int
+    getMonth =
+        Task.map2 Time.toMonth Time.here Time.now
+
+**Note:** Say we were doing HTTP requests instead. `map2` starts both requests concurrently
+and if either of them fails, the whole thing fails!
+If one request fails and the other is still in-flight, the in-flight task will be automatically cancelled and cleaned up.
+
+As with [`concurrent`](#concurrent), the order the two tasks run in, and so the order their effects happen in, is not
+specified.
+
+[time]: Time
+
+It costs O(1) to build, and when it runs it starts both tasks in light-weight
+processes, as `concurrent` does, unless one of them is already a `succeed` or
+the first a `fail`, which makes it a `map` or the failure itself.
+
+- ownership: keeps its 1st argument after it returns
+- ownership: may call its 1st argument more than once
+
+```geng
+map3 : (a -> b -> c -> result) -> Task x a -> Task x b -> Task x c -> Task x result
+```
+
+It costs O(1) to build, and when it runs two nested `map2`s, three tasks in
+light-weight processes.
+
+- ownership: keeps `func` after it returns
+
+```geng
+andMap : Task x a -> Task x (a -> b) -> Task x b
+```
+
+Apply the results of two tasks together if they succeed. Both tasks are run concurrently, and if either task fails the whole task fails:
+
+    Task.succeed ((+) 2)
+        |> Task.andMap (Task.succeed 3)
+    --> Task.succeed 5
+
+    Task.succeed ((+) 2)
+        |> Task.andMap (Task.fail "oh dear")
+    --> Task.fail "oh dear"
+
+This can be used to do `Task.mapN` for any number of arguments - useful when `map2` or `map3` isn't enough:
+
+    Task.succeed (\a b c d -> a + b + c + d)
+        |> Task.andMap (Task.succeed 1)
+        |> Task.andMap (Task.succeed 2)
+        |> Task.andMap (Task.succeed 3)
+        |> Task.andMap (Task.succeed 4)
+    -- Task.succeed 10
+
+**NOTE**: for running an array of tasks at the same time see [`concurrent`](#concurrent).
+
+It costs a `map2`.
+
+## Errors
+
+```geng
+onError : (x -> Task y a) -> Task x a -> Task y a
+```
+
+Recover from a failure in a task. If the given task fails, we use the
+callback to recover.
+
+    Task.fail "file not found"
+      |> Task.onError (\msg -> Task.succeed 42)
+      -- Task.succeed 42
+
+    Task.succeed 9
+      |> Task.onError (\msg -> Task.succeed 42)
+      -- Task.succeed 9
+
+It costs O(1) to build, and one scheduler step beyond the task when it fails.
+
+- ownership: keeps its 1st argument after it returns
+
+```geng
+mapError : (x -> y) -> Task x a -> Task y a
+```
+
+Transform the error value. This can be useful if you need a bunch of error
+types to match up.
+
+    type Error
+        = Http Http.Error
+        | WebGL WebGL.Error
+
+    getResources : Task Error Resource
+    getResources =
+        Task.sequence
+            [ Task.mapError Http serverTask
+            , Task.mapError WebGL textureTask
+            ]
+
+It costs an `onError`: O(1) to build, and one step when the task fails.
+
+- ownership: keeps `convert` after it returns
+- ownership: may call `convert` more than once
+
+## Resources
+
+```geng
+bracket : Task x r -> (r -> Task Never {}) -> (r -> Task x a) -> Task x a
+```
+
+Acquire a resource, use it, and release it afterwards — whatever happens.
+
+    readConfig : Task Error Config
+    readConfig =
+        Task.bracket
+            (File.open "config.json")
+            File.close
+            File.readAll
+
+The release task runs when the body succeeds, when it fails, **and when the
+task is cancelled** — cancellation being what happens to the other tasks of a
+[`concurrent`](#concurrent) when one of them fails. It cannot fail itself:
+its error type is `Never`, so an error on the way out can never replace the
+error on the way in.
+
+Nested brackets release innermost-first, in the order the resources were
+acquired reversed.
+
+It costs O(1) to build, and one stack frame for the release task, which runs
+however the body ends.
+
+- ownership: keeps its 2nd argument after it returns
+- ownership: may call its 2nd argument more than once
+- ownership: keeps its 3rd argument after it returns
+- ownership: may call its 3rd argument more than once
+
+```geng
+finally : Task Never {} -> Task x a -> Task x a
+```
+
+Run a task, and run a second one afterwards whatever the first one did.
+
+    Task.finally releaseTheLock work
+
+This is [`bracket`](#bracket) with nothing to acquire, which is what it is for:
+a cleanup that does not depend on a resource.
+
+It costs a `bracket`: O(1) to build, and one stack frame for the release task.
+
+- ownership: may keep a value of type x twice
+- ownership: may keep a value of type a twice

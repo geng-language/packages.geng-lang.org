@@ -1,4 +1,4 @@
-## Civil.DateTime  (civil-time 1.0.0)
+## Civil.DateTime  (civil-time 0.1.0)
 
 Builds for every target.
 

@@ -1,4 +1,4 @@
-## Fuzz  (test 5.0.0)
+## Fuzz  (test 0.1.0)
 
 Builds for every target.
 

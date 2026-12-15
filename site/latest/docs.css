@@ -32,7 +32,11 @@ code, pre { font-family: var(--mono); font-size: 0.9em; }
 :not(pre) > code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0 .25em; }
 
 .top { background: var(--header-bg); color: var(--header-fg); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .6rem 1.25rem; }
-.top .brand { color: var(--header-fg); font-family: var(--display); font-weight: 700; white-space: nowrap; }
+.top .brand { color: var(--header-fg); font-family: var(--display); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: .55rem; }
+.top .brand .wordmark { height: 2rem; width: auto; margin-top: .35rem; }
+.top .brand .sub { font-weight: 400; }
+.top .brand:hover { text-decoration: none; }
+.top .home { color: var(--header-muted); font-size: .95rem; white-space: nowrap; }
 .crumbs { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .95rem; min-width: 0; }
 .crumbs a { color: var(--header-muted); }
 .crumbs .sep { color: var(--header-muted); opacity: .6; }

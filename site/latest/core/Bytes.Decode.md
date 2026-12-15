@@ -1,4 +1,4 @@
-## Bytes.Decode  (core 7.4.2)
+## Bytes.Decode  (core 0.1.0)
 
 Builds for every target.
 

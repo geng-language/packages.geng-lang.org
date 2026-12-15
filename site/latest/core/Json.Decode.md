@@ -1,4 +1,4 @@
-## Json.Decode  (core 7.4.2)
+## Json.Decode  (core 0.1.0)
 
 Builds for every target.
 

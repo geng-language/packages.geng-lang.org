@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toml 0.1.0</title>
+<meta name="description" content="A TOML 1.1 parser that preserves comments and formatting">
+<meta name="generator" content="geng 0.1.0">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="icon" href="https://geng-lang.org/favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://geng-lang.org/logos/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="https://geng-lang.org/logos/favicon-180.png">
+<link rel="stylesheet" href="../docs.css">
+
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-15 -515 1324 810" role="img" aria-label="Geng"><path fill="currentColor" d="M335 -501Q365 -495 381.0 -475.0Q397 -455 401.5 -428.5Q406 -402 399.5 -373.5Q393 -345 377.0 -320.5Q361 -296 336.0 -280.5Q311 -265 280 -265H278Q269 -265 264.5 -269.5Q260 -274 260.0 -280.0Q260 -286 264.5 -291.5Q269 -297 279 -300H282Q296 -300 310.0 -311.5Q324 -323 335.0 -341.0Q346 -359 352.5 -380.5Q359 -402 359.0 -421.0Q359 -440 350.5 -454.5Q342 -469 323 -474Q287 -483 248.0 -459.0Q209 -435 174.5 -393.5Q140 -352 114.0 -300.0Q88 -248 77 -199Q72 -179 70.5 -147.0Q69 -115 75.5 -84.0Q82 -53 100.5 -29.0Q119 -5 155 -2Q183 1 209.0 -11.0Q235 -23 255.0 -42.5Q275 -62 286.0 -85.5Q297 -109 295 -130Q259 -117 217.0 -109.5Q175 -102 142 -104Q110 -105 96.5 -113.0Q83 -121 83.5 -132.0Q84 -143 96.5 -155.5Q109 -168 129.5 -178.5Q150 -189 176.5 -195.5Q203 -202 232 -202Q270 -203 296.0 -196.0Q322 -189 337 -175L382 -185Q387 -186 388.0 -181.5Q389 -177 387.0 -171.0Q385 -165 381.0 -159.5Q377 -154 372 -151L349 -144Q358 -118 346.5 -87.5Q335 -57 308.0 -30.5Q281 -4 240.0 13.0Q199 30 150 29Q97 27 64.5 4.5Q32 -18 15.5 -51.0Q-1 -84 -4.0 -123.5Q-7 -163 1 -198Q15 -254 46.0 -313.0Q77 -372 121.0 -418.0Q165 -464 219.5 -489.0Q274 -514 335 -501ZM156 -146Q171 -147 183.0 -147.5Q195 -148 208.5 -150.0Q222 -152 239.0 -155.0Q256 -158 282 -163Q268 -176 237 -178Q214 -178 188.5 -172.5Q163 -167 147.0 -161.0Q131 -155 130.0 -150.0Q129 -145 156 -146ZM467 -137Q464 -128 461.0 -110.0Q458 -92 457 -73Q486 -92 510.0 -121.5Q534 -151 547.0 -179.5Q560 -208 560.0 -229.0Q560 -250 541 -251Q532 -252 521.5 -241.0Q511 -230 501.5 -213.5Q492 -197 483.0 -176.5Q474 -156 467 -137ZM460 6Q431 1 415.5 -15.0Q400 -31 394.0 -53.0Q388 -75 390.5 -99.5Q393 -124 401 -146Q408 -163 421.0 -187.0Q434 -211 453.0 -233.0Q472 -255 496.5 -270.0Q521 -285 551 -285Q570 -285 580.5 -278.0Q591 -271 595.5 -261.0Q600 -251 600.0 -239.0Q600 -227 599 -215Q597 -199 585.5 -176.0Q574 -153 555.0 -129.5Q536 -106 511.5 -84.5Q487 -63 459 -50Q461 -39 469.0 -31.5Q477 -24 487 -26Q521 -31 550.5 -52.0Q580 -73 604.0 -100.5Q628 -128 646.0 -157.5Q664 -187 674 -209Q676 -214 681.5 -216.0Q687 -218 692.0 -218.0Q697 -218 700.5 -215.0Q704 -212 702 -208Q682 -170 658.5 -130.0Q635 -90 605.5 -58.0Q576 -26 540.0 -7.5Q504 11 460 6ZM661 -252Q661 -260 666.5 -267.0Q672 -274 680.5 -279.0Q689 -284 699.5 -287.0Q710 -290 720 -290Q726 -290 729.0 -279.5Q732 -269 734.0 -256.0Q736 -243 736.5 -230.5Q737 -218 738 -212Q752 -232 770.5 -251.0Q789 -270 800 -278Q812 -285 825.5 -288.0Q839 -291 851.5 -290.0Q864 -289 872.5 -284.0Q881 -279 883 -270Q885 -259 882.5 -240.0Q880 -221 875.5 -198.5Q871 -176 865.5 -152.5Q860 -129 856 -109Q854 -103 850.0 -91.0Q846 -79 843.0 -66.0Q840 -53 839.0 -43.5Q838 -34 842 -33Q844 -32 853.5 -42.5Q863 -53 876.0 -69.0Q889 -85 904.5 -105.5Q920 -126 935.0 -145.5Q950 -165 963.0 -182.0Q976 -199 983 -209Q986 -213 992.0 -215.0Q998 -217 1003.5 -216.5Q1009 -216 1011.5 -213.5Q1014 -211 1011 -207Q1008 -199 998.5 -184.5Q989 -170 976.0 -151.5Q963 -133 947.5 -112.0Q932 -91 917 -71Q892 -39 870.5 -15.5Q849 8 829 8Q799 8 786.0 -3.0Q773 -14 772 -32Q773 -53 778.0 -79.0Q783 -105 789.5 -133.0Q796 -161 802.5 -188.5Q809 -216 813 -240Q814 -243 812.5 -249.0Q811 -255 803 -250Q795 -246 783.0 -232.0Q771 -218 760.0 -201.5Q749 -185 740.5 -169.5Q732 -154 732 -147Q725 -115 717.5 -83.0Q710 -51 695 -15Q691 -8 679.0 -3.0Q667 2 655.0 3.5Q643 5 634.0 2.0Q625 -1 626 -9Q636 -30 645.5 -58.0Q655 -86 660.5 -118.0Q666 -150 667.0 -184.5Q668 -219 661 -252ZM1142 -277Q1143 -281 1152.5 -283.0Q1162 -285 1173.5 -284.0Q1185 -283 1194.0 -280.5Q1203 -278 1203 -274Q1198 -263 1191.5 -237.5Q1185 -212 1178.0 -180.0Q1171 -148 1165.0 -114.0Q1159 -80 1155 -52Q1175 -69 1190.5 -88.0Q1206 -107 1220 -130L1270 -209Q1273 -213 1278.5 -215.0Q1284 -217 1289.0 -217.0Q1294 -217 1297.0 -214.5Q1300 -212 1298 -207Q1287 -185 1276.0 -165.0Q1265 -145 1253 -125Q1233 -91 1203.5 -54.0Q1174 -17 1142 4Q1140 19 1135.0 47.0Q1130 75 1121.5 107.5Q1113 140 1100.0 173.0Q1087 206 1068.0 232.0Q1049 258 1023.0 273.0Q997 288 964 284Q931 280 913.0 264.5Q895 249 887.0 230.5Q879 212 878.0 192.5Q877 173 879 161Q884 126 903.0 101.5Q922 77 949.0 58.5Q976 40 1010.0 25.5Q1044 11 1079 -5Q1081 -18 1082.5 -31.5Q1084 -45 1086 -57Q1077 -47 1065.0 -36.0Q1053 -25 1040.5 -15.0Q1028 -5 1016.5 1.5Q1005 8 997 8Q965 9 950.5 -5.5Q936 -20 931.5 -40.0Q927 -60 930.0 -80.0Q933 -100 936 -110Q943 -137 958.0 -167.5Q973 -198 994.0 -223.5Q1015 -249 1042.0 -264.5Q1069 -280 1100 -278Q1109 -277 1120.0 -274.0Q1131 -271 1138 -266ZM1117 -218Q1118 -224 1117.0 -231.5Q1116 -239 1114.0 -246.0Q1112 -253 1108.5 -258.0Q1105 -263 1101 -262Q1087 -261 1074.5 -248.5Q1062 -236 1051.0 -215.5Q1040 -195 1029.5 -170.5Q1019 -146 1009 -121Q991 -76 990.0 -48.0Q989 -20 1007 -22Q1038 -38 1057.0 -59.0Q1076 -80 1087.5 -105.5Q1099 -131 1105.0 -159.5Q1111 -188 1117 -218ZM956 263Q998 266 1025.5 205.0Q1053 144 1072 32Q1043 45 1015.5 58.0Q988 71 966.5 86.5Q945 102 930.0 120.5Q915 139 910 164Q906 180 907.0 197.0Q908 214 913.5 228.5Q919 243 929.5 252.5Q940 262 956 263Z"/></svg><span class="sub">0.1.0 standard library</span></a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><span aria-current="page">toml 0.1.0</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><a class="home" href="https://geng-lang.org">geng-lang.org</a><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">toml</a> <span class="version">0.1.0</span></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><ul><li><a href="Toml.html">Toml</a></li><li><a href="Toml.Ast.html">Toml.Ast</a></li><li><a href="Toml.Decode.html">Toml.Decode</a></li><li><a href="Toml.Edit.html">Toml.Edit</a></li><li><a href="Toml.Encode.html">Toml.Encode</a></li><li><a href="Toml.Literal.html">Toml.Literal</a></li><li><a href="Toml.Table.html">Toml.Table</a></li></ul></nav><main id="main"><h1>toml <span class="version">0.1.0</span></h1><p class="summary">A TOML 1.1 parser that preserves comments and formatting</p><h2>Modules</h2><table class="modules"><tr><td><a href="Toml.html">Toml</a></td><td>Reading and writing TOML without losing anything on the way through.</td></tr><tr><td><a href="Toml.Ast.html">Toml.Ast</a></td><td>The syntax of a TOML document, with every character of it kept.</td></tr><tr><td><a href="Toml.Decode.html">Toml.Decode</a></td><td>Reading a TOML file into your own types.</td></tr><tr><td><a href="Toml.Edit.html">Toml.Edit</a></td><td>Changing a TOML file and leaving the rest of it alone.</td></tr><tr><td><a href="Toml.Encode.html">Toml.Encode</a></td><td>Writing a TOML file from scratch.</td></tr><tr><td><a href="Toml.Literal.html">Toml.Literal</a></td><td>Writing a value that was not read from a file.</td></tr><tr><td><a href="Toml.Table.html">Toml.Table</a></td><td>The other layer: a TOML document as the data it describes.</td></tr></table><section class="readme"><p><strong>On Geng.</strong> This is the <code>geng</code> branch, the port to
+<a href="https://github.com/geng-language/geng">Geng</a>'s core. The API is unchanged. The
+unit suite passes 266 of 266 on Geng and the official toml-test runner 214, 214
+and 467, as on stock Gren. What moved underneath: Geng's <a href="../core/Bytes.html#toString" class="code"><code>Bytes.toString</code></a> keeps
+a leading U+FEFF where stock's removed it as a byte order mark
+(gren-lang/core#155), so <code>parseBytes</code> takes the mark off itself; <a href="../core/Char.html#fromCode" class="code"><code>Char.fromCode</code></a>
+answers a <a href="../core/Maybe.html" class="code"><code>Maybe</code></a>; and an eight-digit <code>\U</code> escape is held under 2^31 while its
+digits are read, so the scalar-value check never sees a wrapped value.</p><p>A TOML 1.1 parser for <a href="https://gren-lang.org/">Gren</a>.
+You can use it to read TOML files easily.</p><p>You can also create TOML files. And, it tracks all positions of tokens,
+strings, etc, within the file, including those of comments.  Your program
+can <em>update</em> TOML files and re-write them accurately, without losing the
+author's original comments.  The blank lines are where you left them,
+the comments are attached to the keys they were written for, and the
+<code>1.50</code> you wrote is still <code>1.50</code> and not <code>1.5</code>.</p><p>Parse and re-write:</p><pre class="code geng"><code><span class="tn">Toml</span>.parseBytes source
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map <span class="tn">Toml</span>.toString
+<span class="co">--&gt; Ok (the same bytes back)</span></code></pre><p>That round trip is exact for every one of the 220 valid files in the
+official TOML test suite. The AST stores the whitespace and the comments as
+<em>text</em> so that it can re-write correctly.</p><h3 id="three-complete-examples">Three complete examples <a class="anchor" href="#three-complete-examples" aria-label="Link to this section">#</a></h3><p>These are examples of using <code>gren-toml</code> in Gren <code>node</code> programs, each
+asking more of the TOML file than the last. Everything below compiles
+as written. The first reads a single value.  The second reads the whole
+file into a type of your own. The third owns the file: it creates it on
+the first run, reads it on every run after, and writes it back without
+disturbing anything the user did to it.</p><h4 id="reading-one-value">Reading one value <a class="anchor" href="#reading-one-value" aria-label="Link to this section">#</a></h4><p>You know the section and you know the key, and you want the one value. There is
+nothing to define first.</p><pre class="code"><code># Where the service listens.
+[server]
+host = &quot;0.0.0.0&quot;
+port = 8080</code></pre><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Toml</span>.<span class="tn">Decode</span> <span class="kw">as</span> <span class="tn">Decode</span>
+
+<span class="tn">Decode</span>.fromBytes (<span class="tn">Decode</span>.at [ <span class="st">&quot;server&quot;</span>, <span class="st">&quot;host&quot;</span> ] <span class="tn">Decode</span>.string) bytes
+<span class="co">--&gt; Ok &quot;0.0.0.0&quot;</span>
+
+<span class="tn">Decode</span>.fromBytes (<span class="tn">Decode</span>.at [ <span class="st">&quot;server&quot;</span>, <span class="st">&quot;port&quot;</span> ] <span class="tn">Decode</span>.int) bytes
+<span class="co">--&gt; Ok 8080</span></code></pre><p>With the file read off the disk around it, that is the whole program:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">FileSystem</span>
+<span class="kw">import</span> <span class="tn">FileSystem</span>.<span class="tn">Path</span> <span class="kw">exposing</span> (<span class="tn">Path</span>)
+<span class="kw">import</span> <span class="tn">Task</span> <span class="kw">exposing</span> (<span class="tn">Task</span>)
+
+readHost <span class="op">:</span> <span class="tn">FileSystem</span>.<span class="tn">Permission</span> <span class="op">-&gt;</span> <span class="tn">Path</span> <span class="op">-&gt;</span> <span class="tn">Task</span> <span class="tn">String</span> <span class="tn">String</span>
+readHost fs path <span class="op">=</span>
+    <span class="tn">FileSystem</span>.readFile fs path
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.mapError <span class="tn">FileSystem</span>.errorToString
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen
+            (<span class="op">\</span>bytes <span class="op">-&gt;</span>
+                <span class="kw">when</span> <span class="tn">Decode</span>.fromBytes (<span class="tn">Decode</span>.at [ <span class="st">&quot;server&quot;</span>, <span class="st">&quot;host&quot;</span> ] <span class="tn">Decode</span>.string) bytes <span class="kw">is</span>
+                    <span class="tn">Ok</span> host <span class="op">-&gt;</span>
+                        <span class="tn">Task</span>.succeed host
+
+                    <span class="tn">Err</span> problem <span class="op">-&gt;</span>
+                        <span class="tn">Task</span>.fail (<span class="tn">Decode</span>.errorToString problem)
+            )</code></pre><ul><li><p><strong><code>at</code> says where, the decoder says what.</strong> <code>[ &quot;server&quot;, &quot;host&quot; ]</code> is a path
+through the tables, and it finds the value whether the file wrote a
+<code>[server]</code> header or <code>server.host = &quot;0.0.0.0&quot;</code> on one line. For a key at the
+top level of the file, <code>Decode.field &quot;name&quot;</code> is the same thing with one step.</p></li><li><p><strong>The decoder is the type you expect</strong>: <code>string</code>, <code>bool</code>, <code>int</code>, <code>float</code>,
+<code>bigInt</code>, <code>bigDecimal</code>, and one for each of TOML's four date and time shapes.
+Nothing has to be checked afterwards -- a value of the wrong type is an <code>Err</code>
+here.</p></li><li><p><strong><code>fromBytes</code> does all of it in one call</strong>: parse, check what the document
+means, walk the path, read the value. There is no document to hold on to.</p></li><li><p><strong>The error names the path</strong>, so it is worth printing as it comes:</p><pre class="code"><code>at server.host: expected an integer, found a string
+at server.nope: no such key</code></pre></li><li><p><strong><code>bigInt</code> for a number that may not fit.</strong> TOML integers have no width, so
+<code>int</code> refuses a number too large for a Gren <a href="../core/Basics.html#Int" class="code"><code>Int</code></a> rather than truncating it,
+and the error says what to reach for: <code>9223372036854775807 does not fit in an Int; use bigInt to read it exactly</code>.</p></li><li><p><strong>More than a value or two and this stops paying.</strong> Each one is another parse
+of the file, and nothing anywhere says what the configuration as a whole is.
+That is the next example.</p></li></ul><h4 id="reading-a-config-file-into-your-own-type">Reading a config file into your own type <a class="anchor" href="#reading-a-config-file-into-your-own-type" aria-label="Link to this section">#</a></h4><p>The same file, with a second section in it:</p><pre class="code"><code># Where the service listens.
+[server]
+host = &quot;0.0.0.0&quot;
+port = 8080
+
+[logging]
+level = &quot;info&quot;   # one of: debug, info, warn
+# Optional. Logs go to stdout when this is missing.
+file = &quot;/var/log/svc.log&quot;</code></pre><p>The type you want it to become, and a decoder that says how the file maps onto
+it:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Toml</span>.<span class="tn">Decode</span> <span class="kw">as</span> <span class="tn">Decode</span> <span class="kw">exposing</span> (<span class="tn">Decoder</span>)
+
+<span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Config</span> <span class="op">=</span>
+    { host <span class="op">:</span> <span class="tn">String</span>
+    , listenPort <span class="op">:</span> <span class="tn">Int</span>
+    , level <span class="op">:</span> <span class="tn">String</span>
+    , logFile <span class="op">:</span> <span class="tn">Maybe</span> <span class="tn">String</span>
+    }
+
+config <span class="op">:</span> <span class="tn">Decoder</span> <span class="tn">Config</span>
+config <span class="op">=</span>
+    <span class="tn">Decode</span>.succeed
+        (<span class="op">\</span>host listenPort level logFile <span class="op">-&gt;</span>
+            { host <span class="op">=</span> host, listenPort <span class="op">=</span> listenPort, level <span class="op">=</span> level, logFile <span class="op">=</span> logFile }
+        )
+        <span class="op">|&gt;</span> <span class="tn">Decode</span>.andMap (<span class="tn">Decode</span>.at [ <span class="st">&quot;server&quot;</span>, <span class="st">&quot;host&quot;</span> ] <span class="tn">Decode</span>.string)
+        <span class="op">|&gt;</span> <span class="tn">Decode</span>.andMap (<span class="tn">Decode</span>.at [ <span class="st">&quot;server&quot;</span>, <span class="st">&quot;port&quot;</span> ] <span class="tn">Decode</span>.int)
+        <span class="op">|&gt;</span> <span class="tn">Decode</span>.andMap (<span class="tn">Decode</span>.at [ <span class="st">&quot;logging&quot;</span>, <span class="st">&quot;level&quot;</span> ] <span class="tn">Decode</span>.string)
+        <span class="op">|&gt;</span> <span class="tn">Decode</span>.andMap (<span class="tn">Decode</span>.field <span class="st">&quot;logging&quot;</span> (<span class="tn">Decode</span>.optionalField <span class="st">&quot;file&quot;</span> <span class="tn">Decode</span>.string))</code></pre><p>Line by line:</p><ul><li><strong><code>Decode.succeed</code> starts with a function</strong> that builds the record, and each
+<code>andMap</code> feeds it one decoded value, in the order the arguments are written.
+To add a field to the config, add an argument and a line. <code>map2</code> and <code>map3</code>
+exist for the short cases.</li><li><strong><code>Decode.at [ &quot;server&quot;, &quot;host&quot; ]</code> is a path through the table tree.</strong> It finds
+the value whether the file wrote a <code>[server]</code> header with <code>host</code> under it, or
+<code>server.host = &quot;0.0.0.0&quot;</code> on one line. Your decoder does not know or care how
+the file was laid out.</li><li><strong><code>Decode.int</code> is where the type is checked.</strong> A value that is not an integer
+fails right here, and the error names the path. Nothing downstream needs to
+check again.</li><li><strong><code>optionalField</code> is <code>Nothing</code> when the key is absent</strong> and still an error when
+the key is present with the wrong type. That is the difference from <code>maybe</code>,
+which forgives both.</li></ul><p>Reading the file is one function:</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">FileSystem</span>
+<span class="kw">import</span> <span class="tn">FileSystem</span>.<span class="tn">Path</span> <span class="kw">exposing</span> (<span class="tn">Path</span>)
+<span class="kw">import</span> <span class="tn">Task</span> <span class="kw">exposing</span> (<span class="tn">Task</span>)
+
+loadConfig <span class="op">:</span> <span class="tn">FileSystem</span>.<span class="tn">Permission</span> <span class="op">-&gt;</span> <span class="tn">Path</span> <span class="op">-&gt;</span> <span class="tn">Task</span> <span class="tn">String</span> <span class="tn">Config</span>
+loadConfig fs path <span class="op">=</span>
+    <span class="tn">FileSystem</span>.readFile fs path
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.mapError <span class="tn">FileSystem</span>.errorToString
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen
+            (<span class="op">\</span>bytes <span class="op">-&gt;</span>
+                <span class="kw">when</span> <span class="tn">Decode</span>.fromBytes config bytes <span class="kw">is</span>
+                    <span class="tn">Ok</span> found <span class="op">-&gt;</span>
+                        <span class="tn">Task</span>.succeed found
+
+                    <span class="tn">Err</span> problem <span class="op">-&gt;</span>
+                        <span class="tn">Task</span>.fail (<span class="tn">Decode</span>.errorToString problem)
+            )</code></pre><ul><li><p><strong><a href="../node/FileSystem.html#readFile" class="code"><code>FileSystem.readFile</code></a> hands you <a href="../core/Bytes.html" class="code"><code>Bytes</code></a>. Hand the bytes on.</strong> <code>Decode.fromBytes</code>
+parses, checks what the document means (duplicate keys, a table defined
+twice) and decodes, in one call. It takes bytes rather than a string because
+a UTF-8 error can only be seen before the text has been repaired -- see
+<a href="#start-from-the-bytes">start from the bytes</a>.</p></li><li><p><strong>Every failure becomes one line of text</strong> through <code>errorToString</code>, with the
+path to the problem. Change <code>level = &quot;info&quot;</code> to <code>level = 3</code> and the program
+reports:</p><pre class="code"><code>at logging.level: expected a string, found an integer</code></pre></li><li><p><strong>That is the program's entire contact with TOML.</strong> From here on it holds a
+<code>Config</code>, and nothing else in it knows there was a file.</p></li></ul><h4 id="a-settings-file-the-program-creates-reads-and-updates">A settings file the program creates, reads and updates <a class="anchor" href="#a-settings-file-the-program-creates-reads-and-updates" aria-label="Link to this section">#</a></h4><p>This is the shape a TUI or a desktop tool has: a settings file the program
+writes on the first run, the user edits by hand, and the program writes again
+on every save. The whole point of this package is that the user's edits, their
+comments and their arrangement survive that last step.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Array</span> <span class="kw">exposing</span> (<span class="tn">Array</span>)
+<span class="kw">import</span> <span class="tn">Toml</span>
+<span class="kw">import</span> <span class="tn">Toml</span>.<span class="tn">Decode</span> <span class="kw">as</span> <span class="tn">Decode</span> <span class="kw">exposing</span> (<span class="tn">Decoder</span>)
+<span class="kw">import</span> <span class="tn">Toml</span>.<span class="tn">Edit</span> <span class="kw">as</span> <span class="tn">Edit</span>
+
+<span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Settings</span> <span class="op">=</span>
+    { theme <span class="op">:</span> <span class="tn">String</span>
+    , zones <span class="op">:</span> <span class="tn">Array</span> <span class="tn">String</span>
+    }
+
+defaults <span class="op">:</span> <span class="tn">Settings</span>
+defaults <span class="op">=</span>
+    { theme <span class="op">=</span> <span class="st">&quot;dark&quot;</span>, zones <span class="op">=</span> [ <span class="st">&quot;UTC&quot;</span> ] }</code></pre><p><strong>Loading.</strong> Three outcomes, and the difference between the second and the
+third is the one that matters:</p><pre class="code geng"><code>load <span class="op">:</span> <span class="tn">FileSystem</span>.<span class="tn">Permission</span> <span class="op">-&gt;</span> <span class="tn">Path</span> <span class="op">-&gt;</span> <span class="tn">Task</span> <span class="tn">String</span> <span class="tn">Toml</span>.<span class="tn">Document</span>
+load fs path <span class="op">=</span>
+    <span class="tn">FileSystem</span>.readFile fs path
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.map <span class="tn">Just</span>
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.onError
+            (<span class="op">\</span>problem <span class="op">-&gt;</span>
+                <span class="kw">if</span> <span class="tn">FileSystem</span>.errorIsNoSuchFileOrDirectory problem <span class="kw">then</span>
+                    <span class="tn">Task</span>.succeed <span class="tn">Nothing</span>
+
+                <span class="kw">else</span>
+                    <span class="tn">Task</span>.fail (<span class="tn">FileSystem</span>.errorToString problem)
+            )
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen
+            (<span class="op">\</span>found <span class="op">-&gt;</span>
+                <span class="kw">when</span> found <span class="kw">is</span>
+                    <span class="tn">Nothing</span> <span class="op">-&gt;</span>
+                        <span class="tn">Task</span>.succeed <span class="tn">Toml</span>.empty
+
+                    <span class="tn">Just</span> bytes <span class="op">-&gt;</span>
+                        <span class="kw">when</span> <span class="tn">Toml</span>.parseBytes bytes <span class="kw">is</span>
+                            <span class="tn">Ok</span> document <span class="op">-&gt;</span>
+                                <span class="tn">Task</span>.succeed document
+
+                            <span class="tn">Err</span> problem <span class="op">-&gt;</span>
+                                <span class="tn">Task</span>.fail (<span class="tn">Toml</span>.errorToString problem)
+            )</code></pre><ul><li><p><strong>No file yet means <a href="Toml.html#empty" class="code"><code>Toml.empty</code></a>.</strong> That is the first run, and it is not a
+special case anywhere else in the program: every key is missing from an empty
+document, and the save below adds keys that are missing.</p></li><li><p><strong>A file that will not parse is an error, and stays one.</strong> Do not write
+<code>Result.withDefault Toml.empty</code> here. It reads well and it means that a user
+who leaves a typo in the file gets an empty document written over their whole
+file on the next save. With the code above, <code>theme = dark</code> (no quotes) stops
+the program with:</p><pre class="code"><code>line 2, column 13: expected a value, but dark is not one</code></pre><p>and the file on disk is exactly as they left it.</p></li><li><p><strong>Any other I/O error is also an error.</strong> Permission denied is not &quot;no file&quot;.</p></li></ul><p><strong>Reading the values out of the document you are holding:</strong></p><pre class="code geng"><code>settings <span class="op">:</span> <span class="tn">Decoder</span> <span class="tn">Settings</span>
+settings <span class="op">=</span>
+    <span class="tn">Decode</span>.map2 (<span class="op">\</span>theme zones <span class="op">-&gt;</span> { theme <span class="op">=</span> theme, zones <span class="op">=</span> zones })
+        (<span class="tn">Decode</span>.optionalField <span class="st">&quot;theme&quot;</span> <span class="tn">Decode</span>.string
+            <span class="op">|&gt;</span> <span class="tn">Decode</span>.map (<span class="tn">Maybe</span>.withDefault defaults.theme)
+        )
+        (<span class="tn">Decode</span>.optionalField <span class="st">&quot;zones&quot;</span> (<span class="tn">Decode</span>.array <span class="tn">Decode</span>.string)
+            <span class="op">|&gt;</span> <span class="tn">Decode</span>.map (<span class="tn">Maybe</span>.withDefault defaults.zones)
+        )
+
+read <span class="op">:</span> <span class="tn">Toml</span>.<span class="tn">Document</span> <span class="op">-&gt;</span> <span class="tn">Result</span> <span class="tn">String</span> <span class="tn">Settings</span>
+read document <span class="op">=</span>
+    <span class="tn">Decode</span>.fromDocument settings document
+        <span class="op">|&gt;</span> <span class="tn">Result</span>.mapError <span class="tn">Decode</span>.errorToString</code></pre><ul><li><strong>Every key is optional and has a default</strong>, so a missing key -- on the first
+run, or because the user deleted a line -- is not an error. A key that is
+there with the wrong type still is, which is what you want: <code>theme = 3</code> is a
+mistake to report, not a default to fall back to.</li><li><strong><code>fromDocument</code> decodes the document you already parsed.</strong> The program keeps
+the <code>Document</code> for editing, so there is no reason to parse the file twice.</li></ul><p><strong>Writing the values back into that same document:</strong></p><pre class="code geng"><code>write <span class="op">:</span> <span class="tn">Settings</span> <span class="op">-&gt;</span> <span class="tn">Toml</span>.<span class="tn">Document</span> <span class="op">-&gt;</span> <span class="tn">Toml</span>.<span class="tn">Document</span>
+write current document <span class="op">=</span>
+    document
+        <span class="op">|&gt;</span> <span class="tn">Edit</span>.introduce [ <span class="st">&quot;theme&quot;</span> ]
+            { blankBefore <span class="op">=</span> <span class="tn">True</span>
+            , leading <span class="op">=</span> [ <span class="st">&quot; Colour scheme: \&quot;dark\&quot; or \&quot;light\&quot;.&quot;</span> ]
+            , trailing <span class="op">=</span> <span class="tn">Nothing</span>
+            }
+            (<span class="tn">Edit</span>.string current.theme)
+        <span class="op">|&gt;</span> <span class="tn">Edit</span>.introduce [ <span class="st">&quot;zones&quot;</span> ]
+            { blankBefore <span class="op">=</span> <span class="tn">True</span>
+            , leading <span class="op">=</span> [ <span class="st">&quot; Time zones, in the order they are shown.&quot;</span> ]
+            , trailing <span class="op">=</span> <span class="tn">Nothing</span>
+            }
+            (<span class="tn">Edit</span>.array (<span class="tn">Array</span>.map <span class="tn">Edit</span>.string current.zones))</code></pre><ul><li><strong><code>introduce</code> is <code>set</code> plus an explanation, written only the first time.</strong> When
+the key is not in the document, the value goes in with the comment block
+above it. When the key is already there, only the value is set and the
+comments -- whatever the user has made of them since -- are left alone.</li><li><strong><code>set</code> compares before it writes.</strong> A key whose value has not changed is not
+touched at all, spacing and comments included, so writing every key on every
+save is safe. That is what lets <code>write</code> be one function that does not need
+to know what changed.</li><li><strong>Values are built with <code>Edit.string</code>, <code>Edit.int</code>, <code>Edit.array</code> and the
+rest.</strong> Each one chooses a spelling for a value that has no source text yet.</li><li><strong>Keys under a <code>[header]</code> are the same call</strong> with a longer path:
+<code>Edit.introduce [ &quot;window&quot;, &quot;width&quot; ] ...</code> brings the <code>[window]</code> header with
+it when there is none. To explain the section itself, <code>Edit.setTableComments [ &quot;window&quot; ]</code>, guarded by <code>Edit.member</code> on its first key so it happens once.</li></ul><p><strong>Saving:</strong></p><pre class="code geng"><code>save <span class="op">:</span> <span class="tn">FileSystem</span>.<span class="tn">Permission</span> <span class="op">-&gt;</span> <span class="tn">Path</span> <span class="op">-&gt;</span> <span class="tn">Toml</span>.<span class="tn">Document</span> <span class="op">-&gt;</span> <span class="tn">Task</span> <span class="tn">String</span> {}
+save fs path document <span class="op">=</span>
+    <span class="tn">FileSystem</span>.writeFile fs (<span class="tn">Toml</span>.toBytes document) path
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.mapError <span class="tn">FileSystem</span>.errorToString
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.map (<span class="op">\</span>_ <span class="op">-&gt;</span> {})</code></pre><ul><li><strong><a href="Toml.html#toBytes" class="code"><code>Toml.toBytes</code></a> is the way back from <code>parseBytes</code></strong>, byte order mark included
+if there was one. <code>writeFile</code> creates the file or overwrites it.</li></ul><p><strong>Putting it together.</strong> Keep the <code>Document</code> in your model next to the
+<code>Settings</code>, because the document is the user's file and the settings are just
+what you read out of it. On start, <code>load</code>, then <code>read</code>. On every save,
+<code>write settings document |&gt; save fs path</code>. There is no separate &quot;first run&quot;
+code: the first run is a save onto <a href="Toml.html#empty" class="code"><code>Toml.empty</code></a>.</p><p>Here is what that looks like on disk. The first run, with no file, writes:</p><pre class="code"><code># Colour scheme: &quot;dark&quot; or &quot;light&quot;.
+theme = &quot;dark&quot;
+
+# Time zones, in the order they are shown.
+zones = [&quot;UTC&quot;]</code></pre><p>The user opens it, changes the theme, adds a note, and arranges the zones the
+way they like:</p><pre class="code"><code># Colour scheme: &quot;dark&quot; or &quot;light&quot;.
+theme = &quot;light&quot;   # easier on the eyes at work
+
+# Time zones, in the order they are shown.
+zones = [
+  &quot;Asia/Seoul&quot;,      # them
+  &quot;America/Chicago&quot;, # me
+]</code></pre><p><code>read</code> now gives <code>{ theme = &quot;light&quot;, zones = [ &quot;Asia/Seoul&quot;, &quot;America/Chicago&quot; ] }</code>.
+The program switches the theme back to <code>&quot;dark&quot;</code> and saves everything:</p><pre class="code"><code># Colour scheme: &quot;dark&quot; or &quot;light&quot;.
+theme = &quot;dark&quot;   # easier on the eyes at work
+
+# Time zones, in the order they are shown.
+zones = [
+  &quot;Asia/Seoul&quot;,      # them
+  &quot;America/Chicago&quot;, # me
+]</code></pre><p>One value changed. The note beside it stayed, the array the user arranged by
+hand was not rewritten because it already said what the program was setting it
+to, and the explanations were not written a second time.</p><h3 id="editing">Editing <a class="anchor" href="#editing" aria-label="Link to this section">#</a></h3><pre class="code geng"><code><span class="tn">Toml</span>.parseBytes source
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map (<span class="tn">Toml</span>.<span class="tn">Edit</span>.set [ <span class="st">&quot;server&quot;</span>, <span class="st">&quot;port&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.int <span class="nu">9090</span>))
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map <span class="tn">Toml</span>.toString</code></pre><p><code>set</code> changes only the value: the key keeps its spelling, the equals sign keeps
+the whitespace around it, and the comment on the line stays. A key that is not
+there yet is added at the end of the table it belongs to, indented to match its
+neighbours; if the table is not there either, a <code>[header]</code> comes with it.</p><p><strong>A value that is already what you are setting it to is left exactly as it is
+written</strong>, and that is the property that makes &quot;write my whole configuration
+back&quot; safe to do on every save. Setting a value replaces the whitespace inside
+it, so an array somebody arranged over four lines with a note against each
+element would otherwise be flattened onto one -- on the key nobody changed,
+because the program was saving some other key. The comparison is by value and
+not by text: <code>0x1F</code> and <code>31</code> are the same integer, <code>1.50</code> and <code>1.5</code> the same
+number, so nothing is rewritten to say what it already said.</p><p><code>respell</code> is <code>set</code> without that rule. It writes the value whether or not the
+file already means it, so it changes how the value is <em>written</em>, and the key
+keeps its comments and its place in the file. It is a separate function rather
+than a flag on <code>set</code> because the rule is worth keeping on by default: a program
+that rewrote spellings on every save would turn a user's own <code>'C:\Users'</code> back
+into a basic string every time. Use <code>respell</code> on the one key you mean to
+change. The usual case is a value your program used to write with <code>string</code> and
+now writes with <code>multilineString</code>, where <code>set</code> would leave every file written
+by the older version spelled the old way.</p><p>The value can be an array or an inline table as well as a scalar — <code>array</code> and
+<code>inlineTable</code> write them on one line. Replacing the whole inline table is also
+how to change something <em>inside</em> one, because a path stops at the brace: an
+inline table has no lines to insert into, so the boundary is drawn there rather
+than guessed at.</p><p><code>appendTo</code>, <code>insertAt</code>, <code>setAt</code>, <code>removeAt</code> and <code>moveAt</code> fill the gap that
+comparison leaves. It protects a hand-arranged array until the array actually
+changes, and at that point <code>set</code> has a new array to write and no old formatting
+to keep. These five change one element and leave the line breaks, the
+indentation and the comments of the others as they were:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.appendTo [ <span class="st">&quot;zones&quot;</span> ] (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;Europe/Oslo&quot;</span>)</code></pre><pre class="code"><code># Time zones, in the order they are shown.
+zones = [
+  &quot;Asia/Seoul&quot;,      # them
+  &quot;America/Chicago&quot;, # me
+  &quot;Europe/Oslo&quot;,
+]</code></pre><p>The new element is laid out like the one before it: on its own line with the
+same indent, or after a space if the array is on one line. It gets a trailing
+comma if the last element had one, and no comma if it did not. A key that is
+not there yet becomes a one-element array, so &quot;add this to my list&quot; is the same
+code whether or not the file has the list already.</p><p><code>insertAt</code> puts one anywhere in the list rather than on the end. The new
+element takes the line of the one it displaces, and that one moves down with
+the same indent; the note above them stays on the line it was written on, and
+the new element has none of its own, since a note is written against a value
+and this value is new.</p><p><code>setAt</code> compares before it writes, the way <code>set</code> does, and <code>respellAt</code> writes
+anyway. They are the same pair as <code>set</code> and <code>respell</code>, for one element instead
+of the whole key.</p><p><code>removeAt</code> takes the element's comment with it. Which comment belongs to which
+element is a convention of the same kind as the one for keys: <strong>a comment after
+an element's comma, up to the end of that line, belongs to that element</strong>, and
+everything after that line ending is the next element's indent. <code>setAt</code> and
+<code>removeAt</code> both take an index, and a negative one is out of range rather than
+counted from the end.</p><p><code>moveAt</code> is the one a <strong>Move Up</strong> button needs, and it exists because the other
+four cannot be assembled into it. A <code>removeAt</code> and an <code>insertAt</code> lose the note,
+each of them correctly: the first takes it away with the element and the second
+writes an element that has none. Walking the new order down the list with
+<code>setAt</code> keeps every note but keeps it against the <em>position</em>, so the move
+leaves <code># me</code> written against somebody else's city — silently, which is worse
+than losing it. <code>moveAt</code> takes the value and its note together, and the indent
+and the comma are the destination's, since those describe a place in the list
+rather than the thing in it:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Edit</span>.moveAt [ <span class="st">&quot;zones&quot;</span> ] <span class="nu">1</span> <span class="nu">0</span></code></pre><pre class="code"><code># Time zones, in the order they are shown.
+zones = [
+  &quot;America/Chicago&quot;, # me
+  &quot;Asia/Seoul&quot;,      # them
+]</code></pre><p>A path into an array of tables names its last item, which is the item TOML
+itself means by <code>[peer.tls]</code> or <code>peer.x = 1</code> after the second <code>[[peer]]</code>.</p><p><a href="Toml.Edit.html" class="code"><code>Toml.Edit</code></a> checks syntax and nothing else. A path that points at something a
+key cannot be added beside -- inside an inline table, say -- produces a file that
+<a href="Toml.Table.html#fromDocument" class="code"><code>Toml.Table.fromDocument</code></a> will reject, for the same reason and with the same
+message as if someone had typed it. Read an edited document back before writing
+it out if the paths were not yours to begin with.</p><p><code>rename</code> gives a key a new name and touches nothing else on the line, quoting
+the name if the grammar will not take it bare. <code>renameTable</code> does the same for a
+table, taking every header nested under it and every dotted key that spells the
+name out — and leaving the last part of a dotted key alone, since that one names
+the value rather than a table.</p><p><code>remove</code> takes a key out along with the comments that belong to it. Which ones
+those are is a convention, since TOML does not say, and it is this one:</p><ul><li><strong>Leading</strong> — own-line comments directly above a key, no blank line between.
+They go when it goes.</li><li><strong>Trailing</strong> — a comment after the value on the same line.</li><li><strong>Floating</strong> — anything after a blank line belongs to nobody and survives.</li><li><strong>Header</strong> — comments before the first key belong to the document.</li></ul><p>The blank line is the escape hatch, and it is worth knowing about: a comment
+block that introduces a whole section rather than the one key beneath it should
+have a blank line under it, or deleting that key will take the heading too.</p><p>The blank line <em>above</em> the block goes with the key as well, but only when the
+block leaves a blank line or the end of the file below it. That is what makes
+<code>remove</code> the inverse of <code>introduce</code>: a program that writes a key when a setting
+is on and takes it out when the setting goes back to its default would
+otherwise leave one empty line behind on every cycle. A block with a blank line
+on one side only keeps it, since that one separates what is above the key from
+what is below, and both of those are staying.</p><p><code>setComments</code> writes back what <code>comments</code> reads, in the same shape, so the two
+are inverses. Adding a trailing comment to a line that had none puts a space in
+front of it; taking one off takes that whitespace with it. <code>blankBefore</code> is
+whether an empty line sits above the block, which is here because there is no
+other way to ask for one -- a document is a list of expressions and has no
+lines to insert between.</p><p><code>introduce</code> is <code>set</code> and <code>setComments</code> in one call, except that the comments
+are written <strong>only when the key was not already there</strong>. It is the shape a
+program keeping a config file wants: every key it invents arrives with a
+sentence saying what it is for, and the user who deletes that sentence, or
+rewrites it in their own language, does not get corrected on the next save.</p><p><code>tableComments</code> and <code>setTableComments</code> do the same for a <code>[header]</code> line, which
+owns the block above it the way a key does -- <code>removeTable</code> already took it with
+the table, and now it can be read and written. For an array of tables that is
+the <em>first</em> <code>[[header]]</code>, where <a href="Toml.Encode.html" class="code"><code>Toml.Encode</code></a> puts them, because the block
+explains the key rather than one item; it is the one path in the module that
+does not mean the last item.</p><h3 id="writing-one-that-may-not-exist-yet">Writing one that may not exist yet <a class="anchor" href="#writing-one-that-may-not-exist-yet" aria-label="Link to this section">#</a></h3><p><a href="Toml.html#empty" class="code"><code>Toml.empty</code></a> is a document with nothing in it. Every key is missing from it and
+<code>set</code> adds a key that is missing, so creating the file and updating it are the
+same code:</p><pre class="code geng"><code>(<span class="kw">when</span> found <span class="kw">is</span>
+    <span class="tn">Nothing</span> <span class="op">-&gt;</span>
+        <span class="tn">Ok</span> <span class="tn">Toml</span>.empty
+
+    <span class="tn">Just</span> bytes <span class="op">-&gt;</span>
+        <span class="tn">Toml</span>.parseBytes bytes
+)
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map (<span class="tn">Toml</span>.<span class="tn">Edit</span>.introduce [ <span class="st">&quot;theme&quot;</span> ] note (<span class="tn">Toml</span>.<span class="tn">Edit</span>.string <span class="st">&quot;dark&quot;</span>))
+    <span class="op">|&gt;</span> <span class="tn">Result</span>.map <span class="tn">Toml</span>.toBytes</code></pre><p>Without it a program needs a second path that writes the file from scratch,
+which is a second place to keep the shape of the file and the first place for
+the two to disagree.</p><p><a href="Toml.html#empty" class="code"><code>Toml.empty</code></a> is for a file that is not there. A file that is there and fails to
+parse must stay an <code>Err</code> -- <code>Result.withDefault Toml.empty</code> would turn a typo in
+the user's config into an empty document and write it back over their file on
+the next save.</p><h3 id="writing-one-from-scratch">Writing one from scratch <a class="anchor" href="#writing-one-from-scratch" aria-label="Link to this section">#</a></h3><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Encode</span>.toString
+    [ <span class="tn">Toml</span>.<span class="tn">Encode</span>.field <span class="st">&quot;name&quot;</span> (<span class="tn">Toml</span>.<span class="tn">Encode</span>.string <span class="st">&quot;widget&quot;</span>)
+    , <span class="tn">Toml</span>.<span class="tn">Encode</span>.field <span class="st">&quot;server&quot;</span>
+        (<span class="tn">Toml</span>.<span class="tn">Encode</span>.table
+            [ <span class="tn">Toml</span>.<span class="tn">Encode</span>.field <span class="st">&quot;host&quot;</span> (<span class="tn">Toml</span>.<span class="tn">Encode</span>.string <span class="st">&quot;example.com&quot;</span>)
+            , <span class="tn">Toml</span>.<span class="tn">Encode</span>.field <span class="st">&quot;port&quot;</span> (<span class="tn">Toml</span>.<span class="tn">Encode</span>.int <span class="nu">8080</span>)
+            ]
+        )
+    ]</code></pre><pre class="code"><code>name = &quot;widget&quot;
+
+[server]
+host = &quot;example.com&quot;
+port = 8080</code></pre><p><code>commented</code> explains a field, since a file nobody can read is not much better
+than no file:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Encode</span>.field <span class="st">&quot;port&quot;</span> (<span class="tn">Toml</span>.<span class="tn">Encode</span>.int <span class="nu">8080</span>)
+    <span class="op">|&gt;</span> <span class="tn">Toml</span>.<span class="tn">Encode</span>.commented
+        { leading <span class="op">=</span> [ <span class="st">&quot; What to listen on.&quot;</span> ], trailing <span class="op">=</span> <span class="tn">Just</span> <span class="st">&quot; http&quot;</span> }</code></pre><p>There is no blank-line setting to go with it, unlike in <a href="Toml.Edit.html" class="code"><code>Toml.Edit</code></a>, because a
+file this wrote has no author to have an opinion about its spacing: a commented
+field gets a blank line above it, and not at the top of a file or under a
+<code>[header]</code>, where there is nothing above to be held off.</p><p>You choose the shape rather than a heuristic choosing it: <code>table</code> and
+<code>tableArray</code> write <code>[header]</code> sections, <code>inlineTable</code> and <code>array</code> write braces
+and brackets. Fields come out in the order you gave them — except that a table's
+own keys are written before its sections, because a key written after a
+<code>[header]</code> would land inside that header's table instead.</p><p>You choose the string form too. <code>string</code> writes a basic string, <code>&quot;...&quot;</code> on one
+line with <code>\n</code> for a newline, and it always will, so no program's output
+changes under it. A value with lines in it reads better as <code>multilineString</code>,
+which writes a <code>&quot;&quot;&quot;</code> block:</p><pre class="code geng"><code><span class="tn">Toml</span>.<span class="tn">Encode</span>.field <span class="st">&quot;notes&quot;</span>
+    (<span class="tn">Toml</span>.<span class="tn">Encode</span>.multilineString <span class="st">&quot;One line.\nAnd another.\n&quot;</span>)</code></pre><pre class="code"><code>notes = &quot;&quot;&quot;
+One line.
+And another.
+&quot;&quot;&quot;</code></pre><p><code>literalString</code> and <code>multilineLiteralString</code> write the two forms that have no
+escapes at all, <code>'...'</code> and <code>'''...'''</code>. Both return a <a href="../core/Maybe.html" class="code"><code>Maybe</code></a>, because an
+apostrophe cannot be written inside <code>'...'</code> at all, and quietly writing some
+other form instead would let a key change shape between two saves because
+somebody typed one. Falling back to another form is one line with
+<a href="../core/Maybe.html#withDefault" class="code"><code>Maybe.withDefault</code></a>, and then the choice is visible in your code. <a href="Toml.Edit.html" class="code"><code>Toml.Edit</code></a>
+has the same four constructors, and <a href="Toml.Literal.html" class="code"><code>Toml.Literal</code></a> is where all of them come
+from.</p><h3 id="two-layers-and-you-pick">Two layers, and you pick <a class="anchor" href="#two-layers-and-you-pick" aria-label="Link to this section">#</a></h3><p><strong><a href="Toml.Ast.html" class="code"><code>Toml.Ast</code></a></strong> is the file: a list of expressions in the order they appear,
+each carrying the exact whitespace around it and the exact spelling of every
+value. This is what an editing API works on.</p><p><strong><a href="Toml.Table.html" class="code"><code>Toml.Table</code></a></strong> is what the file <em>says</em>: keys resolved, dotted keys expanded,
+arrays of tables assembled, in a <a href="../core/Dict.html" class="code"><code>Dict</code></a>. It remembers nothing about
+formatting, because none of that is part of what a TOML document means. This is
+what a program that only wants to read its configuration should use.</p><p>It goes one way. A file is written from the AST, never from the table, because
+the table is precisely what has forgotten how the file was written.
+<a href="Toml.Decode.html#fromDocument" class="code"><code>Toml.Decode.fromDocument</code></a> reads a document you are already holding — one you
+parsed in order to edit it — so that a program editing a file and a program
+reading it need not parse it twice.</p><p>The second is built from the first, and building it is where a document gets
+rejected for the things a grammar cannot see -- <code>[a]</code> written twice, a key
+defined twice, a dotted key reaching into a table a header already defined.</p><h3 id="positions-are-not-in-the-ast">Positions are not in the AST <a class="anchor" href="#positions-are-not-in-the-ast" aria-label="Link to this section">#</a></h3><p>A row number goes stale the moment a line is inserted above it. A column number
+survives that but cannot tell a tab from eight spaces, and cannot represent the
+alignment you chose between two tokens.</p><p>So instead of positions, each node holds the string that was actually there:
+<code>indent</code>, <code>wsBeforeEq</code>, <code>trailing</code>. Rows and columns still exist in parse
+<em>errors</em>, where they describe a file that is not about to change.</p><p>The same idea covers values. <a href="../core/BigDecimal.html" class="code"><code>BigDecimal</code></a> reads <code>1.50</code> and <code>1.5</code> as the same
+number, which is correct and is exactly why a value alone cannot be written back
+out. Every scalar carries its source text next to its meaning.</p><h3 id="start-from-the-bytes">Start from the bytes <a class="anchor" href="#start-from-the-bytes" aria-label="Link to this section">#</a></h3><pre class="code geng"><code><span class="tn">Toml</span>.parseBytes <span class="op">:</span> <span class="tn">Bytes</span> <span class="op">-&gt;</span> <span class="tn">Result</span> <span class="tn">Error</span> <span class="tn">Document</span>   <span class="co">-- this one</span>
+<span class="tn">Toml</span>.parse      <span class="op">:</span> <span class="tn">String</span> <span class="op">-&gt;</span> <span class="tn">Result</span> <span class="tn">Error</span> <span class="tn">Document</span>  <span class="co">-- for when you already have text</span>
+<span class="tn">Toml</span>.toBytes    <span class="op">:</span> <span class="tn">Document</span> <span class="op">-&gt;</span> <span class="tn">Bytes</span>
+<span class="tn">Toml</span>.toString   <span class="op">:</span> <span class="tn">Document</span> <span class="op">-&gt;</span> <span class="tn">String</span></code></pre><p><code>toBytes</code> is the way back, and the byte order mark rides along with it.</p><p><code>parseBytes</code> is the real entry point, because two of the things that make a TOML
+file invalid are decided before there is a <a href="../core/String.html" class="code"><code>String</code></a> to look at. <a href="../core/Bytes.html#toString" class="code"><code>Bytes.toString</code></a>
+is a strict UTF-8 decode, so a bad byte sequence is caught there; by the time you
+hold a <a href="../core/String.html" class="code"><code>String</code></a>, the error has been repaired into <code>U+FFFD</code>, which is a legal TOML
+character and cannot be found again. And only the bytes know whether there was
+a byte order mark: stock Gren's decode silently removes one, and Geng's keeps it
+as a character, so <code>parseBytes</code> asks the bytes and takes it off either way.</p><h3 id="conformance">Conformance <a class="anchor" href="#conformance" aria-label="Link to this section">#</a></h3><p>Everything is checked against the official
+<a href="https://github.com/toml-lang/toml-test">toml-test</a> suite, filtered to the
+1.1.0 manifest, read off the disk at run time.</p><p><strong>Which TOML 1.1?</strong> The answer has moved before, so to be exact: the one in
+<code>vendor/toml-test/tests/files-toml-1.1.0</code> at the commit the submodule is pinned
+to, <code>bc8f2c2</code> (<code>v2.2.0-16-gbc8f2c2</code>). Compared with the 1.0.0 manifest beside
+it, that version adds <code>\x</code> and <code>\e</code> escapes, newlines and trailing commas inside
+inline tables, and optional seconds in times and date-times, and it settles
+that a lone carriage return inside a multi-line string is invalid. It does
+<strong>not</strong> add the Unicode bare keys that were proposed for 1.1 and withdrawn
+before release; an unquoted key is still just <code>a-b_1</code>. The submodule is pinned
+so that this paragraph stays true.</p><div class="table"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>valid files that parse and lower</td><td>220 / 220</td></tr><tr><td>valid files that round-trip byte for byte</td><td>220 / 220</td></tr><tr><td>valid files whose values match the suite's JSON</td><td>220 / 220</td></tr><tr><td>invalid files rejected</td><td>494 / 494</td></tr></tbody></table></div><p>Nine of those invalid files never reach the parser: they are not valid UTF-8,
+deliberately, and the decode refuses them.</p><p>Syntactically-fine <em>invalid</em> files round-trip too, all 485 of them. That is not
+generosity -- it is the point. Round-tripping is a property of the AST, not a
+reward for being valid.</p><h3 id="what-it-is-built-on">What it is built on <a class="anchor" href="#what-it-is-built-on" aria-label="Link to this section">#</a></h3><ul><li><a href="https://packages.gren-lang.org/"><code>gilramir/gren-bignum</code></a> for integers with no
+width and decimals with no rounding, so <code>9223372036854775807</code> and <code>0.1</code> are
+both exact.</li><li><a href="https://packages.gren-lang.org/package/gilramir/gren-civil-time"><code>gilramir/gren-civil-time</code></a>
+for the four date and time shapes, kept lexical so that <code>-07:00</code> survives
+instead of being normalised away.</li></ul><h3 id="tests">Tests <a class="anchor" href="#tests" aria-label="Link to this section">#</a></h3><pre class="code"><code>devbox run test          # 241 checks, ~1.1s, no network
+devbox run conformance   # the official toml-test runner; needs Go</code></pre><h4 id="first-the-one-thing-that-has-to-be-beside-the-repo">First, the one thing that has to be beside the repo <a class="anchor" href="#first-the-one-thing-that-has-to-be-beside-the-repo" aria-label="Link to this section">#</a></h4><p><strong>The test corpus is a git submodule.</strong> <code>vendor/toml-test</code> holds the 714 files
+the suite reads, and it is pinned to one commit — which is load-bearing rather
+than tidiness, because the suites assert exact counts (220 valid files, 485
+invalid ones, 32 date-times). A floating checkout would turn an upstream
+addition into a local failure.</p><pre class="code"><code>git clone --recurse-submodules &lt;this repo&gt;</code></pre><p><strong>If you already cloned without <code>--recurse-submodules</code></strong>, <code>vendor/toml-test</code> is
+an empty directory and three of the nine suites cannot start:</p><pre class="code"><code>=== SUITE ERRORS ===
+RoundTrip: setUpSuite: ENOENT: no such file or directory,
+           open '../vendor/toml-test/tests/files-toml-1.1.0'
+Semantics: setUpSuite: ...
+Values:    setUpSuite: ...
+
+FAILED — 178 passed, 0 failed, 11 errored</code></pre><p><code>0 failed, 11 errored</code> is the signature: nothing is wrong with the library,
+three suites just have nothing to read. Fix it in place, no re-clone needed:</p><pre class="code"><code>git submodule update --init</code></pre><h4 id="what-the-two-commands-check">What the two commands check <a class="anchor" href="#what-the-two-commands-check" aria-label="Link to this section">#</a></h4><p><code>devbox run test</code> runs <code>tests/</code>, which reads the corpus off the disk rather than
+from a baked-in fixture, so it follows the submodule rather than a snapshot of
+it. Nine suites, in ~0.9s and with no network:</p><div class="table"><table><thead><tr><th>suite</th><th>asks</th></tr></thead><tbody><tr><td><code>RoundTrip</code></td><td>does every file come back from the writer byte for byte?</td></tr><tr><td><code>Semantics</code></td><td>are exactly the right files accepted and rejected?</td></tr><tr><td><code>Values</code></td><td>does each one read as the values <code>toml-test</code>'s own JSON says?</td></tr><tr><td><code>Numbers</code>, <code>Literals</code></td><td>every number and string literal in the suite, in isolation</td></tr><tr><td><code>Decoding</code>, <code>Editing</code>, <code>Encoding</code></td><td>the three APIs, hand-written</td></tr><tr><td><code>Examples</code></td><td>the examples in the doc comments, against the file from toml.io</td></tr></tbody></table></div><p>The first three are the ones that need the submodule.</p><p><code>devbox run conformance</code> shells into <code>toml-test/</code> and runs the <strong>official Go
+runner</strong> against both the decoder and encoder interfaces. It needs Go, and a
+network the first time to install the runner into <code>toml-test/.bin</code>:</p><pre class="code"><code>  valid tests: 214 passed,  0 failed
+encoder tests: 214 passed,  0 failed
+invalid tests: 467 passed,  0 failed</code></pre><p>The two runs are not redundant. <code>toml-test</code> embeds its own corpus and compares
+with the official Go implementation; <code>tests/</code> uses the newer pinned checkout, a
+comparator written independently in Gren, and the byte-for-byte round trip,
+which <code>toml-test</code> has no notion of. A bug has to fool two comparators about two
+snapshots to get through.</p><h4 id="regenerating-the-fixtures">Regenerating the fixtures <a class="anchor" href="#regenerating-the-fixtures" aria-label="Link to this section">#</a></h4><p><code>tests/src/Numbers.gren</code> and <code>tests/src/Literals.gren</code> are generated from the
+corpus. The Gren around the generated tables lives in <code>tools/templates/</code>, as
+<code>.gren</code> files with jinja2 placeholders where the rows go, so the scripts hold
+extraction and nothing else. Both reproduce their file byte for byte, so a diff
+after regenerating means the template and the file have drifted:</p><pre class="code"><code>devbox run gen           # both scripts, from the repo root</code></pre></section></main></div><footer>Geng 0.1.0 standard library · <a href="../llms.txt">llms.txt</a> · made by geng 0.1.0 · <a href="https://geng-lang.org">geng-lang.org</a></footer></body></html>

@@ -1,4 +1,4 @@
-## Test.Distribution  (test 5.0.0)
+## Test.Distribution  (test 0.1.0)
 
 Builds for every target.
 

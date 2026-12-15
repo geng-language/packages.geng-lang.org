@@ -1,4 +1,4 @@
-## UInt64  (core 7.4.2)
+## UInt64  (core 0.1.0)
 
 Builds for every target.
 
