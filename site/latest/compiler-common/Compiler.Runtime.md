@@ -107,7 +107,7 @@ builtNames : String
 ```
 
 [built](#built) as a sentence names it, for the messages that refuse a
-runtime: `any, browser, node, beam, os and host`.
+runtime: `any, browser, node, beam, os, linux, windows and host`.
 
 ## Targets
 

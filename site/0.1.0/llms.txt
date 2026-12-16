@@ -2,7 +2,7 @@
 
 > Every module of every package here, as markdown: its comment, and each name's signature and comment. `geng doc` shows the same from a terminal.
 
-## beam 0.1.0
+## beam
 
 Geng on the BEAM: its platform, OTP wrappers, and processes
 
@@ -17,7 +17,7 @@ Geng on the BEAM: its platform, OTP wrappers, and processes
 - [Beam.Table](beam/Beam.Table.md): An ETS table whose keys and values are Geng's.
 - [Beam.Worker](beam/Beam.Worker.md): A Geng task an OTP supervisor starts, restarts and stops.
 
-## browser 0.1.0
+## browser
 
 Geng in the browser: HTML over a virtual DOM, and programs over tasks
 
@@ -39,7 +39,7 @@ Geng in the browser: HTML over a virtual DOM, and programs over tasks
 - [Svg.Attributes](browser/Svg.Attributes.md): The attributes of SVG elements, each a string as SVG writes it: lengths in the user's units or with a CSS unit, color...
 - [WebSocket](browser/WebSocket.md): A WebSocket client.
 
-## civil-time 0.1.0
+## civil-time
 
 Calendar dates and clock times, with or without an offset from UTC
 
@@ -48,7 +48,7 @@ Calendar dates and clock times, with or without an offset from UTC
 - [Civil.Offset](civil-time/Civil.Offset.md): A fixed offset from UTC, as written in a date-time.
 - [Civil.Time](civil-time/Civil.Time.md): A time of day, with no date and no time zone.
 
-## compiler-common 0.1.0
+## compiler-common
 
 Common functionality of the Geng compiler
 
@@ -75,7 +75,7 @@ Common functionality of the Geng compiler
 - [SemanticVersionRange](compiler-common/SemanticVersionRange.md): A module for working with ranges of semantic versions, like `1.0.0 <= v < 2.0.0`, or `1.0.0 <= v` for a range with no...
 - [String.EditDistance](compiler-common/String.EditDistance.md): Functions for working with Levenshtein distance on `String`s.
 
-## compiler-node 0.1.0
+## compiler-node
 
 Node specific functionality of the Geng compiler
 
@@ -84,7 +84,7 @@ Node specific functionality of the Geng compiler
 - [Compiler.Package](compiler-node/Compiler.Package.md): A module for loading and saving the outline and source code of packages (projects whose `geng.toml` has a `[package]`...
 - [Compiler.Paths](compiler-node/Compiler.Paths.md): Paths commonly used by the compiler.
 
-## core 0.1.0
+## core
 
 Geng's core modules
 
@@ -105,6 +105,7 @@ Geng's core modules
 - [Dict](core/Dict.md): A dictionary mapping unique keys to values.
 - [Extern](core/Extern.md): What an `@extern` hands back when the value is the host's own business.
 - [Float32](core/Float32.md): The conversions of a 32-bit IEEE 754 floating-point number.
+- [Geng](core/Geng.md): What a program can say about the Geng that built it.
 - [Inbound](core/Inbound.md): Checking a value that only Erlang could have supplied.
 - [Inspect](core/Inspect.md): Turning a value into a string a person can read.
 - [Int16](core/Int16.md): The bounds and the conversions of a 16-bit signed integer.
@@ -131,28 +132,26 @@ Geng's core modules
 - [UInt32](core/UInt32.md): The bounds and the conversions of a 32-bit unsigned integer.
 - [UInt64](core/UInt64.md): The bounds and the conversions of a 64-bit unsigned integer.
 - [UInt8](core/UInt8.md): The bounds and the conversions of an 8-bit unsigned integer, a byte.
-- [Unicode](core/Unicode.md): The Unicode version `core` was built against.
-- [Unicode.Grapheme](core/Unicode.Grapheme.md): UAX #29's extended grapheme cluster boundaries, one character at a time.
 
-## crypto 0.1.0
+## crypto
 
 Keys, encryption, signatures, key derivation and digests over WebCrypto
 
 - [Crypto](crypto/Crypto.md): This module gives access to various cryptographic functions provided by the Web Crypto API.
 
-## format 0.1.0
+## format
 
 The Geng formatter library
 
 - [Formatter](format/Formatter.md): The Formatter package takes a parsed Geng source file and produces a canonically formatted string.
 
-## log 0.1.0
+## log
 
 Logging everywhere: OTP's logger on the BEAM, standard error elsewhere
 
 - [Log](log/Log.md): Diagnostics about a program, for whoever runs it.
 
-## node 0.1.0
+## node
 
 Run Geng on Node.js
 
@@ -168,7 +167,7 @@ Run Geng on Node.js
 - [WebSocketServer](node/WebSocketServer.md): Create a WebSocket server that can accept connections and exchange messages.
 - [WebSocketServer.Connection](node/WebSocketServer.Connection.md): Read from, send to, and close WebSocket connections.
 
-## os 0.1.0
+## os
 
 Geng as a native executable: its platform
 
@@ -182,7 +181,7 @@ Geng as a native executable: its platform
 - [Os.Random](os/Os.Random.md): Random bytes from the system's secure generator, for keys and nonces: `getrandom(2)` on Linux and `rand_s` on Windows, which asks the generator `BCryptGenRandom` does.
 - [Os.Signal](os/Os.Signal.md): Signals another program sends this one, delivered into a `Source` as any other event is.
 
-## protobuf 0.1.0
+## protobuf
 
 The protobuf runtime that code from geng generate protobuf is written against
 
@@ -191,13 +190,13 @@ The protobuf runtime that code from geng generate protobuf is written against
 - [Protobuf.Rule](protobuf/Protobuf.Rule.md): Why a decode failed.
 - [Protobuf.Unknown](protobuf/Protobuf.Unknown.md): The fields a message holds that its schema does not name.
 
-## simulation 0.1.0
+## simulation
 
 Task programs on a simulated clock, every path and by seed: geng simulate
 
 - [Simulation](simulation/Simulation.md): Tasks run on a simulated clock, for `geng simulate`.
 
-## test 0.1.0
+## test
 
 Write unit and fuzz tests for Geng code.
 
@@ -210,26 +209,26 @@ Write unit and fuzz tests for Geng code.
 - [Test.Runner.Failure](test/Test.Runner.Failure.md): The reason a test failed.
 - [Test.Scaling](test/Test.Scaling.md): Hold a function to how its work grows: linear, n log n or quadratic.
 
-## test-runner-beam 0.1.0
+## test-runner-beam
 
 For running geng-language/test suites on the BEAM
 
 - [Test.Beam](test-runner-beam/Test.Beam.md): What a test on the BEAM does with processes: start one that is stopped when its test ends, and receive what one sends.
 - [Test.Runner.Beam](test-runner-beam/Test.Runner.Beam.md): Run test suites on the BEAM and write the results to the console.
 
-## test-runner-node 0.1.0
+## test-runner-node
 
 For running geng-language/test suites on Node
 
 - [Test.Runner.Node](test-runner-node/Test.Runner.Node.md): Run test suites on Node and write the results to the terminal.
 
-## test-runner-os 0.1.0
+## test-runner-os
 
 For running geng-language/test suites as native executables
 
 - [Test.Runner.Os](test-runner-os/Test.Runner.Os.md): Run test suites as a native program and write the results to the terminal.
 
-## toml 0.1.0
+## toml
 
 A TOML 1.1 parser that preserves comments and formatting
 
@@ -241,7 +240,7 @@ A TOML 1.1 parser that preserves comments and formatting
 - [Toml.Literal](toml/Toml.Literal.md): Writing a value that was not read from a file.
 - [Toml.Table](toml/Toml.Table.md): The other layer: a TOML document as the data it describes.
 
-## url 0.1.0
+## url
 
 Create and parse URLs.
 
@@ -250,7 +249,7 @@ Create and parse URLs.
 - [Url.Parser](url/Url.Parser.md): Parsing a URL's path, and its query and fragment, into your own types.
 - [Url.Parser.Query](url/Url.Parser.Query.md): Parsing a URL's query, its `?name=value` pairs, for `Url.Parser`.
 
-## web-streams 0.1.0
+## web-streams
 
 Web Streams: readable, writable and transforming streams of values
 
