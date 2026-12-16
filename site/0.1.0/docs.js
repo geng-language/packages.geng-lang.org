@@ -85,11 +85,41 @@
     });
   }
 
-  // The module list keeps the current module in sight, without moving the page.
+  // The header's height, for the sticky module list below it and for anchors.
+  var top = document.querySelector(".top");
+  function topHeight() { document.documentElement.style.setProperty("--top", top.offsetHeight + "px"); }
+  if (top) {
+    topHeight();
+    if (window.ResizeObserver) new ResizeObserver(topHeight).observe(top);
+  }
+
+  // A link clicked in the module list is where it was on the screen when
+  // its page loads, though the list is not the same on every page: each
+  // module's page opens that module's contents. A page reached another
+  // way scrolls the list only as far as it must to show the current
+  // module. The page itself does not move.
   var side = document.querySelector(".side");
-  var current = document.querySelector(".side li.current");
-  if (side && current && side.scrollHeight > side.clientHeight) {
-side.scrollTop = current.offsetTop - side.offsetTop - 80;
+  var current = document.querySelector(".side li.current > a");
+  if (side) {
+    var key = "geng-docs-side";
+    try {
+      var kept = JSON.parse(sessionStorage.getItem(key) || "null");
+      sessionStorage.removeItem(key);
+      if (kept && current && current.href.split("#")[0] === kept.href) {
+        side.scrollTop += current.getBoundingClientRect().top - side.getBoundingClientRect().top - kept.at;
+      }
+      side.addEventListener("click", function (e) {
+        var a = e.target.closest("a");
+        if (a && a.href) {
+          sessionStorage.setItem(key, JSON.stringify({ href: a.href.split("#")[0], at: a.getBoundingClientRect().top - side.getBoundingClientRect().top }));
+        }
+      });
+    } catch (e) {}
+    if (current) {
+      var box = side.getBoundingClientRect(), link = current.getBoundingClientRect();
+      if (link.top < box.top) side.scrollTop -= box.top - link.top;
+      else if (link.bottom > box.bottom) side.scrollTop += link.bottom - box.bottom;
+    }
   }
 
   // The package's filter: modules, and on a module's page the names, that contain what is typed.

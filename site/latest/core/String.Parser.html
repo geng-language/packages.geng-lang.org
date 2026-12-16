@@ -82,7 +82,7 @@ script: <code>é</code> and <code>١</code> carry a word on as <code>e</code> an
 to help with parsers like this:</p><pre class="code geng"><code>succeed identity
   <span class="op">|&gt;</span> skip (keyword <span class="st">&quot;let&quot;</span>)
   <span class="op">|&gt;</span> skip spaces
-  <span class="op">|&gt;</span> keep grenVar
+  <span class="op">|&gt;</span> keep gengVar
   <span class="op">|&gt;</span> skip spaces
   <span class="op">|&gt;</span> skip (token <span class="st">&quot;=&quot;</span>)</code></pre><p>The trouble is that <a href="#spaces" class="code"><code>spaces</code></a> may chomp zero characters (to handle expressions
 like <code>[1,2]</code> and <code>[ 1 , 2 ]</code>) and in this case, it would mean <code>letters</code> could
@@ -317,8 +317,8 @@ time linear in n.</p><p>It costs O(1) per item beyond the item parser, and colle
 spaces <span class="op">=</span>
   chompWhile (<span class="op">\</span>c <span class="op">-&gt;</span> c <span class="op">==</span> <span class="st">' '</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\n'</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\r'</span>)</code></pre><p>So if you need something different (like tabs) just define an alternative with
 the necessary tweaks! Check out <a href="#lineComment">lineComment</a> and
-<a href="#multiComment">multiComment</a> for more complex situations.</p><p>It costs O(k) in the k characters it chomps.</p></div></section><section class="entry value" id="lineComment"><div class="decl"><pre class="sig"><code><a class="name" href="#lineComment">lineComment</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#lineComment" aria-label="Link to lineComment">#</a></div><div class="doc"><p>Parse single-line comments:</p><pre class="code geng"><code>gren <span class="op">:</span> <span class="tn">Parser</span> {}
-gren <span class="op">=</span>
+<a href="#multiComment">multiComment</a> for more complex situations.</p><p>It costs O(k) in the k characters it chomps.</p></div></section><section class="entry value" id="lineComment"><div class="decl"><pre class="sig"><code><a class="name" href="#lineComment">lineComment</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#lineComment" aria-label="Link to lineComment">#</a></div><div class="doc"><p>Parse single-line comments:</p><pre class="code geng"><code>geng <span class="op">:</span> <span class="tn">Parser</span> {}
+geng <span class="op">=</span>
   lineComment <span class="st">&quot;--&quot;</span>
 
 js <span class="op">:</span> <span class="tn">Parser</span> {}
@@ -394,8 +394,8 @@ useful for chomping whitespace or variable names:</p><pre class="code geng"><cod
 whitespace <span class="op">=</span>
   chompWhile (<span class="op">\</span>c <span class="op">-&gt;</span> c <span class="op">==</span> <span class="st">' '</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\t'</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\n'</span> <span class="op">||</span> c <span class="op">==</span> <span class="st">'\r'</span>)
 
-grenVar <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">String</span>
-grenVar <span class="op">=</span>
+gengVar <span class="op">:</span> <span class="tn">Parser</span> <span class="tn">String</span>
+gengVar <span class="op">=</span>
   succeed {}
     <span class="op">|&gt;</span> skip (chompIf <span class="tn">Char</span>.isLower)
     <span class="op">|&gt;</span> skip (chompWhile (<span class="op">\</span>c <span class="op">-&gt;</span> <span class="tn">Char</span>.isAlphaNum c <span class="op">||</span> c <span class="op">==</span> <span class="st">'_'</span>))
@@ -412,8 +412,8 @@ comment <span class="op">=</span>
 though. It can be trickier than it looks!</p><p>It costs O(k·m) at worst, k being the number of characters it passes and m the
 length of the string it looks for, because it tries that string at each
 character and stops at the first difference.</p></div></section><section class="entry value" id="chompUntilEndOr"><div class="decl"><pre class="sig"><code><a class="name" href="#chompUntilEndOr">chompUntilEndOr</a> : <a class="tn" href="String.html#String" title="String.String">String</a> <span class="op">-&gt;</span> <a class="tn" href="#Parser" title="String.Parser.Parser">Parser</a> {}</code></pre><a class="anchor" href="#chompUntilEndOr" aria-label="Link to chompUntilEndOr">#</a></div><div class="doc"><p>Chomp until you see a certain string or until you run out of characters to
-chomp! You could define single-line comments like this:</p><pre class="code geng"><code>gren <span class="op">:</span> <span class="tn">Parser</span> {}
-gren <span class="op">=</span>
+chomp! You could define single-line comments like this:</p><pre class="code geng"><code>geng <span class="op">:</span> <span class="tn">Parser</span> {}
+geng <span class="op">=</span>
   token <span class="st">&quot;--&quot;</span>
     <span class="op">|&gt;</span> skip (chompUntilEndOr <span class="st">&quot;\n&quot;</span>)</code></pre><p>A file may end with a single-line comment, so the file can end before you see
 a newline. Tricky!</p><p>I recommend just using <a href="#lineComment">lineComment</a> for this particular

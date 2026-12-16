@@ -36,7 +36,7 @@ I recommend starting with the simpler [String.Parser][String.Parser] module thou
 when you feel comfortable and want better error messages, you can create a type
 alias like this:
 
-```gren
+```geng
 import Parser.Advanced
 
 type alias MyParser a =
@@ -72,7 +72,7 @@ type alias DeadEnd payload problem =
 Say you are parsing a function named `viewHealthData` that contains a list.
 You might get a `DeadEnd` like this:
 
-```gren
+```geng
 { row = 18
 , col = 22
 , problem = UnexpectedComma

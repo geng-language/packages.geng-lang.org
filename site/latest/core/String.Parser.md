@@ -143,7 +143,7 @@ to help with parsers like this:
     succeed identity
       |> skip (keyword "let")
       |> skip spaces
-      |> keep grenVar
+      |> keep gengVar
       |> skip spaces
       |> skip (token "=")
 
@@ -614,8 +614,8 @@ lineComment : String -> Parser {}
 
 Parse single-line comments:
 
-    gren : Parser {}
-    gren =
+    geng : Parser {}
+    geng =
       lineComment "--"
 
     js : Parser {}
@@ -788,8 +788,8 @@ useful for chomping whitespace or variable names:
     whitespace =
       chompWhile (\c -> c == ' ' || c == '\t' || c == '\n' || c == '\r')
 
-    grenVar : Parser String
-    grenVar =
+    gengVar : Parser String
+    gengVar =
       succeed {}
         |> skip (chompIf Char.isLower)
         |> skip (chompWhile (\c -> Char.isAlphaNum c || c == '_'))
@@ -830,8 +830,8 @@ chompUntilEndOr : String -> Parser {}
 Chomp until you see a certain string or until you run out of characters to
 chomp! You could define single-line comments like this:
 
-    gren : Parser {}
-    gren =
+    geng : Parser {}
+    geng =
       token "--"
         |> skip (chompUntilEndOr "\n")
 

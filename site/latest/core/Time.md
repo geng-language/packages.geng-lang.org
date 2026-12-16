@@ -557,8 +557,7 @@ since the Unix epoch" and its `offset` in "minutes from UTC".
 An era holds from its `start` on, the minute `start` included, until the
 next era starts; a time before every era has the default offset. The eras must
 be newest first: the calendar functions find a time's era by halving the
-array, and an array out of order gives some times the wrong era (stock Gren's
-`core#79`).
+array, and an array out of order gives some times the wrong era.
 
 It costs O(1).
 

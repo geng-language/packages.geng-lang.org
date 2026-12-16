@@ -7,9 +7,6 @@ Create a server that can respond to HTTP requests.
 Requests arrive in a [`Source`](Source#Source) you read in a loop, and each
 one is answered with [`HttpServer.Response.send`](HttpServer.Response#send).
 
-See the [example project](https://github.com/gren-lang/example-projects/blob/main/http-server/src/Main.gren) for what this looks like.
-Or the [integration tests](https://github.com/gren-lang/integration-tests/blob/main/http-server/src/Main.gren) for a more robust example with routing and multiple response types.
-
 ## Initialization
 
 ```geng

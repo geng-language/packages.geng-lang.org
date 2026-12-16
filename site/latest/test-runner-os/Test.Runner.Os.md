@@ -30,7 +30,7 @@ Run suites that need permissions.
 
 `init` answers the permissions the tests need. It is written in the
 application, which is where a permission may be acquired: a package may not
-acquire one (geng-lang `m1b-source.md` D258).
+acquire one.
 
     Test.Runner.Os.runWith env
         { init = Os.File.initialize |> Task.map (\file -> { file = file })

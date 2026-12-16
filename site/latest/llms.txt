@@ -48,6 +48,42 @@ Calendar dates and clock times, with or without an offset from UTC
 - [Civil.Offset](civil-time/Civil.Offset.md): A fixed offset from UTC, as written in a date-time.
 - [Civil.Time](civil-time/Civil.Time.md): A time of day, with no date and no time zone.
 
+## compiler-common 0.1.0
+
+Common functionality of the Geng compiler
+
+- [Compiler.Ast.Source](compiler-common/Compiler.Ast.Source.md): The Abstract Syntax Tree (AST) of Geng.
+- [Compiler.Dependencies](compiler-common/Compiler.Dependencies.md): Minimal version selection: which version of each package a project is built with.
+- [Compiler.License](compiler-common/Compiler.License.md): A module for working with OSI approved licenses, and `UNLICENSED`.
+- [Compiler.ModuleName](compiler-common/Compiler.ModuleName.md): A module for working with Geng module names.
+- [Compiler.PackageName](compiler-common/Compiler.PackageName.md): Functions for working with package identifiers.
+- [Compiler.Parse.Context](compiler-common/Compiler.Parse.Context.md): This module defines the data which can be inferred from a Geng source file during parsing, but which won't end up in the resulting AST.
+- [Compiler.Parse.Declaration](compiler-common/Compiler.Parse.Declaration.md): This module provides parsers for Geng declarations (values, types, etc.).
+- [Compiler.Parse.Expression](compiler-common/Compiler.Parse.Expression.md): This module provides parsers for Geng expressions.
+- [Compiler.Parse.Module](compiler-common/Compiler.Parse.Module.md): This will let you parse entire modules of Geng code.
+- [Compiler.Parse.Number](compiler-common/Compiler.Parse.Number.md): This module provides parsers for Geng numeric literals.
+- [Compiler.Parse.Operator](compiler-common/Compiler.Parse.Operator.md): This module provides parsers for Geng operators.
+- [Compiler.Parse.Pattern](compiler-common/Compiler.Parse.Pattern.md): This module provides parsers for Geng patterns.
+- [Compiler.Parse.Space](compiler-common/Compiler.Parse.Space.md): This module provides parsers for whitespace and comments in Geng code.
+- [Compiler.Parse.String](compiler-common/Compiler.Parse.String.md): This module provides parsers for Geng string and character literals.
+- [Compiler.Parse.Type](compiler-common/Compiler.Parse.Type.md): This module provides parsers for Geng type expressions.
+- [Compiler.Parse.Variable](compiler-common/Compiler.Parse.Variable.md): This module provides parsers for Geng variables and identifiers.
+- [Compiler.Platform](compiler-common/Compiler.Platform.md): Functions for working with a project's target platform.
+- [Compiler.Runtime](compiler-common/Compiler.Runtime.md): The runtimes a package can declare, from the most general to the most particular.
+- [Compiler.SourcePosition](compiler-common/Compiler.SourcePosition.md): Functions for working with `SourcePosition`s.
+- [SemanticVersion](compiler-common/SemanticVersion.md): Semantic versions consist of three numbers, each having a specific meaning.
+- [SemanticVersionRange](compiler-common/SemanticVersionRange.md): A module for working with ranges of semantic versions, like `1.0.0 <= v < 2.0.0`, or `1.0.0 <= v` for a range with no...
+- [String.EditDistance](compiler-common/String.EditDistance.md): Functions for working with Levenshtein distance on `String`s.
+
+## compiler-node 0.1.0
+
+Node specific functionality of the Geng compiler
+
+- [Compiler.Lock](compiler-node/Compiler.Lock.md): `geng.lock`: the versions a project was built with, and where each came from.
+- [Compiler.Outline](compiler-node/Compiler.Outline.md): Module for working with `geng.toml` files.
+- [Compiler.Package](compiler-node/Compiler.Package.md): A module for loading and saving the outline and source code of packages (projects whose `geng.toml` has a `[package]`...
+- [Compiler.Paths](compiler-node/Compiler.Paths.md): Paths commonly used by the compiler.
+
 ## core 0.1.0
 
 Geng's core modules
@@ -103,6 +139,12 @@ Geng's core modules
 Keys, encryption, signatures, key derivation and digests over WebCrypto
 
 - [Crypto](crypto/Crypto.md): This module gives access to various cryptographic functions provided by the Web Crypto API.
+
+## format 0.1.0
+
+The Geng formatter library
+
+- [Formatter](format/Formatter.md): The Formatter package takes a parsed Geng source file and produces a canonically formatted string.
 
 ## log 0.1.0
 
