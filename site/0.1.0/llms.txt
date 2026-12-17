@@ -2,6 +2,31 @@
 
 > Every module of every package here, as markdown: its comment, and each name's signature and comment. `geng doc` shows the same from a terminal.
 
+## argparse
+
+Declarative command-line argument parsing, on any platform
+
+- [Argparse.Parser](argparse/Argparse.Parser.md): A module for parsing arguments from the command line.
+- [Argparse.PrettyPrinter](argparse/Argparse.PrettyPrinter.md): This module lets you define how text should be formatted before printing it to the terminal.
+
+## argparse-beam
+
+Argparse.Program for the BEAM: the same runner as argparse-os
+
+- [Argparse.Program](argparse-beam/Argparse.Program.md): A convenience wrapper that turns a Argparse.Parser.App into a ready-to-run program on the BEAM, a `main : Task Never {}` built into an escript, handling the boilerplate most command-line tools want.
+
+## argparse-node
+
+Argparse.Program for node: parse the command line, run it, set the exit status
+
+- [Argparse.Program](argparse-node/Argparse.Program.md): A convenience wrapper that turns a Argparse.Parser.App into a ready-to-run Node program, a `main : Task Never {}`, ha...
+
+## argparse-os
+
+Argparse.Program for native programs: the same runner as argparse-node
+
+- [Argparse.Program](argparse-os/Argparse.Program.md): A convenience wrapper that turns a Argparse.Parser.App into a ready-to-run native program on `os`, a `main : Task Never {}`, handling the boilerplate most command-line tools want.
+
 ## beam
 
 Geng on the BEAM: its platform, OTP wrappers, and processes

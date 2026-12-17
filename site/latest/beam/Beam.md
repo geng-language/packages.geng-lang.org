@@ -107,3 +107,22 @@ Set the status the program exits with once `main` completes.
 
 This does not end the program. The last status set wins, from whichever
 process of the program sets it.
+
+## Terminal
+
+```geng
+standardOutputTerminal : Task x (Maybe { columns : Int, rows : Int })
+```
+
+The size of the terminal this program's standard output is, or `Nothing`
+when standard output is not a terminal (a pipe, a file): what a program asks
+before it colours or wraps what it prints, as `Os.Env.standardOutputTerminal`
+answers on `os`. A terminal that has not been given a size says 0 for each.
+
+```geng
+standardErrorTerminal : Task x (Maybe { columns : Int, rows : Int })
+```
+
+[standardOutputTerminal](#standardOutputTerminal) for standard error, which
+can be a terminal while standard output is not (`program | less`), or the
+other way round (`program 2> errors.log`).

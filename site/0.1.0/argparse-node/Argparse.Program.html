@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argparse.Program · argparse-node</title>
+<meta name="description" content="A convenience wrapper that turns a Argparse.Parser.App into a ready-to-run Node program, a `main : Task Never {}`, ha...">
+<meta name="generator" content="geng 0.1.0">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="icon" href="https://geng-lang.org/favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://geng-lang.org/logos/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="https://geng-lang.org/logos/favicon-180.png">
+<link rel="stylesheet" href="../docs.css">
+<link rel="alternate" type="text/markdown" href="Argparse.Program.md">
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-15 -515 1324 810" role="img" aria-label="Geng"><path fill="currentColor" d="M335 -501Q365 -495 381.0 -475.0Q397 -455 401.5 -428.5Q406 -402 399.5 -373.5Q393 -345 377.0 -320.5Q361 -296 336.0 -280.5Q311 -265 280 -265H278Q269 -265 264.5 -269.5Q260 -274 260.0 -280.0Q260 -286 264.5 -291.5Q269 -297 279 -300H282Q296 -300 310.0 -311.5Q324 -323 335.0 -341.0Q346 -359 352.5 -380.5Q359 -402 359.0 -421.0Q359 -440 350.5 -454.5Q342 -469 323 -474Q287 -483 248.0 -459.0Q209 -435 174.5 -393.5Q140 -352 114.0 -300.0Q88 -248 77 -199Q72 -179 70.5 -147.0Q69 -115 75.5 -84.0Q82 -53 100.5 -29.0Q119 -5 155 -2Q183 1 209.0 -11.0Q235 -23 255.0 -42.5Q275 -62 286.0 -85.5Q297 -109 295 -130Q259 -117 217.0 -109.5Q175 -102 142 -104Q110 -105 96.5 -113.0Q83 -121 83.5 -132.0Q84 -143 96.5 -155.5Q109 -168 129.5 -178.5Q150 -189 176.5 -195.5Q203 -202 232 -202Q270 -203 296.0 -196.0Q322 -189 337 -175L382 -185Q387 -186 388.0 -181.5Q389 -177 387.0 -171.0Q385 -165 381.0 -159.5Q377 -154 372 -151L349 -144Q358 -118 346.5 -87.5Q335 -57 308.0 -30.5Q281 -4 240.0 13.0Q199 30 150 29Q97 27 64.5 4.5Q32 -18 15.5 -51.0Q-1 -84 -4.0 -123.5Q-7 -163 1 -198Q15 -254 46.0 -313.0Q77 -372 121.0 -418.0Q165 -464 219.5 -489.0Q274 -514 335 -501ZM156 -146Q171 -147 183.0 -147.5Q195 -148 208.5 -150.0Q222 -152 239.0 -155.0Q256 -158 282 -163Q268 -176 237 -178Q214 -178 188.5 -172.5Q163 -167 147.0 -161.0Q131 -155 130.0 -150.0Q129 -145 156 -146ZM467 -137Q464 -128 461.0 -110.0Q458 -92 457 -73Q486 -92 510.0 -121.5Q534 -151 547.0 -179.5Q560 -208 560.0 -229.0Q560 -250 541 -251Q532 -252 521.5 -241.0Q511 -230 501.5 -213.5Q492 -197 483.0 -176.5Q474 -156 467 -137ZM460 6Q431 1 415.5 -15.0Q400 -31 394.0 -53.0Q388 -75 390.5 -99.5Q393 -124 401 -146Q408 -163 421.0 -187.0Q434 -211 453.0 -233.0Q472 -255 496.5 -270.0Q521 -285 551 -285Q570 -285 580.5 -278.0Q591 -271 595.5 -261.0Q600 -251 600.0 -239.0Q600 -227 599 -215Q597 -199 585.5 -176.0Q574 -153 555.0 -129.5Q536 -106 511.5 -84.5Q487 -63 459 -50Q461 -39 469.0 -31.5Q477 -24 487 -26Q521 -31 550.5 -52.0Q580 -73 604.0 -100.5Q628 -128 646.0 -157.5Q664 -187 674 -209Q676 -214 681.5 -216.0Q687 -218 692.0 -218.0Q697 -218 700.5 -215.0Q704 -212 702 -208Q682 -170 658.5 -130.0Q635 -90 605.5 -58.0Q576 -26 540.0 -7.5Q504 11 460 6ZM661 -252Q661 -260 666.5 -267.0Q672 -274 680.5 -279.0Q689 -284 699.5 -287.0Q710 -290 720 -290Q726 -290 729.0 -279.5Q732 -269 734.0 -256.0Q736 -243 736.5 -230.5Q737 -218 738 -212Q752 -232 770.5 -251.0Q789 -270 800 -278Q812 -285 825.5 -288.0Q839 -291 851.5 -290.0Q864 -289 872.5 -284.0Q881 -279 883 -270Q885 -259 882.5 -240.0Q880 -221 875.5 -198.5Q871 -176 865.5 -152.5Q860 -129 856 -109Q854 -103 850.0 -91.0Q846 -79 843.0 -66.0Q840 -53 839.0 -43.5Q838 -34 842 -33Q844 -32 853.5 -42.5Q863 -53 876.0 -69.0Q889 -85 904.5 -105.5Q920 -126 935.0 -145.5Q950 -165 963.0 -182.0Q976 -199 983 -209Q986 -213 992.0 -215.0Q998 -217 1003.5 -216.5Q1009 -216 1011.5 -213.5Q1014 -211 1011 -207Q1008 -199 998.5 -184.5Q989 -170 976.0 -151.5Q963 -133 947.5 -112.0Q932 -91 917 -71Q892 -39 870.5 -15.5Q849 8 829 8Q799 8 786.0 -3.0Q773 -14 772 -32Q773 -53 778.0 -79.0Q783 -105 789.5 -133.0Q796 -161 802.5 -188.5Q809 -216 813 -240Q814 -243 812.5 -249.0Q811 -255 803 -250Q795 -246 783.0 -232.0Q771 -218 760.0 -201.5Q749 -185 740.5 -169.5Q732 -154 732 -147Q725 -115 717.5 -83.0Q710 -51 695 -15Q691 -8 679.0 -3.0Q667 2 655.0 3.5Q643 5 634.0 2.0Q625 -1 626 -9Q636 -30 645.5 -58.0Q655 -86 660.5 -118.0Q666 -150 667.0 -184.5Q668 -219 661 -252ZM1142 -277Q1143 -281 1152.5 -283.0Q1162 -285 1173.5 -284.0Q1185 -283 1194.0 -280.5Q1203 -278 1203 -274Q1198 -263 1191.5 -237.5Q1185 -212 1178.0 -180.0Q1171 -148 1165.0 -114.0Q1159 -80 1155 -52Q1175 -69 1190.5 -88.0Q1206 -107 1220 -130L1270 -209Q1273 -213 1278.5 -215.0Q1284 -217 1289.0 -217.0Q1294 -217 1297.0 -214.5Q1300 -212 1298 -207Q1287 -185 1276.0 -165.0Q1265 -145 1253 -125Q1233 -91 1203.5 -54.0Q1174 -17 1142 4Q1140 19 1135.0 47.0Q1130 75 1121.5 107.5Q1113 140 1100.0 173.0Q1087 206 1068.0 232.0Q1049 258 1023.0 273.0Q997 288 964 284Q931 280 913.0 264.5Q895 249 887.0 230.5Q879 212 878.0 192.5Q877 173 879 161Q884 126 903.0 101.5Q922 77 949.0 58.5Q976 40 1010.0 25.5Q1044 11 1079 -5Q1081 -18 1082.5 -31.5Q1084 -45 1086 -57Q1077 -47 1065.0 -36.0Q1053 -25 1040.5 -15.0Q1028 -5 1016.5 1.5Q1005 8 997 8Q965 9 950.5 -5.5Q936 -20 931.5 -40.0Q927 -60 930.0 -80.0Q933 -100 936 -110Q943 -137 958.0 -167.5Q973 -198 994.0 -223.5Q1015 -249 1042.0 -264.5Q1069 -280 1100 -278Q1109 -277 1120.0 -274.0Q1131 -271 1138 -266ZM1117 -218Q1118 -224 1117.0 -231.5Q1116 -239 1114.0 -246.0Q1112 -253 1108.5 -258.0Q1105 -263 1101 -262Q1087 -261 1074.5 -248.5Q1062 -236 1051.0 -215.5Q1040 -195 1029.5 -170.5Q1019 -146 1009 -121Q991 -76 990.0 -48.0Q989 -20 1007 -22Q1038 -38 1057.0 -59.0Q1076 -80 1087.5 -105.5Q1099 -131 1105.0 -159.5Q1111 -188 1117 -218ZM956 263Q998 266 1025.5 205.0Q1053 144 1072 32Q1043 45 1015.5 58.0Q988 71 966.5 86.5Q945 102 930.0 120.5Q915 139 910 164Q906 180 907.0 197.0Q908 214 913.5 228.5Q919 243 929.5 252.5Q940 262 956 263Z"/></svg><span class="sub">0.1.0 standard library</span></a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><a href="index.html">argparse-node</a><span class="sep">/</span><span aria-current="page">Argparse.Program</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><a class="home" href="https://geng-lang.org">geng-lang.org</a><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">argparse-node</a></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><ul><li class="current"><a href="Argparse.Program.html" aria-current="page">Argparse.Program</a><ul class="toc"><li><a href="#Failure">Failure</a></li><li><a href="#run">run</a></li><li><a href="#runWithContext">runWithContext</a></li><li><a href="#runRoot">runRoot</a></li><li><a href="#runRootWithContext">runRootWithContext</a></li></ul></li></ul></nav><main id="main"><div class="module-head"><h1>Argparse.Program</h1><p class="targets">Builds for <span class="chip">js</span><span class="chip">wasm</span> only, because it names <a href="../node/FileSystem.Path.html">FileSystem.Path</a>, <a href="../node/Node.html">Node</a>, <a href="../node/Terminal.html">Terminal</a>.</p></div><p>A convenience wrapper that turns a <a href="../argparse/Argparse.Parser.html#App">Argparse.Parser.App</a> into a
+ready-to-run Node program, a <code>main : Task Never {}</code>, handling the boilerplate most
+command-line tools want:</p><ul><li>parse errors (unknown command, bad flags, bad arguments) are printed to
+stderr and the program exits with code <code>1</code></li><li><code>--help</code>, <code>--version</code>, and the bare-invocation help screen are printed to
+stdout (exit <code>0</code>)</li><li>a successfully parsed command is handed to your <code>onCommand</code> function</li></ul><p>Your handler never touches exit codes. It returns a <code>Task Failure {}</code>, and
+this module turns that into the process exit status for you:</p><ul><li>the task succeeds with <code>{}</code> → exit <code>0</code></li><li>the task fails with <a href="#Failure">ExitFailure</a> → exit <code>1</code>, printing nothing extra
+(you've already written whatever report you wanted)</li><li>the task fails with <a href="#Failure">ExitMessage</a> → that string is printed to stderr
+and the program exits <code>1</code></li><li>the task fails with <a href="#Failure">ExitValue</a> → exits with the given code,
+printing nothing extra</li><li>the task fails with <a href="#Failure">ExitMessageValue</a> → that string is printed to
+stderr and the program exits with the given code</li></ul><p>So <code>Task.succeed {}</code> is the only success path — exit <code>0</code>. <a href="../core/Task.html#fail" class="code"><code>Task.fail</code></a> is how
+you signal any non-zero exit, with the <a href="#Failure">Failure</a> constructor choosing
+whether to print a message and which code to use.</p><p>This is opinionated on purpose. Programs that need a full model/update loop
+should skip this module entirely: call
+<a href="../argparse/Argparse.Parser.html#run">Argparse.Parser.run</a> inside your own <code>main</code>,
+match on each <a href="../argparse/Argparse.Parser.html#CommandParseResult">CommandParseResult</a> constructor by hand,
+and call <a href="../node/Node.html#setExitCode" class="code"><code>Node.setExitCode</code></a> yourself wherever you need it. See <code>examples/manual/</code>
+for a complete working example that exits <code>2</code> on usage errors.</p><p>If all you need is access to subsystem permissions (filesystem, terminal, child
+processes, …), you can use
+<a href="#runWithContext">runWithContext</a>, which lets you run your own initialization
+before the command handler while keeping all of the boilerplate above.</p><section class="entry type" id="Failure"><div class="decl"><pre class="sig"><code><span class="kw">type</span> <a class="name" href="#Failure">Failure</a>
+    <span class="op">=</span> <span class="ctor">ExitFailure</span>
+    <span class="op">|</span> <span class="ctor">ExitMessage</span> <a class="tn" href="../core/String.html#String" title="String.String">String</a>
+    <span class="op">|</span> <span class="ctor">ExitValue</span> <a class="tn" href="../core/Basics.html#UInt8" title="Basics.UInt8">UInt8</a>
+    <span class="op">|</span> <span class="ctor">ExitMessageValue</span> { message : <a class="tn" href="../core/String.html#String" title="String.String">String</a>, value : <a class="tn" href="../core/Basics.html#UInt8" title="Basics.UInt8">UInt8</a> }</code></pre><a class="anchor" href="#Failure" aria-label="Link to Failure">#</a></div><div class="doc"><p>How a command handler signals failure. A handler returns <code>Task Failure {}</code>;
+<code>Task.succeed {}</code> exits <code>0</code>, and <a href="../core/Task.html#fail" class="code"><code>Task.fail</code></a> with one of these constructors
+decides the non-zero behavior.</p><ul><li><code>ExitFailure</code> — exit <code>1</code>, print nothing (you've already written your report)</li><li><code>ExitMessage msg</code> — print <code>msg</code> to stderr, then exit <code>1</code></li><li><code>ExitValue n</code> — exit <code>n</code>, print nothing</li><li><code>ExitMessageValue { message, value }</code> — print <code>message</code> to stderr, then exit <code>value</code></li></ul><p>Here is an example of using <code>ExitFalure</code> after having already printed the error
+message to stderr.</p><pre class="code geng"><code>check <span class="op">:</span> <span class="tn">Node</span>.<span class="tn">Environment</span> <span class="op">-&gt;</span> <span class="tn">Cmd</span> <span class="op">-&gt;</span> <span class="tn">Task</span> <span class="tn">Argparse</span>.<span class="tn">Program</span>.<span class="tn">Failure</span> {}
+check env cmd <span class="op">=</span>
+    <span class="kw">when</span> cmd <span class="kw">is</span>
+        <span class="tn">Lint</span> { path } <span class="op">-&gt;</span>
+            lint path
+                <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen
+                    (<span class="op">\</span>problems <span class="op">-&gt;</span>
+                        <span class="kw">if</span> <span class="tn">Array</span>.length problems <span class="op">==</span> <span class="nu">0</span> <span class="kw">then</span>
+                            <span class="tn">Console</span>.write <span class="st">&quot;All good.\n&quot;</span>
+
+                        <span class="kw">else</span>
+                            reportProblems env.stderr problems
+                                <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Task</span>.fail <span class="tn">Argparse</span>.<span class="tn">Program</span>.<span class="tn">ExitFailure</span>)
+                    )</code></pre><div class="instances"><h4>Instances</h4><p><span class="label">implicit</span> <code><a href="../core/Basics.html#Eq" title="Basics.Eq">Eq</a> <a class="tn" href="#Failure" title="Argparse.Program.Failure">Failure</a></code>, <code><a href="../core/Basics.html#Ord" title="Basics.Ord">Ord</a> <a class="tn" href="#Failure" title="Argparse.Program.Failure">Failure</a></code>, <code><a href="../core/Inspect.html#Inspect" title="Inspect.Inspect">Inspect</a> <a class="tn" href="#Failure" title="Argparse.Program.Failure">Failure</a></code></p></div></div></section><section class="entry value" id="run"><div class="decl"><pre class="sig"><code><a class="name" href="#run">run</a> :
+    <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a>
+    <span class="op">-&gt;</span> { parser : <a class="tn" href="../argparse/Argparse.Parser.html#App" title="Argparse.Parser.App">App</a> <span class="tv">cmd</span>, onCommand : <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a> <span class="op">-&gt;</span> <span class="tv">cmd</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="#Failure" title="Argparse.Program.Failure">Failure</a> {} }
+    <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/Basics.html#Never" title="Basics.Never">Never</a> {}</code></pre><a class="anchor" href="#run" aria-label="Link to run">#</a></div><div class="doc"><p>Build a <a href="../node/Node.html" class="code"><code>Node</code></a> program from a parser and a command handler.</p><pre class="code geng"><code>main <span class="op">:</span> <span class="tn">Task</span> <span class="tn">Never</span> {}
+main <span class="op">=</span>
+    <span class="tn">Node</span>.getEnvironment
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen (<span class="op">\</span>env <span class="op">-&gt;</span> <span class="tn">Argparse</span>.<span class="tn">Program</span>.run env
+        { parser <span class="op">=</span> <span class="tn">MyArgparse</span>.parser
+        , onCommand <span class="op">=</span>
+            <span class="op">\</span>env command <span class="op">-&gt;</span>
+                <span class="kw">when</span> command <span class="kw">is</span>
+                    <span class="tn">MyArgparse</span>.<span class="tn">Greet</span> { name } <span class="op">-&gt;</span>
+                        <span class="tn">Console</span>.write (<span class="st">&quot;Hello, &quot;</span> <span class="op">++</span> name <span class="op">++</span> <span class="st">&quot;\n&quot;</span>)
+        }
+        )</code></pre><p><code>onCommand</code> receives the <a href="../node/Node.html#Environment">Node.Environment</a> (stdout, stderr,
+args, …) and your parsed command, and returns a <code>Task Failure {}</code>. Succeed with
+<code>{}</code> to exit <code>0</code>; fail the task with a <a href="#Failure">Failure</a> constructor to
+choose a non-zero exit and whether to print a message — the same treatment a
+parse error gets.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type cmd twice</dd></dl></div></section><section class="entry value" id="runWithContext"><div class="decl"><pre class="sig"><code><a class="name" href="#runWithContext">runWithContext</a> :
+    <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a>
+    <span class="op">-&gt;</span> { parser : <a class="tn" href="../argparse/Argparse.Parser.html#App" title="Argparse.Parser.App">App</a> <span class="tv">cmd</span>
+       , init : <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/Basics.html#Never" title="Basics.Never">Never</a> <span class="tv">context</span>
+       , onCommand : <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a> <span class="op">-&gt;</span> <span class="tv">context</span> <span class="op">-&gt;</span> <span class="tv">cmd</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="#Failure" title="Argparse.Program.Failure">Failure</a> {}
+       }
+    <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/Basics.html#Never" title="Basics.Never">Never</a> {}</code></pre><a class="anchor" href="#runWithContext" aria-label="Link to runWithContext">#</a></div><div class="doc"><p>Like <a href="#run">run</a>, but with a chance to initialize subsystems and acquire
+permissions before any command runs. Use this when your command handler needs a
+<a href="../node/FileSystem.html#Permission" class="code"><code>FileSystem.Permission</code></a>, a <a href="../node/Terminal.html" class="code"><code>Terminal</code></a> configuration, child-process access, and
+so on — these can only be obtained during a program's initialization phase,
+which <a href="#run" class="code"><code>run</code></a> doesn't expose.</p><p><code>init</code> is given the <a href="../node/Node.html#Environment">Node.Environment</a> and answers a <em>context</em>
+value of your choosing; that same value is later handed to every <code>onCommand</code>
+invocation. Acquire permissions there: the function is written in your
+application, which is where a permission may be minted.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">FileSystem</span>
+
+<span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Context</span> <span class="op">=</span>
+    { fs <span class="op">:</span> <span class="tn">FileSystem</span>.<span class="tn">Permission</span> }
+
+main <span class="op">:</span> <span class="tn">Task</span> <span class="tn">Never</span> {}
+main <span class="op">=</span>
+    <span class="tn">Node</span>.getEnvironment
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen (<span class="op">\</span>env <span class="op">-&gt;</span> <span class="tn">Argparse</span>.<span class="tn">Program</span>.runWithContext env
+        { parser <span class="op">=</span> <span class="tn">MyArgparse</span>.parser
+        , init <span class="op">=</span>
+            <span class="op">\</span>_env <span class="op">-&gt;</span>
+                <span class="tn">FileSystem</span>.initialize
+                    <span class="op">|&gt;</span> <span class="tn">Task</span>.map (<span class="op">\</span>fsPermission <span class="op">-&gt;</span> { fs <span class="op">=</span> fsPermission })
+        , onCommand <span class="op">=</span>
+            <span class="op">\</span>env context command <span class="op">-&gt;</span>
+                <span class="kw">when</span> command <span class="kw">is</span>
+                    <span class="tn">MyArgparse</span>.<span class="tn">Build</span> { path } <span class="op">-&gt;</span>
+                        <span class="tn">FileSystem</span>.readFile context.fs path
+                            <span class="op">|&gt;</span> <span class="tn">Task</span>.mapError (<span class="op">\</span>e <span class="op">-&gt;</span> <span class="tn">Argparse</span>.<span class="tn">Program</span>.<span class="tn">ExitMessage</span> (<span class="tn">FileSystem</span>.errorToString e))
+                            <span class="op">|&gt;</span> <span class="tn">Task</span>.map (<span class="op">\</span>_ <span class="op">-&gt;</span> {})
+        }
+        )</code></pre><p>Parse errors, <code>--help</code>/<code>--version</code>, and the <a href="#Failure">Failure</a>→exit-code
+mapping are handled exactly as in <a href="#run">run</a>. The <code>context</code> is acquired up
+front.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type context twice</dd><dd>may keep a value of type cmd twice</dd></dl></div></section><section class="entry value" id="runRoot"><div class="decl"><pre class="sig"><code><a class="name" href="#runRoot">runRoot</a> :
+    <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a>
+    <span class="op">-&gt;</span> { name : <a class="tn" href="../core/String.html#String" title="String.String">String</a>
+       , version : <a class="tn" href="../core/String.html#String" title="String.String">String</a>
+       , command : <a class="tn" href="../argparse/Argparse.Parser.html#Command" title="Argparse.Parser.Command">Command</a> <span class="tv">args</span> <span class="tv">flags</span> <span class="tv">cmd</span>
+       , onCommand : <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a> <span class="op">-&gt;</span> <span class="tv">cmd</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="#Failure" title="Argparse.Program.Failure">Failure</a> {}
+       }
+    <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/Basics.html#Never" title="Basics.Never">Never</a> {}</code></pre><a class="anchor" href="#runRoot" aria-label="Link to runRoot">#</a></div><div class="doc"><p>Build a <a href="../node/Node.html" class="code"><code>Node</code></a> program from a <em>single</em> command, with no sub-command word —
+for tools that are just flags and arguments, like <code>mytool --loud World</code>. This
+is the <a href="../argparse/Argparse.Parser.html#runCommand">Argparse.Parser.runCommand</a> counterpart to
+<a href="#run">run</a>, and handles the same boilerplate (parse errors → stderr + exit 1,
+<code>--help</code>/<code>--version</code> → stdout, success → your handler).</p><pre class="code geng"><code>main <span class="op">:</span> <span class="tn">Task</span> <span class="tn">Never</span> {}
+main <span class="op">=</span>
+    <span class="tn">Node</span>.getEnvironment
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen (<span class="op">\</span>env <span class="op">-&gt;</span> <span class="tn">Argparse</span>.<span class="tn">Program</span>.runRoot env
+        { name <span class="op">=</span> <span class="st">&quot;greet&quot;</span>
+        , version <span class="op">=</span> <span class="st">&quot;1.0.0&quot;</span>
+        , command <span class="op">=</span> <span class="tn">MyArgparse</span>.greetCommand
+        , onCommand <span class="op">=</span>
+            <span class="op">\</span>env (<span class="tn">MyArgparse</span>.<span class="tn">Greet</span> { name, loud }) <span class="op">-&gt;</span>
+                <span class="tn">Console</span>.write (greeting name loud <span class="op">++</span> <span class="st">&quot;\n&quot;</span>)
+        }
+        )</code></pre><p><code>name</code> and <code>version</code> drive the <code>--help</code> usage line and <code>--version</code> output. The
+command's own <code>word</code> is ignored (the help line reads <code>name &lt;args&gt;</code>), so you can
+leave it empty. The <a href="#Failure">Failure</a>→exit-code mapping works as in
+<a href="#run">run</a>.</p><p>If the command needs subsystem permissions, use
+<a href="#runRootWithContext">runRootWithContext</a> — this is just that with an empty
+context, the same way <a href="#run">run</a> relates to <a href="#runWithContext">runWithContext</a>.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type args twice</dd><dd>may keep a value of type flags twice</dd></dl></div></section><section class="entry value" id="runRootWithContext"><div class="decl"><pre class="sig"><code><a class="name" href="#runRootWithContext">runRootWithContext</a> :
+    <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a>
+    <span class="op">-&gt;</span> { name : <a class="tn" href="../core/String.html#String" title="String.String">String</a>
+       , version : <a class="tn" href="../core/String.html#String" title="String.String">String</a>
+       , command : <a class="tn" href="../argparse/Argparse.Parser.html#Command" title="Argparse.Parser.Command">Command</a> <span class="tv">args</span> <span class="tv">flags</span> <span class="tv">cmd</span>
+       , init : <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/Basics.html#Never" title="Basics.Never">Never</a> <span class="tv">context</span>
+       , onCommand : <a class="tn" href="../node/Node.html#Environment" title="Node.Environment">Environment</a> <span class="op">-&gt;</span> <span class="tv">context</span> <span class="op">-&gt;</span> <span class="tv">cmd</span> <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="#Failure" title="Argparse.Program.Failure">Failure</a> {}
+       }
+    <span class="op">-&gt;</span> <a class="tn" href="../core/Task.html#Task" title="Task.Task">Task</a> <a class="tn" href="../core/Basics.html#Never" title="Basics.Never">Never</a> {}</code></pre><a class="anchor" href="#runRootWithContext" aria-label="Link to runRootWithContext">#</a></div><div class="doc"><p>Like <a href="#runRoot">runRoot</a>, but with a chance to initialize subsystems and
+acquire permissions before the command runs — the rootless counterpart to
+<a href="#runWithContext">runWithContext</a>. Use it for a no-sub-command tool
+(<code>mytool --loud World</code>) whose handler still needs a <a href="../node/FileSystem.html#Permission" class="code"><code>FileSystem.Permission</code></a>, a
+<a href="../node/Terminal.html" class="code"><code>Terminal</code></a> configuration, child-process access, and so on.</p><p><code>init</code> is given the <a href="../node/Node.html#Environment">Node.Environment</a> and answers a <em>context</em>
+value of your choosing, which is later handed to <code>onCommand</code>. Acquire
+permissions there, in your application.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">FileSystem</span>
+
+<span class="kw">type</span> <span class="kw">alias</span> <span class="tn">Context</span> <span class="op">=</span>
+    { fs <span class="op">:</span> <span class="tn">FileSystem</span>.<span class="tn">Permission</span> }
+
+main <span class="op">:</span> <span class="tn">Task</span> <span class="tn">Never</span> {}
+main <span class="op">=</span>
+    <span class="tn">Node</span>.getEnvironment
+        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen (<span class="op">\</span>env <span class="op">-&gt;</span> <span class="tn">Argparse</span>.<span class="tn">Program</span>.runRootWithContext env
+        { name <span class="op">=</span> <span class="st">&quot;wc&quot;</span>
+        , version <span class="op">=</span> <span class="st">&quot;1.0.0&quot;</span>
+        , command <span class="op">=</span> <span class="tn">MyArgparse</span>.countCommand
+        , init <span class="op">=</span>
+            <span class="op">\</span>_env <span class="op">-&gt;</span>
+                <span class="tn">FileSystem</span>.initialize
+                    <span class="op">|&gt;</span> <span class="tn">Task</span>.map (<span class="op">\</span>fsPermission <span class="op">-&gt;</span> { fs <span class="op">=</span> fsPermission })
+        , onCommand <span class="op">=</span>
+            <span class="op">\</span>env context (<span class="tn">MyArgparse</span>.<span class="tn">Count</span> { path }) <span class="op">-&gt;</span>
+                <span class="tn">FileSystem</span>.readFile context.fs path
+                    <span class="op">|&gt;</span> <span class="tn">Task</span>.mapError (<span class="op">\</span>e <span class="op">-&gt;</span> <span class="tn">ExitMessage</span> (<span class="tn">FileSystem</span>.errorToString e))
+                    <span class="op">|&gt;</span> <span class="tn">Task</span>.map (<span class="op">\</span>_ <span class="op">-&gt;</span> {})
+        }
+        )</code></pre><p>Parse errors, <code>--help</code>/<code>--version</code>, and the <a href="#Failure">Failure</a>→exit-code
+mapping are handled exactly as in <a href="#runRoot">runRoot</a>. The <code>context</code> is acquired
+up front, so it is available even on the help/error paths; that's harmless, since
+acquiring a permission performs no I/O.</p><dl class="notes"><dt><span class="label">ownership</span></dt><dd>may keep a value of type args twice</dd><dd>may keep a value of type flags twice</dd><dd>may keep a value of type context twice</dd></dl></div></section></main></div><footer>Geng 0.1.0 standard library · <a href="Argparse.Program.md">this page as markdown</a> · <a href="../llms.txt">llms.txt</a> · made by geng 0.1.0 · <a href="https://geng-lang.org">geng-lang.org</a></footer></body></html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>argparse</title>
+<meta name="description" content="Declarative command-line argument parsing, on any platform">
+<meta name="generator" content="geng 0.1.0">
+<script>try{var m=localStorage.getItem("mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-mode",m)}catch(e){}</script>
+<link rel="icon" href="https://geng-lang.org/favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://geng-lang.org/logos/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="https://geng-lang.org/logos/favicon-180.png">
+<link rel="stylesheet" href="../docs.css">
+
+<script src="../search-index.js" defer=""></script>
+<script src="../docs.js" defer=""></script></head><body data-root="../"><header class="top"><a class="brand" href="../index.html"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-15 -515 1324 810" role="img" aria-label="Geng"><path fill="currentColor" d="M335 -501Q365 -495 381.0 -475.0Q397 -455 401.5 -428.5Q406 -402 399.5 -373.5Q393 -345 377.0 -320.5Q361 -296 336.0 -280.5Q311 -265 280 -265H278Q269 -265 264.5 -269.5Q260 -274 260.0 -280.0Q260 -286 264.5 -291.5Q269 -297 279 -300H282Q296 -300 310.0 -311.5Q324 -323 335.0 -341.0Q346 -359 352.5 -380.5Q359 -402 359.0 -421.0Q359 -440 350.5 -454.5Q342 -469 323 -474Q287 -483 248.0 -459.0Q209 -435 174.5 -393.5Q140 -352 114.0 -300.0Q88 -248 77 -199Q72 -179 70.5 -147.0Q69 -115 75.5 -84.0Q82 -53 100.5 -29.0Q119 -5 155 -2Q183 1 209.0 -11.0Q235 -23 255.0 -42.5Q275 -62 286.0 -85.5Q297 -109 295 -130Q259 -117 217.0 -109.5Q175 -102 142 -104Q110 -105 96.5 -113.0Q83 -121 83.5 -132.0Q84 -143 96.5 -155.5Q109 -168 129.5 -178.5Q150 -189 176.5 -195.5Q203 -202 232 -202Q270 -203 296.0 -196.0Q322 -189 337 -175L382 -185Q387 -186 388.0 -181.5Q389 -177 387.0 -171.0Q385 -165 381.0 -159.5Q377 -154 372 -151L349 -144Q358 -118 346.5 -87.5Q335 -57 308.0 -30.5Q281 -4 240.0 13.0Q199 30 150 29Q97 27 64.5 4.5Q32 -18 15.5 -51.0Q-1 -84 -4.0 -123.5Q-7 -163 1 -198Q15 -254 46.0 -313.0Q77 -372 121.0 -418.0Q165 -464 219.5 -489.0Q274 -514 335 -501ZM156 -146Q171 -147 183.0 -147.5Q195 -148 208.5 -150.0Q222 -152 239.0 -155.0Q256 -158 282 -163Q268 -176 237 -178Q214 -178 188.5 -172.5Q163 -167 147.0 -161.0Q131 -155 130.0 -150.0Q129 -145 156 -146ZM467 -137Q464 -128 461.0 -110.0Q458 -92 457 -73Q486 -92 510.0 -121.5Q534 -151 547.0 -179.5Q560 -208 560.0 -229.0Q560 -250 541 -251Q532 -252 521.5 -241.0Q511 -230 501.5 -213.5Q492 -197 483.0 -176.5Q474 -156 467 -137ZM460 6Q431 1 415.5 -15.0Q400 -31 394.0 -53.0Q388 -75 390.5 -99.5Q393 -124 401 -146Q408 -163 421.0 -187.0Q434 -211 453.0 -233.0Q472 -255 496.5 -270.0Q521 -285 551 -285Q570 -285 580.5 -278.0Q591 -271 595.5 -261.0Q600 -251 600.0 -239.0Q600 -227 599 -215Q597 -199 585.5 -176.0Q574 -153 555.0 -129.5Q536 -106 511.5 -84.5Q487 -63 459 -50Q461 -39 469.0 -31.5Q477 -24 487 -26Q521 -31 550.5 -52.0Q580 -73 604.0 -100.5Q628 -128 646.0 -157.5Q664 -187 674 -209Q676 -214 681.5 -216.0Q687 -218 692.0 -218.0Q697 -218 700.5 -215.0Q704 -212 702 -208Q682 -170 658.5 -130.0Q635 -90 605.5 -58.0Q576 -26 540.0 -7.5Q504 11 460 6ZM661 -252Q661 -260 666.5 -267.0Q672 -274 680.5 -279.0Q689 -284 699.5 -287.0Q710 -290 720 -290Q726 -290 729.0 -279.5Q732 -269 734.0 -256.0Q736 -243 736.5 -230.5Q737 -218 738 -212Q752 -232 770.5 -251.0Q789 -270 800 -278Q812 -285 825.5 -288.0Q839 -291 851.5 -290.0Q864 -289 872.5 -284.0Q881 -279 883 -270Q885 -259 882.5 -240.0Q880 -221 875.5 -198.5Q871 -176 865.5 -152.5Q860 -129 856 -109Q854 -103 850.0 -91.0Q846 -79 843.0 -66.0Q840 -53 839.0 -43.5Q838 -34 842 -33Q844 -32 853.5 -42.5Q863 -53 876.0 -69.0Q889 -85 904.5 -105.5Q920 -126 935.0 -145.5Q950 -165 963.0 -182.0Q976 -199 983 -209Q986 -213 992.0 -215.0Q998 -217 1003.5 -216.5Q1009 -216 1011.5 -213.5Q1014 -211 1011 -207Q1008 -199 998.5 -184.5Q989 -170 976.0 -151.5Q963 -133 947.5 -112.0Q932 -91 917 -71Q892 -39 870.5 -15.5Q849 8 829 8Q799 8 786.0 -3.0Q773 -14 772 -32Q773 -53 778.0 -79.0Q783 -105 789.5 -133.0Q796 -161 802.5 -188.5Q809 -216 813 -240Q814 -243 812.5 -249.0Q811 -255 803 -250Q795 -246 783.0 -232.0Q771 -218 760.0 -201.5Q749 -185 740.5 -169.5Q732 -154 732 -147Q725 -115 717.5 -83.0Q710 -51 695 -15Q691 -8 679.0 -3.0Q667 2 655.0 3.5Q643 5 634.0 2.0Q625 -1 626 -9Q636 -30 645.5 -58.0Q655 -86 660.5 -118.0Q666 -150 667.0 -184.5Q668 -219 661 -252ZM1142 -277Q1143 -281 1152.5 -283.0Q1162 -285 1173.5 -284.0Q1185 -283 1194.0 -280.5Q1203 -278 1203 -274Q1198 -263 1191.5 -237.5Q1185 -212 1178.0 -180.0Q1171 -148 1165.0 -114.0Q1159 -80 1155 -52Q1175 -69 1190.5 -88.0Q1206 -107 1220 -130L1270 -209Q1273 -213 1278.5 -215.0Q1284 -217 1289.0 -217.0Q1294 -217 1297.0 -214.5Q1300 -212 1298 -207Q1287 -185 1276.0 -165.0Q1265 -145 1253 -125Q1233 -91 1203.5 -54.0Q1174 -17 1142 4Q1140 19 1135.0 47.0Q1130 75 1121.5 107.5Q1113 140 1100.0 173.0Q1087 206 1068.0 232.0Q1049 258 1023.0 273.0Q997 288 964 284Q931 280 913.0 264.5Q895 249 887.0 230.5Q879 212 878.0 192.5Q877 173 879 161Q884 126 903.0 101.5Q922 77 949.0 58.5Q976 40 1010.0 25.5Q1044 11 1079 -5Q1081 -18 1082.5 -31.5Q1084 -45 1086 -57Q1077 -47 1065.0 -36.0Q1053 -25 1040.5 -15.0Q1028 -5 1016.5 1.5Q1005 8 997 8Q965 9 950.5 -5.5Q936 -20 931.5 -40.0Q927 -60 930.0 -80.0Q933 -100 936 -110Q943 -137 958.0 -167.5Q973 -198 994.0 -223.5Q1015 -249 1042.0 -264.5Q1069 -280 1100 -278Q1109 -277 1120.0 -274.0Q1131 -271 1138 -266ZM1117 -218Q1118 -224 1117.0 -231.5Q1116 -239 1114.0 -246.0Q1112 -253 1108.5 -258.0Q1105 -263 1101 -262Q1087 -261 1074.5 -248.5Q1062 -236 1051.0 -215.5Q1040 -195 1029.5 -170.5Q1019 -146 1009 -121Q991 -76 990.0 -48.0Q989 -20 1007 -22Q1038 -38 1057.0 -59.0Q1076 -80 1087.5 -105.5Q1099 -131 1105.0 -159.5Q1111 -188 1117 -218ZM956 263Q998 266 1025.5 205.0Q1053 144 1072 32Q1043 45 1015.5 58.0Q988 71 966.5 86.5Q945 102 930.0 120.5Q915 139 910 164Q906 180 907.0 197.0Q908 214 913.5 228.5Q919 243 929.5 252.5Q940 262 956 263Z"/></svg><span class="sub">0.1.0 standard library</span></a><nav class="crumbs" aria-label="Where this page is"><a href="../index.html">Packages</a><span class="sep">/</span><span aria-current="page">argparse</span></nav><div class="search"><input id="search" type="search" placeholder="Search: a name, a module, or a type such as String -&gt; Int  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the documentation"><div id="results" role="listbox" hidden=""></div></div><a class="home" href="https://geng-lang.org">geng-lang.org</a><button class="mode" type="button" id="mode" title="Light, dark, or as the system is">auto</button></header><div class="layout"><nav class="side" aria-label="Modules"><h2><a href="index.html">argparse</a></h2><input id="filter" type="search" placeholder="Filter this package" aria-label="Filter this package's modules and names" hidden=""><ul><li><a href="Argparse.Parser.html">Argparse.Parser</a></li><li><a href="Argparse.PrettyPrinter.html">Argparse.PrettyPrinter</a></li></ul></nav><main id="main"><h1>argparse</h1><p class="summary">Declarative command-line argument parsing, on any platform</p><h2>Modules</h2><table class="modules"><tr><td><a href="Argparse.Parser.html">Argparse.Parser</a></td><td>A module for parsing arguments from the command line.</td></tr><tr><td><a href="Argparse.PrettyPrinter.html">Argparse.PrettyPrinter</a></td><td>This module lets you define how text should be formatted before printing it to the terminal.</td></tr></table><section class="readme"><p>Declarative command-line argument parsing for Geng. Describe your CLI as a
+value; get back a typed command to pattern-match on.</p><p>These are standard packages. They ship with the compiler, so a manifest never
+lists them: a module that imports <a href="Argparse.Parser.html" class="code"><code>Argparse.Parser</code></a> or <a href="../argparse-beam/Argparse.Program.html" class="code"><code>Argparse.Program</code></a>
+reaches them. There are four:</p><div class="table"><table><thead><tr><th>package</th><th>runtime</th><th>modules</th></tr></thead><tbody><tr><td><code>argparse</code></td><td>any</td><td><a href="Argparse.Parser.html" class="code"><code>Argparse.Parser</code></a>, <a href="Argparse.PrettyPrinter.html" class="code"><code>Argparse.PrettyPrinter</code></a></td></tr><tr><td><code>argparse-node</code></td><td>node</td><td><a href="../argparse-beam/Argparse.Program.html" class="code"><code>Argparse.Program</code></a></td></tr><tr><td><code>argparse-os</code></td><td>os, native</td><td><a href="../argparse-beam/Argparse.Program.html" class="code"><code>Argparse.Program</code></a></td></tr><tr><td><code>argparse-beam</code></td><td>beam</td><td><a href="../argparse-beam/Argparse.Program.html" class="code"><code>Argparse.Program</code></a></td></tr></tbody></table></div><p>The parser belongs to no platform. A <code>Program</code> runner for each platform does
+the common work of a CLI program: parsing the command line, running your code,
+and exiting with a proper return code. The runners have the same entry points
+and the same <code>Failure</code>s, and the same module name, so a program moves between
+node, native and the BEAM with no change to its imports.</p><p>Built-in <code>--help</code>, <code>--version</code>, and ANSI-colored error messages are included.</p><h3 id="example-of-what-is-supported">Example of what is supported <a class="anchor" href="#example-of-what-is-supported" aria-label="Link to this section">#</a></h3><pre class="code"><code>% todo add &quot;buy milk&quot; --done
+% todo add &quot;buy milk&quot; -d
+% todo list</code></pre><p>The walkthrough below builds this <code>todo</code> tool step by step.</p><h3 id="how-it-works">How it works <a class="anchor" href="#how-it-works" aria-label="Link to this section">#</a></h3><p>You describe your CLI as a value, hand it the raw <code>argv</code>, and get back a typed
+result:</p><pre class="code"><code>Argparse.Parser.run argv app  →  CommandParseResult YourCommand</code></pre><p>Parsing is a <strong>pure function</strong> — no I/O, no process exits. You get a result
+back and decide what to print and what exit code to use.</p><p><a href="../argparse-beam/Argparse.Program.html" class="code"><code>Argparse.Program</code></a> is an optional wrapper that handles the bootstrapping for
+you: CLI errors go to stderr, help goes to stdout, and a successful parse calls your
+handler. Then your handler tells <code>Program</code> which return code the process should
+exit with.</p><h3 id="1-define-your-program-s-options-type">1. Define your program's options type <a class="anchor" href="#1-define-your-program-s-options-type" aria-label="Link to this section">#</a></h3><p>This is your type; the parser's job is to produce it.</p><pre class="code geng"><code><span class="kw">type</span> <span class="tn">ProgramOptions</span>
+    <span class="op">=</span> <span class="tn">Add</span> { text <span class="op">:</span> <span class="tn">String</span>, done <span class="op">:</span> <span class="tn">Bool</span> }
+    <span class="op">|</span> <span class="tn">List</span></code></pre><h3 id="2-describe-your-commands">2. Describe your commands <a class="anchor" href="#2-describe-your-commands" aria-label="Link to this section">#</a></h3><p>An <code>App</code> ties the tool name, version, and a list of commands together.</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>
+<span class="kw">import</span> <span class="tn">Argparse</span>.<span class="tn">PrettyPrinter</span> <span class="kw">as</span> <span class="tn">PP</span>
+
+parser <span class="op">:</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>.<span class="tn">App</span> <span class="tn">ProgramOptions</span>
+parser <span class="op">=</span>
+    { name <span class="op">=</span> <span class="st">&quot;todo&quot;</span>
+    , version <span class="op">=</span> <span class="st">&quot;1.0.0&quot;</span>
+    , intro <span class="op">=</span> <span class="tn">PP</span>.words <span class="st">&quot;A small todo list.&quot;</span>
+    , outro <span class="op">=</span> <span class="tn">PP</span>.empty
+    , commands <span class="op">=</span>
+        <span class="tn">Argparse</span>.<span class="tn">Parser</span>.defineGroup
+            <span class="op">|&gt;</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>.withCommand
+                { word <span class="op">=</span> <span class="st">&quot;add&quot;</span>
+                , arguments <span class="op">=</span>
+                    <span class="tn">Argparse</span>.<span class="tn">Parser</span>.oneArg
+                        { value <span class="op">=</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>.stringParser
+                        , help <span class="op">=</span> <span class="st">&quot;The task to add&quot;</span>
+                        }
+                , flags <span class="op">=</span>
+                    <span class="tn">Argparse</span>.<span class="tn">Parser</span>.initFlags (<span class="op">\</span>done <span class="op">-&gt;</span> { done <span class="op">=</span> done })
+                        <span class="op">|&gt;</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>.toggle (<span class="tn">Argparse</span>.<span class="tn">Parser</span>.<span class="tn">Both</span> { long <span class="op">=</span> <span class="st">&quot;done&quot;</span>, short <span class="op">=</span> <span class="st">&quot;d&quot;</span> }) <span class="st">&quot;Mark it already done&quot;</span>
+                , commonDescription <span class="op">=</span> <span class="tn">Just</span> <span class="st">&quot;Add a task to the list.&quot;</span>
+                , summary <span class="op">=</span> <span class="st">&quot;The `add` command appends a task:&quot;</span>
+                , example <span class="op">=</span> <span class="tn">PP</span>.words <span class="st">&quot;todo add \&quot;buy milk\&quot;&quot;</span>
+                , builder <span class="op">=</span>
+                    <span class="op">\</span>text flags <span class="op">-&gt;</span>
+                        <span class="tn">Add</span> { text <span class="op">=</span> text, done <span class="op">=</span> flags.done }
+                }
+            <span class="op">|&gt;</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>.withCommand
+                { word <span class="op">=</span> <span class="st">&quot;list&quot;</span>
+                , arguments <span class="op">=</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>.noArgs
+                , flags <span class="op">=</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>.noFlags
+                , commonDescription <span class="op">=</span> <span class="tn">Just</span> <span class="st">&quot;Show every task.&quot;</span>
+                , summary <span class="op">=</span> <span class="st">&quot;The `list` command prints the tasks:&quot;</span>
+                , example <span class="op">=</span> <span class="tn">PP</span>.words <span class="st">&quot;todo list&quot;</span>
+                , builder <span class="op">=</span> <span class="op">\</span>_args _flags <span class="op">-&gt;</span> <span class="tn">List</span>
+                }
+    }</code></pre><p>Note: You can nest groups under a prefix word with <code>withPrefix</code> to get
+<code>git</code>-style subcommands like <code>todo remote add origin</code>.</p><h4 id="arguments">Arguments <a class="anchor" href="#arguments" aria-label="Link to this section">#</a></h4><p>Each command declares the positional arguments it accepts. Pick the combinator
+for the arity you want:</p><ul><li><code>noArgs</code> — no positional arguments</li><li><code>oneArg</code> / <code>twoArgs</code> / <code>threeArgs</code> — exact arity</li><li><code>optionalArg</code> — zero or one (<a href="../core/Maybe.html" class="code"><code>Maybe</code></a>)</li><li><code>zeroOrMoreArgs</code> — zero or more</li><li><code>oneOrMoreArgs</code> — one or more</li></ul><h4 id="flags">Flags <a class="anchor" href="#flags" aria-label="Link to this section">#</a></h4><p>Flags are type-safe: <code>initFlags</code> takes a record constructor, and each
+<code>toggle</code>/<code>flag</code>/<code>requiredFlag</code> call fills in one field. The compiler checks that
+you've wired everything up correctly.</p><ul><li><code>toggle name desc</code> — a <a href="../core/Basics.html#Bool" class="code"><code>Bool</code></a> (true when the flag is present)</li><li><code>flag name valueParser desc</code> — an optional value, so you get a <code>Maybe value</code></li><li><code>requiredFlag name valueParser desc</code> — a mandatory value, so you get the
+<code>value</code> directly (not a <a href="../core/Maybe.html" class="code"><code>Maybe</code></a>); if the user leaves the flag out, the parse
+fails and they're told it's missing. Handy for inputs a command can't run
+without when a positional argument would be awkward — say several unordered
+path options. Required flags are marked <code>(required)</code> in <code>--help</code>.</li></ul><p>A flag's name controls which spellings the user can type:</p><ul><li><code>LongOnly &quot;verbose&quot;</code> → <code>--verbose</code></li><li><code>ShortOnly &quot;v&quot;</code> → <code>-v</code></li><li><code>Both { long = &quot;verbose&quot;, short = &quot;v&quot; }</code> → <code>--verbose</code> or <code>-v</code></li></ul><p><code>--help</code> (and <code>-h</code>) and <code>--version</code> are always available — you don't need to
+declare them.</p><h4 id="valueparser">ValueParser <a class="anchor" href="#valueparser" aria-label="Link to this section">#</a></h4><p>A <code>ValueParser</code> converts a raw string into a typed value. Two are built in:
+<code>stringParser</code> (any <a href="../core/String.html" class="code"><code>String</code></a>) and <code>pathParser</code>, which makes a path with the
+platform's own function: <code>pathParser Path.fromPosixString</code> on node
+(<a href="../node/FileSystem.Path.html" class="code"><code>FileSystem.Path</code></a>), <code>pathParser Os.Path.fromString</code> on <code>os</code>. Write your own in
+a few lines:</p><pre class="code geng"><code>myParser <span class="op">:</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>.<span class="tn">ValueParser</span> <span class="tn">MyType</span>
+myParser <span class="op">=</span>
+    { label <span class="op">=</span> <span class="st">&quot;mytype&quot;</span>, fn <span class="op">=</span> <span class="tn">MyType</span>.fromString, examples <span class="op">=</span> [ <span class="st">&quot;example&quot;</span> ] }</code></pre><h3 id="3-run-it">3. Run it <a class="anchor" href="#3-run-it" aria-label="Link to this section">#</a></h3><p><a href="../argparse-beam/Argparse.Program.html#run" class="code"><code>Argparse.Program.run</code></a> wires the parser into a <a href="../node/Node.html" class="code"><code>Node</code></a> program
+(<code>argparse-node</code>; <code>argparse-os</code>'s is the same with <a href="../os/Os.Env.html" class="code"><code>Os.Env</code></a> where this
+has <a href="../node/Node.html" class="code"><code>Node</code></a>, its <code>env</code> an <a href="../os/Os.Env.html#Environment" class="code"><code>Os.Env.Environment</code></a>, see <code>examples/os-no-subcommand/</code>;
+<code>argparse-beam</code>'s has <a href="../beam/Beam.html" class="code"><code>Beam</code></a>, see <code>examples/beam-no-subcommand/</code>):</p><pre class="code geng"><code><span class="kw">import</span> <span class="tn">Argparse</span>.<span class="tn">Program</span>
+<span class="kw">import</span> <span class="tn">Node</span>
+<span class="kw">import</span> <span class="tn">WebStream</span>.<span class="tn">Log</span>
+<span class="kw">import</span> <span class="tn">Task</span>
+
+main <span class="op">:</span> <span class="tn">Node</span>.<span class="tn">SimpleProgram</span> a
+main <span class="op">=</span>
+    <span class="tn">Argparse</span>.<span class="tn">Program</span>.run
+        { parser <span class="op">=</span> parser
+        , onCommand <span class="op">=</span>
+            <span class="op">\</span>env cmd <span class="op">-&gt;</span>
+                (<span class="kw">when</span> cmd <span class="kw">is</span>
+                    <span class="tn">Add</span> { text, done } <span class="op">-&gt;</span>
+                        <span class="tn">WebStream</span>.<span class="tn">Log</span>.line env.stdout
+                            ((<span class="kw">if</span> done <span class="kw">then</span> <span class="st">&quot;Added (done): &quot;</span> <span class="kw">else</span> <span class="st">&quot;Added: &quot;</span>) <span class="op">++</span> text)
+
+                    <span class="tn">List</span> <span class="op">-&gt;</span>
+                        <span class="tn">WebStream</span>.<span class="tn">Log</span>.line env.stdout <span class="st">&quot;(no tasks yet)&quot;</span>
+                )
+                    <span class="op">|&gt;</span> <span class="tn">Task</span>.map (<span class="op">\</span>_ <span class="op">-&gt;</span> {})
+        }</code></pre><p><code>onCommand</code> receives the <a href="../node/Node.html#Environment" class="code"><code>Node.Environment</code></a> (stdout, stderr, args, …) and your
+parsed command.</p><h3 id="exit-codes">Exit codes <a class="anchor" href="#exit-codes" aria-label="Link to this section">#</a></h3><p>Your handler returns a <code>Task Argparse.Program.Failure {}</code>. <code>Task.succeed {}</code> is
+the only exit-0 path; all non-zero exits go through <a href="../core/Task.html#fail" class="code"><code>Task.fail</code></a>:</p><div class="table"><table><thead><tr><th>Return</th><th>Exit</th><th>Behavior</th></tr></thead><tbody><tr><td><code>Task.succeed {}</code></td><td><code>0</code></td><td>command succeeded</td></tr><tr><td><code>Task.fail ExitFailure</code></td><td><code>1</code></td><td>silent exit 1 (you already printed your report)</td></tr><tr><td><code>Task.fail (ExitMessage &quot;msg&quot;)</code></td><td><code>1</code></td><td>print <code>msg</code> to stderr, then exit 1</td></tr><tr><td><code>Task.fail (ExitValue n)</code></td><td><code>n</code></td><td>exit with code <code>n</code>, print nothing</td></tr><tr><td><code>Task.fail (ExitMessageValue { message = &quot;msg&quot;, value = n })</code></td><td><code>n</code></td><td>print <code>msg</code> to stderr, then exit <code>n</code></td></tr></tbody></table></div><p>If your command always succeeds, just end with:</p><pre class="code geng"><code><span class="op">|&gt;</span> <span class="tn">Task</span>.map (<span class="op">\</span>_ <span class="op">-&gt;</span> {})</code></pre><p>Need a full model/update loop? Call <a href="Argparse.Parser.html#run" class="code"><code>Argparse.Parser.run</code></a> directly and handle
+each constructor yourself:</p><pre class="code geng"><code>main <span class="op">:</span> <span class="tn">Node</span>.<span class="tn">SimpleProgram</span> a
+main <span class="op">=</span>
+    <span class="tn">Node</span>.defineSimpleProgram <span class="op">&lt;|</span> <span class="op">\</span>env <span class="op">-&gt;</span>
+        <span class="kw">let</span>
+            args <span class="op">=</span>
+                <span class="tn">Array</span>.dropFirst <span class="nu">2</span> env.args
+        <span class="kw">in</span>
+        <span class="tn">Node</span>.endSimpleProgram <span class="op">&lt;|</span>
+            <span class="kw">when</span> <span class="tn">Argparse</span>.<span class="tn">Parser</span>.run args parser <span class="kw">is</span>
+                <span class="tn">Argparse</span>.<span class="tn">Parser</span>.<span class="tn">UnknownCommand</span> name <span class="op">-&gt;</span>
+                    <span class="tn">WebStream</span>.<span class="tn">Log</span>.line env.stderr (<span class="st">&quot;Unknown command: &quot;</span> <span class="op">++</span> name)
+                        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Node</span>.setExitCode <span class="nu">1</span>)
+
+                <span class="tn">Argparse</span>.<span class="tn">Parser</span>.<span class="tn">BadFlags</span> err <span class="op">-&gt;</span>
+                    <span class="tn">WebStream</span>.<span class="tn">Log</span>.line env.stderr (<span class="tn">PP</span>.toString (<span class="tn">Argparse</span>.<span class="tn">Parser</span>.flagErrorPrettified err))
+                        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Node</span>.setExitCode <span class="nu">1</span>)
+
+                <span class="tn">Argparse</span>.<span class="tn">Parser</span>.<span class="tn">BadArguments</span> err <span class="op">-&gt;</span>
+                    <span class="tn">WebStream</span>.<span class="tn">Log</span>.line env.stderr (<span class="tn">PP</span>.toString (<span class="tn">Argparse</span>.<span class="tn">Parser</span>.argumentErrorPrettified err))
+                        <span class="op">|&gt;</span> <span class="tn">Task</span>.andThen (<span class="op">\</span>_ <span class="op">-&gt;</span> <span class="tn">Node</span>.setExitCode <span class="nu">1</span>)
+
+                <span class="tn">Argparse</span>.<span class="tn">Parser</span>.<span class="tn">HelpText</span> doc <span class="op">-&gt;</span>
+                    <span class="tn">WebStream</span>.<span class="tn">Log</span>.line env.stdout (<span class="tn">PP</span>.toString doc)
+
+                <span class="tn">Argparse</span>.<span class="tn">Parser</span>.<span class="tn">Success</span> cmd <span class="op">-&gt;</span>
+                    runCommand env cmd</code></pre><h3 id="choosing-a-runner">Choosing a runner <a class="anchor" href="#choosing-a-runner" aria-label="Link to this section">#</a></h3><p><a href="../argparse-beam/Argparse.Program.html" class="code"><code>Argparse.Program</code></a> has four entry points:</p><ul><li><strong><code>run</code></strong> — the standard case: an <code>App</code> with one or more subcommands.</li><li><strong><code>runRoot</code></strong> — no subcommand word; the whole tool is one command
+(like <code>greet --loud World</code>). You pass a single <a href="../browser/Command.html" class="code"><code>Command</code></a> instead of an <code>App</code>.</li><li><strong><code>runWithContext</code></strong> — like <code>run</code>, but runs an <code>Init.await</code> chain first so
+you can acquire permissions (<a href="../node/FileSystem.html" class="code"><code>FileSystem</code></a>, terminal, …) before any command runs.</li><li><strong><code>runRootWithContext</code></strong> — <code>runRoot</code> plus the up-front permission acquisition.</li></ul><h3 id="output-width">Output width <a class="anchor" href="#output-width" aria-label="Link to this section">#</a></h3><p>Help and error output is wrapped to the width of the terminal it is going to.
+There is nothing to configure: <a href="../argparse-beam/Argparse.Program.html" class="code"><code>Argparse.Program</code></a> already acquires the terminal
+to decide about color, and takes the width from the same place. When there is
+no terminal to ask — output redirected into a pipe or a file — it falls back to
+80 columns. (A terminal reporting fewer than 20 columns is not believed, and
+gets the fallback too.)</p><p><code>examples/one-level</code>'s help in a 40-column terminal:</p><pre class="code"><code>A tiny todo CLI.
+
+The most common commands are:
+
+    todo add
+        Add a task to the list.
+
+    todo list
+        Show every task.
+
+There are a bunch of other commands as
+well though. Here is a full list:
+
+    todo add
+    todo list
+
+Adding the --help flag gives you more
+details about a specific command.</code></pre><p>Widen the terminal and the same paragraphs re-flow to fill it.</p><p>If you render <code>Document</code>s yourself, <code>PP.toString</code> does <em>not</em> wrap — its
+<code>maxColumns</code> is <a href="../core/Math.html#maxSafeInteger" class="code"><code>Math.maxSafeInteger</code></a>. Ask for a width explicitly:</p><pre class="code geng"><code><span class="tn">PP</span>.words <span class="st">&quot;a description long enough to wrap&quot;</span>
+    <span class="op">|&gt;</span> <span class="tn">PP</span>.toStringWithOptions { <span class="tn">PP</span>.defaultOptions <span class="op">|</span> maxColumns <span class="op">=</span> <span class="nu">20</span> }</code></pre><pre class="code"><code>a description long
+enough to wrap</code></pre><p>Wrapped lines are rows in their own right, so they keep the indent of the line
+they came from, and a <code>block</code> part is measured against the columns its
+neighbors already took rather than against the full width:</p><pre class="code geng"><code><span class="tn">PP</span>.block
+    [ <span class="tn">PP</span>.text <span class="st">&quot;--flag &quot;</span>
+    , <span class="tn">PP</span>.words <span class="st">&quot;a description long enough to wrap&quot;</span>
+    ]
+    <span class="op">|&gt;</span> <span class="tn">PP</span>.indent
+    <span class="op">|&gt;</span> <span class="tn">PP</span>.toStringWithOptions { <span class="tn">PP</span>.defaultOptions <span class="op">|</span> maxColumns <span class="op">=</span> <span class="nu">30</span> }</code></pre><pre class="code"><code>    --flag a description long
+    enough to wrap</code></pre><p><code>PP.words</code> breaks between words; <code>PP.text</code> has no word boundaries to break at
+and is cut wherever the budget runs out, so long prose belongs in <code>words</code>.</p><h3 id="examples">Examples <a class="anchor" href="#examples" aria-label="Link to this section">#</a></h3><p>Each example in <code>examples/</code> is a self-contained app with a <code>run.sh</code>:</p><div class="table"><table><thead><tr><th>Directory</th><th>What it shows</th></tr></thead><tbody><tr><td><code>no-subcommand/</code></td><td><code>runRoot</code> — no command word</td></tr><tr><td><code>one-level/</code></td><td><code>run</code> + <code>withCommand</code></td></tr><tr><td><code>two-level/</code></td><td><code>withPrefix</code> — nested subcommands</td></tr><tr><td><code>manual/</code></td><td><a href="Argparse.Parser.html#run" class="code"><code>Argparse.Parser.run</code></a> directly, custom exit code</td></tr><tr><td><code>with-permissions/</code></td><td><code>runWithContext</code> — acquiring a <a href="../node/FileSystem.html#Permission" class="code"><code>FileSystem.Permission</code></a></td></tr><tr><td><code>root-with-permissions/</code></td><td><code>runRootWithContext</code> — rootless tool with permissions</td></tr></tbody></table></div><pre class="code"><code>cd examples/one-level
+./run.sh add &quot;buy milk&quot;
+./run.sh --help</code></pre><p>If you use devbox, you can build all examlpes with:</p><pre class="code"><code>devbox run examples</code></pre><h3 id="testing">Testing <a class="anchor" href="#testing" aria-label="Link to this section">#</a></h3><p>The parser is pure, so you can test it directly with <code>gren-lang/test</code>:</p><pre class="code"><code>cd tests
+./run-tests.sh</code></pre><p>If you use devbox, just run:</p><pre class="code"><code>devbox run test</code></pre></section></main></div><footer>Geng 0.1.0 standard library · <a href="../llms.txt">llms.txt</a> · made by geng 0.1.0 · <a href="https://geng-lang.org">geng-lang.org</a></footer></body></html>

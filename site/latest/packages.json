@@ -1,4 +1,8 @@
 [
+  "argparse",
+  "argparse-beam",
+  "argparse-node",
+  "argparse-os",
   "beam",
   "browser",
   "civil-time",
