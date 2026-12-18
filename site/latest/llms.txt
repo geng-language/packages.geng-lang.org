@@ -73,32 +73,32 @@ Calendar dates and clock times, with or without an offset from UTC
 - [Civil.Offset](civil-time/Civil.Offset.md): A fixed offset from UTC, as written in a date-time.
 - [Civil.Time](civil-time/Civil.Time.md): A time of day, with no date and no time zone.
 
-## compiler-common
+## compiler
 
 Common functionality of the Geng compiler
 
-- [Compiler.Ast.Source](compiler-common/Compiler.Ast.Source.md): The Abstract Syntax Tree (AST) of Geng.
-- [Compiler.Dependencies](compiler-common/Compiler.Dependencies.md): Minimal version selection: which version of each package a project is built with.
-- [Compiler.License](compiler-common/Compiler.License.md): A module for working with OSI approved licenses, and `UNLICENSED`.
-- [Compiler.ModuleName](compiler-common/Compiler.ModuleName.md): A module for working with Geng module names.
-- [Compiler.PackageName](compiler-common/Compiler.PackageName.md): Functions for working with package identifiers.
-- [Compiler.Parse.Context](compiler-common/Compiler.Parse.Context.md): This module defines the data which can be inferred from a Geng source file during parsing, but which won't end up in the resulting AST.
-- [Compiler.Parse.Declaration](compiler-common/Compiler.Parse.Declaration.md): This module provides parsers for Geng declarations (values, types, etc.).
-- [Compiler.Parse.Expression](compiler-common/Compiler.Parse.Expression.md): This module provides parsers for Geng expressions.
-- [Compiler.Parse.Module](compiler-common/Compiler.Parse.Module.md): This will let you parse entire modules of Geng code.
-- [Compiler.Parse.Number](compiler-common/Compiler.Parse.Number.md): This module provides parsers for Geng numeric literals.
-- [Compiler.Parse.Operator](compiler-common/Compiler.Parse.Operator.md): This module provides parsers for Geng operators.
-- [Compiler.Parse.Pattern](compiler-common/Compiler.Parse.Pattern.md): This module provides parsers for Geng patterns.
-- [Compiler.Parse.Space](compiler-common/Compiler.Parse.Space.md): This module provides parsers for whitespace and comments in Geng code.
-- [Compiler.Parse.String](compiler-common/Compiler.Parse.String.md): This module provides parsers for Geng string and character literals.
-- [Compiler.Parse.Type](compiler-common/Compiler.Parse.Type.md): This module provides parsers for Geng type expressions.
-- [Compiler.Parse.Variable](compiler-common/Compiler.Parse.Variable.md): This module provides parsers for Geng variables and identifiers.
-- [Compiler.Platform](compiler-common/Compiler.Platform.md): Functions for working with a project's target platform.
-- [Compiler.Runtime](compiler-common/Compiler.Runtime.md): The runtimes a package can declare, from the most general to the most particular.
-- [Compiler.SourcePosition](compiler-common/Compiler.SourcePosition.md): Functions for working with `SourcePosition`s.
-- [SemanticVersion](compiler-common/SemanticVersion.md): Semantic versions consist of three numbers, each having a specific meaning.
-- [SemanticVersionRange](compiler-common/SemanticVersionRange.md): A module for working with ranges of semantic versions, like `1.0.0 <= v < 2.0.0`, or `1.0.0 <= v` for a range with no...
-- [String.EditDistance](compiler-common/String.EditDistance.md): Functions for working with Levenshtein distance on `String`s.
+- [Compiler.Ast.Source](compiler/Compiler.Ast.Source.md): The Abstract Syntax Tree (AST) of Geng.
+- [Compiler.Dependencies](compiler/Compiler.Dependencies.md): Minimal version selection: which version of each package a project is built with.
+- [Compiler.License](compiler/Compiler.License.md): A module for working with OSI approved licenses, and `UNLICENSED`.
+- [Compiler.ModuleName](compiler/Compiler.ModuleName.md): A module for working with Geng module names.
+- [Compiler.PackageName](compiler/Compiler.PackageName.md): Functions for working with package identifiers.
+- [Compiler.Parse.Context](compiler/Compiler.Parse.Context.md): This module defines the data which can be inferred from a Geng source file during parsing, but which won't end up in the resulting AST.
+- [Compiler.Parse.Declaration](compiler/Compiler.Parse.Declaration.md): This module provides parsers for Geng declarations (values, types, etc.).
+- [Compiler.Parse.Expression](compiler/Compiler.Parse.Expression.md): This module provides parsers for Geng expressions.
+- [Compiler.Parse.Module](compiler/Compiler.Parse.Module.md): This will let you parse entire modules of Geng code.
+- [Compiler.Parse.Number](compiler/Compiler.Parse.Number.md): This module provides parsers for Geng numeric literals.
+- [Compiler.Parse.Operator](compiler/Compiler.Parse.Operator.md): This module provides parsers for Geng operators.
+- [Compiler.Parse.Pattern](compiler/Compiler.Parse.Pattern.md): This module provides parsers for Geng patterns.
+- [Compiler.Parse.Space](compiler/Compiler.Parse.Space.md): This module provides parsers for whitespace and comments in Geng code.
+- [Compiler.Parse.String](compiler/Compiler.Parse.String.md): This module provides parsers for Geng string and character literals.
+- [Compiler.Parse.Type](compiler/Compiler.Parse.Type.md): This module provides parsers for Geng type expressions.
+- [Compiler.Parse.Variable](compiler/Compiler.Parse.Variable.md): This module provides parsers for Geng variables and identifiers.
+- [Compiler.Platform](compiler/Compiler.Platform.md): Functions for working with a project's target platform.
+- [Compiler.Runtime](compiler/Compiler.Runtime.md): The runtimes a package can declare, from the most general to the most particular.
+- [Compiler.SourcePosition](compiler/Compiler.SourcePosition.md): Functions for working with `SourcePosition`s.
+- [SemanticVersion](compiler/SemanticVersion.md): Semantic versions consist of three numbers, each having a specific meaning.
+- [SemanticVersionRange](compiler/SemanticVersionRange.md): A module for working with ranges of semantic versions, like `1.0.0 <= v < 2.0.0`, or `1.0.0 <= v` for a range with no...
+- [String.EditDistance](compiler/String.EditDistance.md): Functions for working with Levenshtein distance on `String`s.
 
 ## compiler-node
 

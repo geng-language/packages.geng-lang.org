@@ -6,7 +6,7 @@
   "beam",
   "browser",
   "civil-time",
-  "compiler-common",
+  "compiler",
   "compiler-node",
   "core",
   "crypto",
