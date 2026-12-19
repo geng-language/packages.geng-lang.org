@@ -334,6 +334,12 @@ watchRecursive : Permission -> Source msg -> (WatchEvent -> msg) -> Path -> Task
 
 Same as [watch](#watch), but this will also watch for changes in sub-directories.
 
+A directory made after the watch began is watched as well. On Linux every
+directory is watched by its name, so a file that is replaced by renaming
+another over it, as many editors save, is still seen however often that
+happens; a directory that cannot be read is left out rather than ending the
+watch.
+
 - ownership: keeps `toMsg` after it returns
 - ownership: may call `toMsg` more than once
 

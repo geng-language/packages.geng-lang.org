@@ -148,8 +148,7 @@ The most common commands are:
     todo list
         Show every task.
 
-There are a bunch of other commands as
-well though. Here is a full list:
+The complete list of other commands:
 
     todo add
     todo list
@@ -169,5 +168,5 @@ neighbors already took rather than against the full width:</p><pre class="code g
     enough to wrap</code></pre><p><code>PP.words</code> breaks between words; <code>PP.text</code> has no word boundaries to break at
 and is cut wherever the budget runs out, so long prose belongs in <code>words</code>.</p><h3 id="examples">Examples <a class="anchor" href="#examples" aria-label="Link to this section">#</a></h3><p>Each example in <code>examples/</code> is a self-contained app with a <code>run.sh</code>:</p><div class="table"><table><thead><tr><th>Directory</th><th>What it shows</th></tr></thead><tbody><tr><td><code>no-subcommand/</code></td><td><code>runRoot</code> — no command word</td></tr><tr><td><code>one-level/</code></td><td><code>run</code> + <code>withCommand</code></td></tr><tr><td><code>two-level/</code></td><td><code>withPrefix</code> — nested subcommands</td></tr><tr><td><code>manual/</code></td><td><a href="Argparse.Parser.html#run" class="code"><code>Argparse.Parser.run</code></a> directly, custom exit code</td></tr><tr><td><code>with-permissions/</code></td><td><code>runWithContext</code> — acquiring a <a href="../node/FileSystem.html#Permission" class="code"><code>FileSystem.Permission</code></a></td></tr><tr><td><code>root-with-permissions/</code></td><td><code>runRootWithContext</code> — rootless tool with permissions</td></tr></tbody></table></div><pre class="code"><code>cd examples/one-level
 ./run.sh add &quot;buy milk&quot;
-./run.sh --help</code></pre><p>If you use devbox, you can build all examlpes with:</p><pre class="code"><code>devbox run examples</code></pre><h3 id="testing">Testing <a class="anchor" href="#testing" aria-label="Link to this section">#</a></h3><p>The parser is pure, so you can test it directly with <code>gren-lang/test</code>:</p><pre class="code"><code>cd tests
-./run-tests.sh</code></pre><p>If you use devbox, just run:</p><pre class="code"><code>devbox run test</code></pre></section></main></div><footer>Geng 0.1.0 standard library · <a href="../llms.txt">llms.txt</a> · made by geng 0.1.0 · <a href="https://geng-lang.org">geng-lang.org</a></footer></body></html>
+./run.sh --help</code></pre><h3 id="testing">Testing <a class="anchor" href="#testing" aria-label="Link to this section">#</a></h3><p>The parser is pure, so you can test it directly with <code>gren-lang/test</code>:</p><pre class="code"><code>cd tests
+./run-tests.sh</code></pre></section></main></div><footer>Geng 0.1.0 standard library · <a href="../llms.txt">llms.txt</a> · made by geng 0.1.0 · <a href="https://geng-lang.org">geng-lang.org</a></footer></body></html>

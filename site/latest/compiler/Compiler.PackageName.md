@@ -42,9 +42,10 @@ It is a standard package's name, which is one element of lower-case ASCII
 letters, digits and `-`, neither beginning nor ending with `-`; or a host and
 one or more path elements. The host is lower case,
 has a dot in it and neither begins nor ends with a dot or a hyphen. A path
-element is ASCII letters, digits, `.`, `_` and `-`, is not empty and neither
-begins nor ends with a dot, so `.` and `..` are not elements. There is no scheme
-and no trailing slash.
+element is ASCII letters, digits, `.`, `_`, `-` and `~`, is not empty and neither
+begins nor ends with a dot, so `.` and `..` are not elements. That is Go's
+module path rule; the `~` is SourceHut's, as in `git.sr.ht/~someone/tools`.
+There is no scheme and no trailing slash.
 
 ```geng
 jsonDecoder : Decoder PackageName
@@ -101,7 +102,7 @@ The identifier as one file name, for a directory or a bundle named after the
 package.
 
 Each path element is escaped as Geng's generated names escape it: `_` is
-`_u`, `.` is `_d` and `-` is `_h`. The escaped elements are joined by `-`, which
+`_u`, `.` is `_d`, `-` is `_h` and `~` is `_t`. The escaped elements are joined by `-`, which
 none of them contains, so two identifiers never share a file name.
 `github.com/gilramir/geng-diff` is `github_dcom-gilramir-geng_hdiff`, and an
 escaped name has no `__` in it, which leaves that free to separate a version.
